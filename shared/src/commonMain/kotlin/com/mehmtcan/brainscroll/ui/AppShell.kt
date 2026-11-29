@@ -104,6 +104,11 @@ import com.mehmtcan.brainscroll.game.wordle.FinishedRound
 import com.mehmtcan.brainscroll.ui.components.LocalOverlayHost
 import com.mehmtcan.brainscroll.ui.components.OverlayHost
 import com.mehmtcan.brainscroll.ui.components.OverlayLayers
+import com.mehmtcan.brainscroll.ui.appicon.AppIconChangeSheet
+import com.mehmtcan.brainscroll.ui.appicon.LocalAppIcon
+import com.mehmtcan.brainscroll.ui.profile.AppIconPage
+import com.mehmtcan.brainscroll.ui.profile.AppIconUi
+import brainscroll.shared.generated.resources.app_icon_title
 import com.mehmtcan.brainscroll.telemetry.TelemetryEvent
 import com.mehmtcan.brainscroll.ui.daily.DailyScreen
 import com.mehmtcan.brainscroll.ui.daily.DailyGameScreen
@@ -141,7 +146,7 @@ private enum class Tab(val label: StringResource) {
 }
 
 /** Pages that open over the tabs with a back button (docs/decisions.md, Sadeleştirme). They are not tabs. */
-private enum class SubPage { Daily, Ranks, Friends, Stats, Favorites, Settings, FeedEditor, LineReplay }
+private enum class SubPage { Daily, Ranks, Friends, Stats, Favorites, Settings, AppIcon, FeedEditor, LineReplay }
 
 /** The screen frame: the current tab on top and the bottom tab bar (docs/design.md section 7). */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -217,6 +222,17 @@ fun AppShell(
     val look by viewModel.look.collectAsStateWithLifecycle()
     val social by socialViewModel.ui.collectAsStateWithLifecycle()
     val feedState by viewModel.state.collectAsStateWithLifecycle()
+    // The app icon follows the streak: looked at when the app opens, when the streak changes and every few minutes while the app is open
+    // (the evening and the midnight come by themselves). On Android a background job looks at it too when the app is closed.
+    val appIcon = LocalAppIcon.current
+    LaunchedEffect(appIcon, profileState.dayStreak, isPro) {
+        if (appIcon != null) {
+            while (true) {
+                appIcon.refresh(viewModel.dailyFinishedDays(), isPro)
+                delay(ICON_CHECK_MILLIS)
+            }
+        }
+    }
     // What the cloud brought in (after signing in to an existing account, for one) may change today's daily result.
     val syncTick by viewModel.syncTick.collectAsStateWithLifecycle()
     LaunchedEffect(syncTick) {
@@ -280,6 +296,7 @@ fun AppShell(
                                 SubPage.Stats -> stringResource(Res.string.stats_title)
                                 SubPage.Favorites -> stringResource(Res.string.favorites_title)
                                 SubPage.Settings -> stringResource(Res.string.profile_settings)
+                                SubPage.AppIcon -> stringResource(Res.string.app_icon_title)
                                 else -> null
                             },
                         )
@@ -362,6 +379,10 @@ fun AppShell(
                                     onPro = { openPaywall(PaywallSource.Theme) },
                                 ) else null,
                             )
+                            SubPage.AppIcon -> appIcon?.let { controller ->
+                                val icon by controller.state.collectAsStateWithLifecycle()
+                                AppIconPage(AppIconUi(active = icon.active, auto = icon.auto, chosen = icon.chosen, best = icon.best, onAuto = controller::setAuto, onChoose = controller::choose))
+                            }
                             null -> Unit
                         }
                     }
@@ -388,10 +409,15 @@ fun AppShell(
                 Tab.Profile -> {
                     // A daily result or a favorite may have changed while another tab was open.
                     LaunchedEffect(Unit) { viewModel.refreshProfile() }
+                    // The friends card: refreshed when the tab opens and when the player becomes ready (a name has just been given).
+                    LaunchedEffect(social.access) { socialViewModel.refreshFriends() }
                     ProfileScreen(
                         profile = profileState,
                         account = accountState,
                         username = social.username,
+                        friends = social.friends,
+                        inviteCode = social.inviteCode,
+                        showAppIcon = appIcon != null,
                         onPro = openPaywall,
                         telemetry = viewModel.telemetry,
                         signIn = RanksSignIn(
@@ -406,6 +432,7 @@ fun AppShell(
                                 ProfileTarget.Settings -> SubPage.Settings
                                 ProfileTarget.Ranks -> SubPage.Ranks
                                 ProfileTarget.Friends -> SubPage.Friends
+                                ProfileTarget.AppIcon -> SubPage.AppIcon
                             }
                         },
                     )
@@ -437,6 +464,18 @@ fun AppShell(
     }
     paywall?.let { request ->
         PaywallSheet(request.source, onClose = { paywall = null }, telemetry = viewModel.telemetry, rescue = request.rescue, quota = guideQuota, guest = (accountState as? AccountState.SignedIn)?.kind == AccountState.SignedIn.Kind.Anonymous)
+    }
+    // The first automatic change of the icon is explained first, at a calm moment: on the home tab, with no page, purchase screen or
+    // game over it (never during a game or the tour).
+    appIcon?.let { controller ->
+        val icon by controller.state.collectAsStateWithLifecycle()
+        val pending = icon.pending
+        if (pending != null && tab == Tab.Home && subPage == null && paywall == null && replaying == null) {
+            AppIconChangeSheet(
+                from = pending.from, to = pending.to, ios = controller.showsSystemNotice,
+                onOk = controller::confirmPending, onTurnOff = controller::declinePending, onClosed = {},
+            )
+        }
     }
     OverlayLayers(overlayHost)
     }
@@ -581,3 +620,6 @@ private fun BackBar(onBack: () -> Unit, title: String? = null, subtitle: String?
 
 private val TAB_BAR_HEIGHT = 56.dp
 private const val TAB_MAX_FONT_SCALE = 1.3f
+
+/** How often the open app looks at the streak to keep the icon right (the evening and the midnight come by themselves). */
+private const val ICON_CHECK_MILLIS = 5 * 60 * 1000L

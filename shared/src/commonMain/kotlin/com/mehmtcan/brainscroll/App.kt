@@ -39,6 +39,14 @@ import com.mehmtcan.brainscroll.ui.social.SocialViewModel
 import com.mehmtcan.brainscroll.ui.sound.LocalSoundEffects
 import com.mehmtcan.brainscroll.ui.sound.rememberSoundEffects
 import com.mehmtcan.brainscroll.ui.pro.LocalPro
+import com.mehmtcan.brainscroll.ui.appicon.AppIconController
+import com.mehmtcan.brainscroll.ui.appicon.IconTestTools
+import com.mehmtcan.brainscroll.ui.appicon.LocalAppIcon
+import com.mehmtcan.brainscroll.ui.appicon.LocalIconTestTools
+import com.mehmtcan.brainscroll.ui.appicon.appIconStore
+import com.mehmtcan.brainscroll.ui.appicon.rememberPlatformAppIconSwitcher
+import com.mehmtcan.brainscroll.ui.share.LocalShareText
+import com.mehmtcan.brainscroll.ui.share.rememberPlatformShare
 import com.mehmtcan.brainscroll.ui.pro.StoreBilling
 import com.mehmtcan.brainscroll.ui.pro.createStoreBilling
 import com.mehmtcan.brainscroll.ui.theme.BrainScrollTheme
@@ -64,6 +72,10 @@ fun App(cloudServices: CloudServicesFactory = ::supabaseServices, haptics: Hapti
     buildInBackground: Boolean = true,
     /** A real start of the app: the mascot's opening animation and the first-run tour. Tests leave it off so nothing covers the screen. */
     intro: Boolean = false,
+    /** The hidden test tools of the app icon (settings, bottom). Only a debug build or a test build made on purpose passes true. */
+    iconTestPanel: Boolean = false,
+    /** Runs the Android background job of the app icon once, for the test panel. */
+    runIconWorkNow: (() -> Unit)? = null,
 ) {
     // Tests pass their own haptics to see when the phone would buzz.
     CompositionLocalProvider(
@@ -139,7 +151,17 @@ fun App(cloudServices: CloudServicesFactory = ::supabaseServices, haptics: Hapti
         val look by feedViewModel.look.collectAsStateWithLifecycle()
         val shown = look.forPro(isPro)
         BrainScrollTheme(highContrast = highContrast ?: rememberHighContrast(), accent = shown.accent, amoled = shown.amoled) {
-        CompositionLocalProvider(LocalSoundEffects provides sounds, LocalPro provides feedViewModel.pro, LocalIntro provides intro) {
+        // A test may provide its own share menu around the app; otherwise the one of the device.
+        val platformShare = rememberPlatformShare()
+        val share = LocalShareText.current ?: platformShare
+        // The icon of the home screen follows the streak where the device allows it (Android); a test may provide its own controller.
+        val iconSwitcher = rememberPlatformAppIconSwitcher()
+        val builtIcon = remember(iconSwitcher) {
+            iconSwitcher?.let { AppIconController(feedViewModel.repository.appIconStore(), it, nowMillis = { Clock.System.now().toEpochMilliseconds() }) }
+        }
+        val appIcon = LocalAppIcon.current ?: builtIcon
+        CompositionLocalProvider(LocalSoundEffects provides sounds, LocalPro provides feedViewModel.pro, LocalIntro provides intro, LocalShareText provides share, LocalAppIcon provides appIcon,
+            LocalIconTestTools provides if (iconTestPanel) IconTestTools(runIconWorkNow, realDays = { feedViewModel.dailyFinishedDays() }, isPro = { feedViewModel.pro.isPro.value }) else null) {
             Box {
                 AppShell(feedViewModel, dailyViewModel, dailyGameViewModel, socialViewModel, appLanguage)
                 var splashDone by remember { mutableStateOf(!intro) }

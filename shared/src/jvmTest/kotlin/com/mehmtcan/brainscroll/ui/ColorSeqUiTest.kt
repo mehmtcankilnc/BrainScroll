@@ -204,11 +204,15 @@ class ColorSeqUiTest {
         mainClock.advanceTimeBy(700)
         waitForIdle()
         assertEquals("Show", phase(), "the lights play again")
+        // A round can light the same pad twice in a row: only the dark gap between them tells the two lights apart, so the gap
+        // (-1) counts as a sample too and a light is new when the sample before it was not the same light. Small steps, so no gap is skipped.
         val seen = ArrayList<Int>()
-        repeat(120) {
+        var before = -1
+        repeat(600) {
             val lit = board()[ColorSeqLitKey]
-            if (lit >= 0 && (seen.isEmpty() || seen.last() != lit)) seen += lit
-            mainClock.advanceTimeBy(50)
+            if (lit >= 0 && lit != before) seen += lit
+            before = lit
+            mainClock.advanceTimeBy(10)
             waitForIdle()
         }
         assertEquals(round, seen, "the same lights as the round")

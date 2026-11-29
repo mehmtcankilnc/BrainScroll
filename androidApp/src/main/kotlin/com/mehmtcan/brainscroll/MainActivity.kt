@@ -1,6 +1,7 @@
 package com.mehmtcan.brainscroll
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.mehmtcan.brainscroll.account.CurrentActivity
 import com.mehmtcan.brainscroll.account.DeepLinkInbox
+import com.mehmtcan.brainscroll.ui.appicon.runAppIconWorkNow
+import com.mehmtcan.brainscroll.ui.appicon.scheduleAppIconWork
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,8 +29,15 @@ class MainActivity : ComponentActivity() {
         // Only on a real start. After a rotation the same intent is still here, and a login code works once.
         if (savedInstanceState == null) deliverLoginLink(intent)
 
+        // The background job that keeps the app icon right while the app is closed.
+        scheduleAppIconWork(applicationContext)
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         setContent {
-            App(intro = savedInstanceState == null)
+            App(
+                intro = savedInstanceState == null,
+                iconTestPanel = debuggable || BuildConfig.ICON_TEST_PANEL,
+                runIconWorkNow = { runAppIconWorkNow(applicationContext) },
+            )
         }
     }
 

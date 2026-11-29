@@ -54,3 +54,10 @@ pending_changes_*.txt
 keystore.properties
 *.jks
 *.keystore
+
+# Store videos: large files and raw screen recordings (the scripts in docs/store-assets/tools make them again)
+docs/store-assets/video/
+docs/store-assets/video-raw/
+
+tools/reels/.elevenlabs-key
+tools/reels/out/voice-cache/

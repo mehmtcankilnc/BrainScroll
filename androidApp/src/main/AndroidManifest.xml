@@ -17,11 +17,8 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:name=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- The launcher entry is not here: it is on the activity-alias of the icon in use (below), so the home screen
+                 icon can change with the player's streak. The links keep opening this activity. -->
 
             <!-- Login link: com.mehmtcan.brainscroll://login-callback (the same address is set in Supabase). -->
             <intent-filter>
@@ -61,6 +58,88 @@
                     android:host="invite" />
             </intent-filter>
         </activity>
+
+        <!-- The app icon changes with the player's streak (docs/plan-1.1.md, section F). One alias of MainActivity for each icon, each
+             with its own picture and the launcher entry; exactly one is enabled at a time (AppIconSwitcher.android.kt turns them on and
+             off, without stopping the app). The names are the ones the code builds from StreakIcon: "Icon" + the icon's name. -->
+        <activity-alias
+            android:name=".IconDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconExcited"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_excited"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_excited_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconMotivated"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_motivated"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_motivated_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconStrong"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_strong"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_strong_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconAtRisk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_atrisk"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_atrisk_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBroken"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_broken"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_broken_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

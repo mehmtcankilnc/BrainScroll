@@ -474,7 +474,8 @@ class FeedViewModel(
         repository.setAutoPaywallDay(localDayIndex(now()))
     }
 
-    private fun dailyFinishedDays(): List<Long> = repository.history().filter { it.mode == Mode.DAILY }.map { it.dayIndex }
+    /** The Istanbul days on which a daily puzzle was finished: the streak, and the app icon that goes with it, are made from them. */
+    fun dailyFinishedDays(): List<Long> = repository.history().filter { it.mode == Mode.DAILY }.map { it.dayIndex }
 
     fun clearGuide() {
         _guide.value = null

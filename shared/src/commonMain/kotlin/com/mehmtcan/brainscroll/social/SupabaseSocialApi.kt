@@ -22,6 +22,8 @@ class SupabaseSocialApi(private val client: SupabaseClient) : SocialApi {
     override suspend fun setUsername(name: String): MyProfile =
         parse(call("set_username", invalid = SocialException.InvalidUsername()) { put("p_name", name) })
 
+    override suspend fun assignRandomUsername(): MyProfile = parse(call("assign_random_username") {})
+
     override suspend fun dailyBoard(language: Language, scope: DailyScope, friendsOnly: Boolean): Board<DailyRow> =
         parse(call("get_daily_leaderboard") {
             put("p_language", language.name)

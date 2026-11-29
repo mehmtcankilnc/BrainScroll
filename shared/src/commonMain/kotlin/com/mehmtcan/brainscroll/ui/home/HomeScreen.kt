@@ -333,7 +333,10 @@ private fun StreakStrip(dayStreak: Int, waitingToday: Boolean, freezeReady: Bool
             }
         }
         if (freezeReady) {
-            BasicText(stringResource(Res.string.home_freeze_badge), style = type.caption.copy(color = colors.textSoft))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                com.mehmtcan.brainscroll.ui.streak.FreezeIcon(active = true, size = 18.dp)
+                BasicText(stringResource(Res.string.home_freeze_badge), style = type.caption.copy(color = colors.textSoft))
+            }
         }
         // The store sits at the far right; the streak moves a little to the left of it.
         StoreButton()

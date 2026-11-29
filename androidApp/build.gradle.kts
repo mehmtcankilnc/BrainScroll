@@ -28,8 +28,10 @@ android {
         applicationId = "com.mehmtcan.brainscroll"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1"
+        // The hidden test tools of the app icon (settings, bottom): on in debug builds; a release build gets them with -PiconTestPanel=true.
+        buildConfigField("boolean", "ICON_TEST_PANEL", providers.gradleProperty("iconTestPanel").orElse("false").get())
     }
     packaging {
         resources {
@@ -70,5 +72,6 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }

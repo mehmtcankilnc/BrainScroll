@@ -30,6 +30,10 @@ data class MascotFace(
     val eyeArc: Float = 0f,
     /** The tongue in an open mouth: 0 none, 1 shown. */
     val tongue: Float = 0f,
+    /** The size of the eyes (the white), 1 the usual: a bigger one makes wide, excited eyes. The pupil is set separately. */
+    val eyeSize: Float = 1f,
+    /** How far the blush sits lower on the cheeks (and a little further out): 0 the usual place, more keeps it clear of big eyes and a wide mouth. */
+    val cheekDrop: Float = 0f,
 ) {
     companion object {
         /** The usual smile: the easy face of the difficulty slider. */
@@ -79,6 +83,6 @@ fun lerp(a: MascotFace, b: MascotFace, f: Float): MascotFace {
         cheek = m(a.cheek, b.cheek),
         mouthEnd = m(a.mouthEnd, b.mouthEnd), mouthControl = m(a.mouthControl, b.mouthControl), mouthTilt = m(a.mouthTilt, b.mouthTilt),
         mouthHalf = m(a.mouthHalf, b.mouthHalf), mouthOpen = m(a.mouthOpen, b.mouthOpen),
-        sweat = m(a.sweat, b.sweat), tear = m(a.tear, b.tear), eyeArc = m(a.eyeArc, b.eyeArc), tongue = m(a.tongue, b.tongue),
+        sweat = m(a.sweat, b.sweat), tear = m(a.tear, b.tear), eyeArc = m(a.eyeArc, b.eyeArc), tongue = m(a.tongue, b.tongue), eyeSize = m(a.eyeSize, b.eyeSize), cheekDrop = m(a.cheekDrop, b.cheekDrop),
     )
 }

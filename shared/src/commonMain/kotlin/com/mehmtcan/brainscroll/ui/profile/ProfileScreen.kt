@@ -254,6 +254,20 @@ import brainscroll.shared.generated.resources.stats_colorflow
 import brainscroll.shared.generated.resources.stats_topicgroups
 import brainscroll.shared.generated.resources.ranks_friends
 import brainscroll.shared.generated.resources.profile_friends_hint
+import brainscroll.shared.generated.resources.app_icon_hint
+import brainscroll.shared.generated.resources.app_icon_title
+import brainscroll.shared.generated.resources.profile_friends_a11y
+import brainscroll.shared.generated.resources.profile_friends_add_name
+import brainscroll.shared.generated.resources.profile_friends_empty_text
+import brainscroll.shared.generated.resources.profile_friends_invite
+import brainscroll.shared.generated.resources.profile_friends_more
+import brainscroll.shared.generated.resources.profile_friends_requests
+import brainscroll.shared.generated.resources.friends_add
+import brainscroll.shared.generated.resources.friends_empty_title
+import brainscroll.shared.generated.resources.friends_invite_message
+import com.mehmtcan.brainscroll.social.FriendsState
+import com.mehmtcan.brainscroll.social.inviteLink
+import com.mehmtcan.brainscroll.ui.share.LocalShareText
 import brainscroll.shared.generated.resources.favorite_topicgroups_result
 import brainscroll.shared.generated.resources.favorite_topicgroups_tag
 import brainscroll.shared.generated.resources.favorite_colorflow_result
@@ -323,7 +337,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /** Where the profile can lead. Each is a page of its own with a back button (docs/decisions.md, Sadeleştirme). */
-enum class ProfileTarget { Stats, Favorites, Settings, Ranks, Friends }
+enum class ProfileTarget { Stats, Favorites, Settings, Ranks, Friends, AppIcon }
 
 /**
  * The profile tab, top to bottom: the title, who you are (an avatar, the name and a way to edit it; for a guest, a line that
@@ -347,6 +361,12 @@ fun ProfileScreen(
      * Apple, on iOS); where there is only Google (Android) it starts the Google sign-in at once. Null: it opens the settings.
      */
     signIn: RanksSignIn? = null,
+    /** My friends, for the card under the identity card. Null until they are known (or for a player who cannot have any yet). */
+    friends: FriendsState? = null,
+    /** My invite code, the one in the invite message. Null until the player has a username. */
+    inviteCode: String? = null,
+    /** The icon of the home screen can be changed on this device: the row to its page is shown. */
+    showAppIcon: Boolean = false,
 ) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
@@ -381,6 +401,9 @@ fun ProfileScreen(
                     signIn.canSignInWithApple -> signInSheet = true
                     else -> signIn.onSignInWithGoogle()
                 }
+            } else {
+                // A guest has one card (above) for both: keeping the games and playing with friends need the same sign-in.
+                FriendsCard(friends, inviteCode, onOpenFriends = { onOpen(ProfileTarget.Friends) })
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
@@ -427,7 +450,9 @@ fun ProfileScreen(
                 ProfileRow(LineIcon.Trophy, stringResource(Res.string.tab_ranks), stringResource(Res.string.profile_ranks_hint), last = true) { onOpen(ProfileTarget.Ranks) }
             }
             ProfileGroup(stringResource(Res.string.profile_section_social)) {
-                ProfileRow(LineIcon.People, stringResource(Res.string.ranks_friends), stringResource(Res.string.profile_friends_hint)) { onOpen(ProfileTarget.Friends) }
+                if (showAppIcon) {
+                    ProfileRow(LineIcon.Sparkle, stringResource(Res.string.app_icon_title), stringResource(Res.string.app_icon_hint)) { onOpen(ProfileTarget.AppIcon) }
+                }
                 ProfileRow(LineIcon.Gear, stringResource(Res.string.profile_settings), stringResource(Res.string.profile_settings_hint), last = true) { onOpen(ProfileTarget.Settings) }
             }
             Spacer(Modifier.height(Spacing.xl))
@@ -541,6 +566,134 @@ private fun SignInCard(offline: Boolean, onSignIn: () -> Unit) {
     }
 }
 
+/**
+ * The friends of a signed-in player, right under the identity card. Three looks:
+ * - nobody yet: a short invitation, a big "Invite a friend" button that opens the share menu of the device (the message with the
+ *   link and the code) and a quieter "Add by username" that opens the friends page;
+ * - friends: a strip of up to four avatars ("+N" for the rest) and a "+ Add" button; the card opens the friends page;
+ * - not known yet (offline, or no username): a plain line that opens the friends page, which says what to do first.
+ * Waiting requests show their number. Where the device has no share menu (the desktop) the invite button opens the friends page,
+ * which has the copy buttons.
+ */
+@Composable
+private fun FriendsCard(friends: FriendsState?, inviteCode: String?, onOpenFriends: () -> Unit) {
+    val colors = BrainScrollTheme.colors
+    val type = BrainScrollTheme.typography
+    val share = LocalShareText.current
+    val message = inviteCode?.let { stringResource(Res.string.friends_invite_message, it, inviteLink(it)) }
+    val invite: () -> Unit = if (share != null && message != null) ({ share.share(message) }) else onOpenFriends
+    val requests = friends?.incoming?.size ?: 0
+    val card = Modifier.testTag("friendsCard").fillMaxWidth().background(colors.bgSurface, Radius.card)
+
+    when {
+        friends == null -> Row(
+            modifier = card
+                .heightIn(min = 64.dp)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onOpenFriends)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            LineIcon(LineIcon.People, colors.textPrimary, size = 28.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                BasicText(stringResource(Res.string.ranks_friends), style = type.heading.copy(color = colors.textPrimary))
+                BasicText(stringResource(Res.string.profile_friends_hint), style = type.caption.copy(color = colors.textSoft))
+            }
+            ForwardChevron(colors.textSoft)
+        }
+
+        friends.friends.isEmpty() -> Column(
+            modifier = card.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                LineIcon(LineIcon.People, colors.accent, size = 24.dp)
+                BasicText(
+                    stringResource(Res.string.friends_empty_title),
+                    style = type.heading.copy(color = colors.textPrimary),
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+            }
+            BasicText(stringResource(Res.string.profile_friends_empty_text), style = type.body.copy(color = colors.textSoft))
+            if (requests > 0) RequestsLine(requests, onOpenFriends)
+            AppButton(
+                text = stringResource(Res.string.profile_friends_invite),
+                onClick = invite,
+                primary = true,
+                modifier = Modifier.testTag("friendsInvite").padding(top = Spacing.xs),
+            )
+            Box(
+                modifier = Modifier
+                    .testTag("friendsAddByName")
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onOpenFriends),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(stringResource(Res.string.profile_friends_add_name), style = type.label.copy(color = colors.textSecondary))
+            }
+        }
+
+        else -> Column(
+            modifier = card
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onOpenFriends)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            val count = friends.friends.size
+            val description = stringResource(Res.string.profile_friends_a11y, count)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                LineIcon(LineIcon.People, colors.textPrimary, size = 28.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    BasicText(stringResource(Res.string.ranks_friends), style = type.heading.copy(color = colors.textPrimary), modifier = Modifier.semantics { heading() })
+                    Row(
+                        modifier = Modifier.testTag("friendsStrip").semantics(mergeDescendants = true) { contentDescription = description },
+                        horizontalArrangement = Arrangement.spacedBy((-8).dp),
+                    ) {
+                        friends.friends.take(MAX_FRIEND_AVATARS).forEach { PlayerAvatar(it, 32.dp, ring = colors.bgSurface, ringWidth = 2.dp) }
+                        if (count > MAX_FRIEND_AVATARS) {
+                            Box(Modifier.size(32.dp).background(colors.bgRaised, CircleShape).border(2.dp, colors.bgSurface, CircleShape), contentAlignment = Alignment.Center) {
+                                BasicText(stringResource(Res.string.profile_friends_more, count - MAX_FRIEND_AVATARS), style = type.caption.copy(color = colors.textPrimary))
+                            }
+                        }
+                    }
+                }
+                // The touch area is 48 dp, the pill 36.
+                Box(
+                    modifier = Modifier
+                        .testTag("friendsAdd")
+                        .heightIn(min = 48.dp)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = invite),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier.heightIn(min = 36.dp).border(1.5.dp, colors.accent, Radius.pill).padding(horizontal = Spacing.md),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText("+ " + stringResource(Res.string.friends_add), style = type.label.copy(color = colors.accent))
+                    }
+                }
+            }
+            if (requests > 0) RequestsLine(requests, onOpenFriends)
+        }
+    }
+}
+
+/** "Requests waiting: 2", in the accent color, under the friends; it opens the friends page where they are answered. */
+@Composable
+private fun RequestsLine(count: Int, onOpen: () -> Unit) {
+    BasicText(
+        text = stringResource(Res.string.profile_friends_requests, count),
+        style = BrainScrollTheme.typography.label.copy(color = BrainScrollTheme.colors.accent),
+        modifier = Modifier
+            .testTag("friendsRequests")
+            .heightIn(min = 32.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onOpen),
+    )
+}
+
+private const val MAX_FRIEND_AVATARS = 4
+
 /** The sign-in, in a sheet over the profile: Google, and Apple where the device has it. */
 @Composable
 private fun SignInSheet(signIn: RanksSignIn, onDismiss: () -> Unit) {
@@ -611,7 +764,7 @@ private fun SummaryDivider() {
 
 /** A small label over a card that holds a few lines of the list. */
 @Composable
-private fun ProfileGroup(label: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun ProfileGroup(label: String, content: @Composable ColumnScope.() -> Unit) {
     val colors = BrainScrollTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         GroupLabel(label)
@@ -621,7 +774,7 @@ private fun ProfileGroup(label: String, content: @Composable ColumnScope.() -> U
 
 /** The small spaced-out label over a group of a page. */
 @Composable
-private fun GroupLabel(label: String) {
+internal fun GroupLabel(label: String) {
     BasicText(
         text = label,
         style = BrainScrollTheme.typography.caption.copy(color = BrainScrollTheme.colors.textSoft, letterSpacing = 1.5.sp, fontWeight = FontWeight.Medium),
@@ -713,10 +866,13 @@ fun StatsPage(
             )
         }
         if (profile.dayStreak.freezesAvailable > 0) {
-            BasicText(
-                text = stringResource(Res.string.daily_freeze, profile.dayStreak.freezesAvailable),
-                style = type.caption.copy(color = colors.textSoft),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                com.mehmtcan.brainscroll.ui.streak.FreezeIcon(active = true, size = 18.dp)
+                BasicText(
+                    text = stringResource(Res.string.daily_freeze, profile.dayStreak.freezesAvailable),
+                    style = type.caption.copy(color = colors.textSoft),
+                )
+            }
         }
     }
     val games = listOf(
@@ -1095,6 +1251,12 @@ fun SettingsPage(account: AccountUi, privacy: PrivacyUi, language: LanguageUi, s
             }
             item { ProfileGroup(stringResource(Res.string.settings_account)) { AccountSection(account) } }
             item { ProfileGroup(stringResource(Res.string.settings_privacy)) { PrivacyRow(privacy) } }
+            // Only where the app was started with the test tools (never in the stores).
+            item {
+                val tools = com.mehmtcan.brainscroll.ui.appicon.LocalIconTestTools.current
+                val controller = com.mehmtcan.brainscroll.ui.appicon.LocalAppIcon.current
+                if (tools != null && controller != null) com.mehmtcan.brainscroll.ui.appicon.IconTestPanel(controller, tools)
+            }
             item { Spacer(Modifier.height(Spacing.xl)) }
         }
     }

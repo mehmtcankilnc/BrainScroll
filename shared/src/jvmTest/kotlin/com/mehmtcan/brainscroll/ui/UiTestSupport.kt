@@ -1,6 +1,9 @@
 package com.mehmtcan.brainscroll.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.ViewModelStore
@@ -111,6 +114,14 @@ internal fun ComposeUiTest.start(
     buildInBackground: Boolean = false,
     /** A real first start: the opening animation and the tour of the home page. */
     intro: Boolean = false,
+    /** Room above the app for a status bar, in dp: a real phone has one, the headless window has none. Only the store screenshots use it. */
+    topInset: Int = 0,
+    /** The native share menu of the phone; a test that is about sharing passes a recording one. Without one the share buttons are not drawn, as on the desktop. */
+    share: com.mehmtcan.brainscroll.ui.share.TextSharer? = null,
+    /** The controller of the app icon; without one the device cannot change its icon (the desktop) and the app has no icon page. */
+    appIcon: com.mehmtcan.brainscroll.ui.appicon.AppIconController? = null,
+    /** The hidden test tools of the app icon (bottom of the settings). */
+    iconTestPanel: Boolean = false,
 ) {
     // On a phone the Activity owns the ViewModel and clears it when the screen ends. Here nobody does that, so
     // the test does: without it the ViewModel of one test (and its background sync) lives on into the next one.
@@ -122,9 +133,11 @@ internal fun ComposeUiTest.start(
         CompositionLocalProvider(
             LocalViewModelStoreOwner provides owner,
             LocalDensity provides Density(density ?: LocalDensity.current.density, fontScale),
+            com.mehmtcan.brainscroll.ui.share.LocalShareText provides share,
+            com.mehmtcan.brainscroll.ui.appicon.LocalAppIcon provides appIcon,
         ) {
-            Box(Modifier.requiredSize(screen.first.dp, screen.second.dp)) {
-                App(cloudServices = cloud.factory, haptics = haptics, reduceMotion = reduceMotion, highContrast = highContrast, games = games, dailyGame = dailyGame, levelledGames = levelledGames, store = { store }, buildInBackground = buildInBackground, intro = intro)
+            Box(Modifier.requiredSize(screen.first.dp, screen.second.dp).background(Color(0xFF121212)).padding(top = topInset.dp)) {
+                App(cloudServices = cloud.factory, haptics = haptics, reduceMotion = reduceMotion, highContrast = highContrast, games = games, dailyGame = dailyGame, levelledGames = levelledGames, store = { store }, buildInBackground = buildInBackground, intro = intro, iconTestPanel = iconTestPanel)
             }
         }
     }
@@ -229,6 +242,16 @@ internal fun ComposeUiTest.openProfilePage(turkish: String, english: String) {
         waitForIdle()
     }
     clickAny(turkish, english)
+    waitForIdle()
+}
+
+/** Opens the friends page from the card on the profile tab (the empty card has a button for it, the others open it as a whole). */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.openFriendsPage() {
+    openTab("Profil", "Profile")
+    waitForIdle()
+    val byName = onAllNodesWithTag("friendsAddByName").fetchSemanticsNodes().isNotEmpty()
+    onNodeWithTag(if (byName) "friendsAddByName" else "friendsCard").performClick()
     waitForIdle()
 }
 

@@ -43,6 +43,9 @@ private const val SETTING_RESCUE_SHOWN = "streak_rescue_shown"
 private const val SETTING_AUTO_PAYWALL_DAY = "auto_paywall_day"
 private const val SETTING_THEME_ACCENT = "theme_accent"
 private const val SETTING_THEME_AMOLED = "theme_amoled"
+private const val SETTING_ICON_AUTO = "app_icon_auto"
+private const val SETTING_ICON_CHOSEN = "app_icon_chosen"
+private const val SETTING_ICON_SHEET = "app_icon_sheet_answered"
 
 /**
  * Reads and writes everything the app keeps on the device. It is the only place that knows the tables;
@@ -301,6 +304,7 @@ class GameRepository(database: BrainScrollDatabase) : FeedStore, ProCache, HintC
                 listOf(
                     SETTING_LANGUAGE, SETTING_WORD_LANGUAGES, SETTING_APP_LANGUAGE, SETTING_TELEMETRY, SETTING_SOUND,
                     SETTING_GUIDE_QUOTA_DAY, SETTING_GUIDE_QUOTA_USED, SETTING_PRO_CACHED, SETTING_THEME_ACCENT, SETTING_THEME_AMOLED,
+                    SETTING_ICON_AUTO, SETTING_ICON_CHOSEN, SETTING_ICON_SHEET,
                 ),
             )
         }
@@ -316,6 +320,29 @@ class GameRepository(database: BrainScrollDatabase) : FeedStore, ProCache, HintC
 
     fun setSoundEnabled(enabled: Boolean) {
         settings.put(SETTING_SOUND, if (enabled) "1" else "0")
+    }
+
+    // --- App icon (the streak icon, see ui/appicon): a choice of the device, so it stays when the account is deleted ---
+
+    /** Whether the app icon follows the streak by itself. On until the player turns it off. */
+    fun appIconAuto(): Boolean = settings.get(SETTING_ICON_AUTO).executeAsOneOrNull() != "0"
+
+    fun setAppIconAuto(on: Boolean) {
+        settings.put(SETTING_ICON_AUTO, if (on) "1" else "0")
+    }
+
+    /** The name of the icon the player picked by hand, if any. */
+    fun appIconChosen(): String? = settings.get(SETTING_ICON_CHOSEN).executeAsOneOrNull()
+
+    fun setAppIconChosen(name: String?) {
+        if (name == null) settings.deleteKey(SETTING_ICON_CHOSEN) else settings.put(SETTING_ICON_CHOSEN, name)
+    }
+
+    /** Whether the sheet that explains the automatic change has been answered. */
+    fun appIconSheetAnswered(): Boolean = settings.get(SETTING_ICON_SHEET).executeAsOneOrNull() == "1"
+
+    fun setAppIconSheetAnswered(answered: Boolean) {
+        settings.put(SETTING_ICON_SHEET, if (answered) "1" else "0")
     }
 
     fun setTelemetryEnabled(enabled: Boolean) {

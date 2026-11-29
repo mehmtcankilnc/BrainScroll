@@ -154,10 +154,11 @@ private fun DrawScope.drawBrain(u: Float, face: MascotFace, tint: Float, lookX: 
     for (eyeX in listOf(48f, 72f)) {
         val c = p(eyeX, 62f)
         if (round > 0f) {
-            val eye = Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, 8f * u)) }
-            drawCircle(Color.White.copy(alpha = round), 8f * u, c)
+            val r = 8f * face.eyeSize
+            val eye = Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, r * u)) }
+            drawCircle(Color.White.copy(alpha = round), r * u, c)
             drawCircle(Color(0xFF121212).copy(alpha = round), face.pupil * u, p(eyeX + 1.5f + lookX * 2.2f, 63.5f + 1.2f))
-            clipPath(eye) { drawRect(body, topLeft = Offset(c.x - 8f * u, c.y - 8f * u), size = androidx.compose.ui.geometry.Size(16f * u, 16f * u * lid)) }
+            clipPath(eye) { drawRect(body, topLeft = Offset(c.x - r * u, c.y - r * u), size = androidx.compose.ui.geometry.Size(2f * r * u, 2f * r * u * lid)) }
         }
         if (face.eyeArc > 0f) {
             drawPath(
@@ -195,8 +196,8 @@ private fun DrawScope.drawBrain(u: Float, face: MascotFace, tint: Float, lookX: 
     if (cheek > 0f) {
         val blush = Color(0xFFFF9F43).copy(alpha = (0.55f * cheek).coerceAtMost(0.9f))
         val radius = 5f + (cheek - 1f).coerceAtLeast(0f) * 2.5f
-        drawCircle(blush, radius * u, p(40f, 73f))
-        drawCircle(blush, radius * u, p(80f, 73f))
+        drawCircle(blush, radius * u, p(40f - face.cheekDrop * 0.4f, 73f + face.cheekDrop))
+        drawCircle(blush, radius * u, p(80f + face.cheekDrop * 0.4f, 73f + face.cheekDrop))
     }
 
     // The mouth: a smile, a smirk, a frown, a round "o", or an open smile. A closed mouth is one curved line. An open one is

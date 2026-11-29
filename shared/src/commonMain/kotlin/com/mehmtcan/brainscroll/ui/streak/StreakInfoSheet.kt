@@ -28,12 +28,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import brainscroll.shared.generated.resources.Res
-import brainscroll.shared.generated.resources.daily_freeze
+import brainscroll.shared.generated.resources.streak_freeze_label
+import androidx.compose.ui.semantics.contentDescription
 import brainscroll.shared.generated.resources.howto_done
 import brainscroll.shared.generated.resources.streak_best
 import brainscroll.shared.generated.resources.streak_daily_1
@@ -51,6 +53,7 @@ import com.mehmtcan.brainscroll.ui.components.ModalSheet
 import com.mehmtcan.brainscroll.ui.theme.BrainScrollTheme
 import com.mehmtcan.brainscroll.ui.theme.Radius
 import com.mehmtcan.brainscroll.ui.theme.Spacing
+import com.mehmtcan.brainscroll.ui.theme.textSoft
 import org.jetbrains.compose.resources.stringResource
 
 /** The two streaks of the app. They are different things, so each has its own explanation. */
@@ -77,7 +80,37 @@ fun StreakInfoSheet(kind: StreakKind, current: Int?, best: Int, onClose: () -> U
     }
 
     ModalSheet(onDismiss = onClose, modifier = modifier, tag = "streakSheet") { close ->
-        BasicText(title, style = type.title.copy(color = accent), modifier = Modifier.semantics { heading() })
+        val titleText = @Composable { BasicText(title, style = type.title.copy(color = accent), modifier = Modifier.semantics { heading() }) }
+        if (kind != StreakKind.Daily) {
+            titleText()
+        } else {
+            // The freezes in hand, where they are seen at once: the blue snowflake with the number, and what it is.
+            val badge = @Composable {
+                val label = stringResource(Res.string.streak_freeze_label)
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.testTag("streakFreezes").semantics(mergeDescendants = true) { contentDescription = "$label: $freezes" },
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        FreezeIcon(active = freezes > 0, size = 28.dp)
+                        BasicText(freezes.toString(), style = type.title.copy(color = if (freezes > 0) FreezeBlue else colors.textSoft))
+                    }
+                    BasicText(label, style = type.caption.copy(color = colors.textSoft))
+                }
+            }
+            // At the largest text sizes the badge drops under the title (right aligned) instead of squeezing it into broken words.
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Box(Modifier.fillMaxWidth()) { titleText() }
+                    badge()
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    Box(Modifier.weight(1f)) { titleText() }
+                    badge()
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
             if (current != null) BasicText(stringResource(Res.string.streak_now, current), style = type.heading.copy(color = colors.textPrimary), modifier = Modifier.testTag("streakNow"))
             BasicText(stringResource(Res.string.streak_best, best), style = type.heading.copy(color = colors.textSecondary))
@@ -89,9 +122,6 @@ fun StreakInfoSheet(kind: StreakKind, current: Int?, best: Int, onClose: () -> U
                 }
                 BasicText(stringResource(line), style = type.body.copy(color = colors.textPrimary), modifier = Modifier.weight(1f))
             }
-        }
-        if (kind == StreakKind.Daily) {
-            BasicText(stringResource(Res.string.daily_freeze, freezes), style = type.label.copy(color = colors.textSecondary))
         }
         // The way to Pro from here is a button the player taps; the sheet never opens it by itself.
         if (kind == StreakKind.Daily && pro.available && !isPro) {

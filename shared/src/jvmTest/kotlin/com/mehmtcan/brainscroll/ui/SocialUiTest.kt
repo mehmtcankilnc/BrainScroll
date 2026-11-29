@@ -174,7 +174,7 @@ class SocialUiTest {
         }
         start(cloud)
         // The friends are a page of the profile, not a part of the ranks.
-        openProfilePage("Arkadaşlar", "Friends")
+        openFriendsPage()
         waitForText("ABCD2345")
         snap("24_ranks_friends")
 
@@ -195,7 +195,7 @@ class SocialUiTest {
     fun withNobodyThereIsNoCountAndAPictureTellsWhatToDo() = runComposeUiTest {
         val cloud = cloud(member = true, username = "carol") { friendsState = FriendsState() }
         start(cloud)
-        openProfilePage("Arkadaşlar", "Friends")
+        openFriendsPage()
         waitForText("ABCD2345")
         scrollTo("Birlikte oynamak daha keyifli", "Playing together is more fun")
         snap("240_friends_empty")
@@ -208,7 +208,7 @@ class SocialUiTest {
     fun withFriendsTheirNumberIsShownAndTheCopyButtonsTurnIntoTicksForAWhile() = runComposeUiTest {
         val cloud = cloud(member = true, username = "carol") { friendsState = FriendsState(friends = listOf("bob", "dora")) }
         start(cloud)
-        openProfilePage("Arkadaşlar", "Friends")
+        openFriendsPage()
         waitForText("ABCD2345")
         snap("241_friends_invite_card")
         scrollTo("Arkadaşların", "Your friends")

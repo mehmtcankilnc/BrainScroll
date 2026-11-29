@@ -120,6 +120,8 @@ import brainscroll.shared.generated.resources.friends_copied
 import brainscroll.shared.generated.resources.friends_copy
 import brainscroll.shared.generated.resources.friends_decline
 import brainscroll.shared.generated.resources.friends_invite_message
+import brainscroll.shared.generated.resources.friends_share
+import com.mehmtcan.brainscroll.ui.share.LocalShareText
 import brainscroll.shared.generated.resources.friends_list
 import brainscroll.shared.generated.resources.friends_my_code
 import brainscroll.shared.generated.resources.friends_name_hint
@@ -874,6 +876,16 @@ private fun InviteCard(ui: SocialUiState) {
             }
         }
         BasicText(stringResource(Res.string.friends_my_code_caption), style = type.body.copy(color = colors.textSoft))
+        // The native share menu (WhatsApp, Messages, ...) where the device has one; copying stays as the way for everything else.
+        val share = LocalShareText.current
+        if (share != null) {
+            AppButton(
+                text = stringResource(Res.string.friends_share),
+                onClick = { share.share(message) },
+                primary = true,
+                modifier = Modifier.testTag("shareInvite"),
+            )
+        }
         Row(
             modifier = Modifier
                 .testTag("copyInvite")

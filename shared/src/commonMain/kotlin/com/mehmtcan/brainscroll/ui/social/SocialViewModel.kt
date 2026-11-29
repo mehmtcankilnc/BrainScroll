@@ -17,7 +17,6 @@ import com.mehmtcan.brainscroll.social.SocialApi
 import com.mehmtcan.brainscroll.social.SocialException
 import com.mehmtcan.brainscroll.social.StreakKind
 import com.mehmtcan.brainscroll.social.StreakRow
-import com.mehmtcan.brainscroll.social.RandomUsername
 import com.mehmtcan.brainscroll.social.isValidUsername
 import com.mehmtcan.brainscroll.social.socialJson
 import com.mehmtcan.brainscroll.telemetry.NoTelemetry
@@ -251,6 +250,29 @@ class SocialViewModel(
         reload()
     }
 
+    /**
+     * Loads the friends for the card on the profile page, whatever the ranks tab has open: from the cache at once, then from the server.
+     * Offline it keeps what it has (the card only shows people). Nothing for a player who is not ready yet.
+     */
+    fun refreshFriends() {
+        if (!isReady()) return
+        val user = userId ?: return
+        if (friends == null) {
+            friends = cached("friends")
+            publish()
+        }
+        viewModelScope.launch {
+            try {
+                friends = api.friends().also { cache("friends", socialJson.encodeToString(it)) }
+                if (user == userId) publish()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SocialException) {
+                // Keep the last view.
+            }
+        }
+    }
+
     fun saveUsername(name: String) {
         val trimmed = name.trim()
         if (!isValidUsername(trimmed)) return emit(SocialEvent.Kind.UsernameInvalid)
@@ -359,7 +381,7 @@ class SocialViewModel(
             } catch (e: SocialException) {
                 // Keep the cached profile, if any: the username does not change by being offline.
             }
-            // A member with no name yet gets one like "redpanda051", so the tables and friends work at once.
+            // A member with no name yet gets one like "SwiftPanda4821", so the tables and friends work at once.
             // The player can change it in the settings.
             if (reached && profile?.username == null) assignRandomUsername()
             profileChecked = true
@@ -369,25 +391,17 @@ class SocialViewModel(
         }
     }
 
-    /** Takes a random free name for a player who has none. A name that is taken or not allowed is replaced by another. */
+    /** Asks the server for a random free name for a player who has none; it finds one in a single call. */
     private suspend fun assignRandomUsername() {
-        repeat(RANDOM_NAME_TRIES) {
-            try {
-                val saved = api.setUsername(RandomUsername.next())
-                profile = saved
-                cache("profile", socialJson.encodeToString(saved))
-                emit(SocialEvent.Kind.UsernameAssigned, saved.username)
-                return
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: SocialException.UsernameTaken) {
-                // Try another.
-            } catch (e: SocialException.UsernameNotAllowed) {
-                // Try another.
-            } catch (e: SocialException) {
-                // Offline or the server is away: the ranks tab still offers to choose a name by hand.
-                return
-            }
+        try {
+            val saved = api.assignRandomUsername()
+            profile = saved
+            cache("profile", socialJson.encodeToString(saved))
+            emit(SocialEvent.Kind.UsernameAssigned, saved.username)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SocialException) {
+            // Offline, the server is away, or (an older server) the call does not exist: the ranks tab still offers to choose a name by hand.
         }
     }
 
@@ -545,4 +559,3 @@ class SocialViewModel(
 private const val PREVIEW_ROWS = 5
 
 /** How many random names are tried before giving up and leaving the choice to the player. */
-private const val RANDOM_NAME_TRIES = 6

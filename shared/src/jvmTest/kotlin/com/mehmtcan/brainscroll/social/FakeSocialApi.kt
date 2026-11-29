@@ -25,7 +25,7 @@ class FakeSocialApi(
 ) : SocialApi {
     val calls = mutableListOf<String>()
 
-    /** While set, a name like the random ones the phone picks (letters then three digits) cannot be saved. */
+    /** While set, the server cannot make a random name (asking for one fails like an unreachable server). */
     var failRandomNames = false
 
     /** Thrown by every call while set, to simulate being offline. */
@@ -47,12 +47,19 @@ class FakeSocialApi(
 
     override suspend fun setUsername(name: String): MyProfile {
         enter("setUsername:$name")
-        if (failRandomNames && Regex("[a-z]+[0-9]{3}").matches(name)) throw SocialException.Unavailable()
         if (!member) throw SocialException.NotMember()
         if (!isValidUsername(name)) throw SocialException.InvalidUsername()
         if (name.lowercase() in listOf("fuck", "admin")) throw SocialException.UsernameNotAllowed()
         if (name.lowercase() in takenNames) throw SocialException.UsernameTaken()
         username = name
+        return profile()
+    }
+
+    override suspend fun assignRandomUsername(): MyProfile {
+        enter("assignRandomUsername")
+        if (failRandomNames) throw SocialException.Unavailable()
+        if (!member) throw SocialException.NotMember()
+        if (username == null) username = "SwiftPanda" + (1000..9999).random()
         return profile()
     }
 

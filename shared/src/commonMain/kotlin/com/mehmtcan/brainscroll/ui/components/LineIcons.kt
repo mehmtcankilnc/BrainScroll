@@ -21,7 +21,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** The small outline icons of the profile page (and the sign-in card). They are drawn, so they take the color they are given. */
-enum class LineIcon { Bars, Heart, Trophy, People, Gear, Cloud, Person, Pencil, Globe, Speaker, Sort, Link, Copy, Check, Message, Shop }
+enum class LineIcon { Bars, Heart, Trophy, People, Gear, Cloud, Person, Pencil, Globe, Speaker, Sort, Link, Copy, Check, Message, Shop, Sparkle }
 
 /** One [LineIcon] drawn in a square of [size], as thin rounded lines in [color]. The drawing is made on a 24 by 24 grid. */
 @Composable
@@ -164,6 +164,17 @@ fun LineIcon(icon: LineIcon, color: Color, modifier: Modifier = Modifier, size: 
                     drawRoundRect(color, Offset(2.5f * u, 8.5f * u), Size(11f * u, 7f * u), CornerRadius(3.5f * u), style = stroke)
                     drawRoundRect(color, Offset(10.5f * u, 8.5f * u), Size(11f * u, 7f * u), CornerRadius(3.5f * u), style = stroke)
                 }
+            }
+            LineIcon.Sparkle -> {
+                // A four-pointed star and a small one: the mascot's sparkle.
+                drawPath(path(u) {
+                    moveTo(10f, 3.5f); cubicTo(10.8f, 8f, 12f, 9.2f, 16.5f, 10f); cubicTo(12f, 10.8f, 10.8f, 12f, 10f, 16.5f)
+                    cubicTo(9.2f, 12f, 8f, 10.8f, 3.5f, 10f); cubicTo(8f, 9.2f, 9.2f, 8f, 10f, 3.5f); close()
+                }, color, style = stroke)
+                drawPath(path(u) {
+                    moveTo(18f, 14f); cubicTo(18.3f, 16f, 18.8f, 16.5f, 20.5f, 17f); cubicTo(18.8f, 17.5f, 18.3f, 18f, 18f, 20f)
+                    cubicTo(17.7f, 18f, 17.2f, 17.5f, 15.5f, 17f); cubicTo(17.2f, 16.5f, 17.7f, 16f, 18f, 14f); close()
+                }, color, style = stroke)
             }
             LineIcon.Pencil -> {
                 drawPath(path(u) {

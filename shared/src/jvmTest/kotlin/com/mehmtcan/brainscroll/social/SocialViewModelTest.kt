@@ -85,7 +85,9 @@ class SocialViewModelTest {
         assertEquals(Access.Ready, vm.ui.value.access)
         val name = assertNotNull(vm.ui.value.username)
         assertTrue(isValidUsername(name), name)
-        assertTrue(name.any { it.isDigit() }, "a color, an animal and digits: $name")
+        assertTrue(Regex("[A-Z][a-z]+[A-Z][a-z]+[0-9]{4}").matches(name), "two words and four digits: $name")
+        assertEquals(1, api.calls.count { it == "assignRandomUsername" }, "one call to the server, no retries from the phone")
+        assertTrue(api.calls.none { it.startsWith("setUsername") })
         assertTrue(events.any { it.kind == SocialEvent.Kind.UsernameAssigned && it.name == name })
     }
 

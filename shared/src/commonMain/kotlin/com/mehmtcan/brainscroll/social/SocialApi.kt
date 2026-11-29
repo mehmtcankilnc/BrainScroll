@@ -113,6 +113,12 @@ interface SocialApi {
     /** Takes a username or changes it. Returns the new profile, with the invite code. */
     suspend fun setUsername(name: String): MyProfile
 
+    /**
+     * Asks the server to give a member who has no username one made of two words and four digits ("SwiftPanda4821"): a free
+     * name that passes the word filter is found there in one call. A member who already has a name keeps it.
+     */
+    suspend fun assignRandomUsername(): MyProfile
+
     suspend fun dailyBoard(language: com.mehmtcan.brainscroll.game.wordle.Language, scope: DailyScope, friendsOnly: Boolean): Board<DailyRow>
 
     /**

@@ -62,6 +62,8 @@ kotlin {
             implementation(libs.purchases.kmp.core)
             // The phone's own Google account chooser (Credential Manager), used once GOOGLE_WEB_CLIENT_ID is set.
             implementation(libs.androidx.credentials)
+            // The background job that keeps the app icon right when the app is closed (AppIconWork.android.kt).
+            implementation(libs.androidx.work.runtime)
             implementation(libs.androidx.credentials.playServices)
             implementation(libs.google.googleid)
             implementation(libs.ktor.client.okhttp)
