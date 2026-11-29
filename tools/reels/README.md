@@ -83,3 +83,30 @@ Oyun adları ayrı ses kayıtlarıdır ve sahne başlarken söylenir, böylece e
 - Maskot hâlâ `logo-mascot-draft.svg` taslağı.
 - Tasarım ölçüleri tek bir ekran görüntüsünden alındı (karo 190x190 kare, köşe ~41 px, çerçeve ~4-5 px `#565656`).
   Uygulamanın tasarımı değişirse `page.html` içindeki `.tile` ve `#targetBox` değerleri güncellenmeli.
+
+## Oyun reelleri (play.mjs): Laser Mirrors, Ball Slide, Mini Nonogram, Topic Groups
+
+```
+node play.mjs lasers --hook=1|2|3 --cut=long|short [--sound=S0|S1]   -> out/lasers/h<hook>-<cut>/brainscroll_lasers_h<hook>_<cut>.mp4
+node play.mjs lasers stills --hook=2                                 # sabit kareler (yerleşim kontrolü)
+node preview-lasers.mjs 91                                           # tahtayı ve her dönüşü metin olarak gösterir
+```
+
+- **Hook varyantları:** gövde aynı, ilk saniyelerin yazısı (`--hook`) değişir. `--cut=long` Instagram, `--cut=short` TikTok içindir.
+- **Ses:** `S0` yalnızca oyunun kendi sesleri (dönüş tıkı, hedef çanı) + kazanma akoru. `S1` altına müzik yatağı ekler. Trend ses burada eklenmez, Instagram Edits ya da TikTok içinde kısık eklenir.
+- **Tahta:** Laser Mirrors için uygulamanın zor seviyesi (7x7, 7 yol aynası, 3 yem, 4 hedef) JS'e çevrilmiş üreticiyle bulundu (`lasers.mjs`, tohum 91). Render başlarken en kısa çözümün tek ve tam `par` dönüş olduğu doğrulanır.
+- **Chromium:** `npm install` yapıp tarayıcı indirmek istemezsen kurulu bir Chromium'u `CHROMIUM_PATH` ile göster (Windows'ta `chrome-headless-shell.exe` çalışır, tam `chrome.exe` sandbox hatası verebilir).
+- Kapanış kartı: "Download on the App Store" (yayın sonrası evre). Google Play yok.
+
+### İnsan sesi (S2): ElevenLabs
+`node play.mjs lasers --hook=2 --cut=short --sound=S2` -> `out/lasers/h2-short-voice/...`. Konuşma: hook cümlesi, sonuç cümlesi ("Five turns, seven seconds. Beat my time.") ve kapanış cümlesi. Video sözleri bekler (hook uzarsa ilk dokunuş kayar).
+- Anahtar: `tools/reels/.elevenlabs-key` dosyasının ilk satırı (git'e girmez) ya da `ELEVENLABS_API_KEY` ortam değişkeni. Yalnızca konuşma metinleri ElevenLabs'a gider.
+- Ses ve ayarlar: `eleven.json` (varsayılan Matilda, "sıcak ve samimi"). `node eleven-voices.mjs` hesabındaki sesleri listeler, beğendiğinin kimliğini `voiceId` yap.
+- Her cümle metni ve ayarıyla `out/voice-cache/` içinde saklanır: aynı cümle için ikinci kez kredi harcanmaz.
+- Anahtarsız zamanlama denemesi: `ELEVENLABS_MOCK=1` (sessiz sahte ses, yayınlanmaz).
+
+### Temiz ses (2026-11-27)
+- **Konfeti:** gürültü patlamaları yerine yalnızca yumuşak sinüs notaları (pop + parıltı). 6 kHz üstünde enerji yok.
+- **Çan (chime):** 12 kHz üstü üst tonlar atlanır; yüksek notalarda örnekleme sınırını aşıp "alias" tıslaması yapıyordu.
+- **Ses (ElevenLabs):** "s" sesleri sertti (sonuç cümlesinde enerjinin %7'si 9 kHz üstündeydi). Dönüşümde de-esser + 10 kHz alçak geçiren eklendi (`lib.mjs`). Önbellekte `.v2.wav`, mevcut mp3'ten yeniden üretilir, kredi harcamaz.
+- **Yalnızca sesi yenilemek:** `node play.mjs <oyun> --hook=N --cut=long|short --sound=S0|S2 --audio-only` mevcut videonun görüntüsünü korur, sesi yenisiyle değiştirir (saniyeler sürer).

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 
 export const here = path.dirname(fileURLToPath(import.meta.url));
 export const FPS = 30;
@@ -24,6 +25,56 @@ export function synthVoice(out, lines, { voice = 'af_heart', speed = 1.28 } = {}
   if (r.status !== 0) throw new Error('tts failed: ' + r.stderr);
   process.stdout.write(r.stdout);
   return JSON.parse(fs.readFileSync(path.join(out, 'durations.json'), 'utf8'));
+}
+
+/**
+ * Voice lines -> out/<id>.wav with a human-sounding cloud voice (ElevenLabs). Returns { id: seconds }. lines: [{ id, text }]
+ * The key is read from the ELEVENLABS_API_KEY environment variable or from the first line of tools/reels/.elevenlabs-key (git-ignored).
+ * Settings (voice, model, feel) come from tools/reels/eleven.json. Every line is cached by its text and settings in out/voice-cache, so a
+ * re-render never pays twice. ELEVENLABS_MOCK=1 makes silent stand-ins of a believable length to test timing without a key.
+ * Only the text of the lines is sent to ElevenLabs.
+ */
+export async function synthVoiceEleven(out, lines) {
+  const cfg = { voiceId: 'XrExE9yKIg1WjnnlVkGX', model: 'eleven_multilingual_v2', stability: 0.4, similarity: 0.75, style: 0.35, speed: 1.0, ...JSON.parse(fs.existsSync(path.join(here, 'eleven.json')) ? fs.readFileSync(path.join(here, 'eleven.json'), 'utf8') : '{}') };
+  const mock = process.env.ELEVENLABS_MOCK === '1';
+  let key = process.env.ELEVENLABS_API_KEY;
+  const keyFile = path.join(here, '.elevenlabs-key');
+  if (!key && fs.existsSync(keyFile)) key = fs.readFileSync(keyFile, 'utf8').split(/\r?\n/)[0].trim();
+  if (!key && !mock) throw new Error('No ElevenLabs key: put it in tools/reels/.elevenlabs-key (one line) or set ELEVENLABS_API_KEY. ELEVENLABS_MOCK=1 tests the timing with silence.');
+  const cache = path.join(here, 'out', 'voice-cache');
+  fs.mkdirSync(cache, { recursive: true });
+  const durations = {};
+  for (const { id, text } of lines) {
+    const wav = path.join(out, id + '.wav');
+    if (mock) {
+      const secs = 0.35 + text.length * 0.062;
+      const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', `anullsrc=r=44100:cl=stereo`, '-t', secs.toFixed(3), wav]);
+      if (r.status !== 0) throw new Error('mock voice failed');
+    } else {
+      const hash = createHash('sha1').update(JSON.stringify([text, cfg.voiceId, cfg.model, cfg.stability, cfg.similarity, cfg.style, cfg.speed])).digest('hex').slice(0, 16);
+      const cached = path.join(cache, `${hash}.v2.wav`);           // v2: de-essed (the "s" of the voice hissed)
+      const mp3 = path.join(cache, `${hash}.mp3`);
+      if (!fs.existsSync(cached)) {
+        if (!fs.existsSync(mp3)) {
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${cfg.voiceId}?output_format=mp3_44100_128`, {
+          method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, model_id: cfg.model, voice_settings: { stability: cfg.stability, similarity_boost: cfg.similarity, style: cfg.style, use_speaker_boost: true, speed: cfg.speed } }),
+        });
+        if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 300)}`);
+        fs.writeFileSync(mp3, Buffer.from(await res.arrayBuffer()));
+        }
+        // trim the silence before and after the words so the line starts exactly when we say so; take the harsh "s" down (de-esser) and
+        // keep nothing above 10 kHz, where a phone speaker only makes hiss
+        const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', mp3, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,deesser=i=0.8:m=0.8:f=0.5,lowpass=f=10000', '-ar', '44100', '-ac', '2', cached]);
+        if (r.status !== 0) throw new Error('voice convert failed');
+      }
+      fs.copyFileSync(cached, wav);
+    }
+    const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], { encoding: 'utf8' });
+    durations[id] = parseFloat(p.stdout);
+  }
+  fs.writeFileSync(path.join(out, 'durations.json'), JSON.stringify(durations, null, 1));
+  return durations;
 }
 
 /** Sound effects and a music bed from synth.py. spec: { sounds: [{ name, kind, midi, dur, vol }], music: { name, seconds, bpm, root, mode, seed, vol } }. Returns { name: file }. */
@@ -67,7 +118,8 @@ export function mixAudio(out, events, total) {
  * stills: array of times -> PNGs in `out` instead of a video.
  */
 export async function renderVideo({ out, pageFile, init, total, mp4, stills = null }) {
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--font-render-hinting=none'] });
+  // CHROMIUM_PATH: an already installed Chromium (for example ms-playwright/chromium-XXXX/chrome-win64/chrome.exe), so no browser download is needed.
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--font-render-hinting=none'], executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => { console.error('page error:', e.message); process.exitCode = 1; });
   await page.goto(pathToFileURL(path.join(here, pageFile)).href);

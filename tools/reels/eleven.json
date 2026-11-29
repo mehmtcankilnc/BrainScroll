@@ -1,0 +1,8 @@
+{
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "model": "eleven_multilingual_v2",
+  "stability": 0.8,
+  "similarity": 0.75,
+  "style": 0.35,
+  "speed": 1
+}

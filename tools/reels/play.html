@@ -19,7 +19,7 @@
 
   /* caption band above the phone, timer under it */
   #cap { left: 60px; top: 52px; width: 960px; height: 168px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 68px; line-height: 80px; letter-spacing: -1px; opacity: 0; }
-  #cap .g { color: var(--correct); } #cap .y { color: var(--pending); } #cap .b { color: var(--blue); } #cap .o { color: var(--orange); }
+  #cap .g { color: var(--correct); } #cap .y { color: var(--pending); } #cap .b { color: var(--blue); } #cap .o { color: var(--orange); } #cap .r { color: #FF5A5A; }
   #timer { left: 144px; top: 226px; width: 792px; height: 28px; display: none; align-items: center; gap: 18px; }
   #tnum { width: 44px; text-align: center; font-weight: 700; font-size: 34px; color: var(--pending); }
   #track { flex: 1; height: 12px; border-radius: 6px; background: var(--bg-raised); overflow: hidden; }
@@ -31,17 +31,20 @@
   .page { position: absolute; left: 0; top: 0; width: 360px; height: 640px; background: var(--bg-page); overflow: hidden; }
   #glow { left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; pointer-events: none; }
 
+  .icon { position: absolute; width: 180px; height: 180px; border-radius: 44px; will-change: transform; } .icon svg { position: absolute; left: 0; top: 0; }
+  .badge { position: absolute; right: -14px; top: -14px; min-width: 52px; height: 52px; padding: 0 14px; border-radius: 26px; background: var(--error); color: #fff; font-weight: 700; font-size: 32px; line-height: 52px; text-align: center; box-sizing: border-box; }
   /* end card */
   #end { left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; }
   #mascot { left: 350px; top: 520px; width: 380px; height: 380px; }
   .center { left: 0; width: 1080px; text-align: center; }
   #endWord { top: 950px; font-weight: 700; font-size: 128px; letter-spacing: -2px; } #endWord b { color: var(--correct); font-weight: 700; }
   #endTag { top: 1110px; font-weight: 500; font-size: 50px; color: var(--text-secondary); }
-  #endPill { left: 400px; top: 1230px; width: 280px; height: 84px; border-radius: 999px; background: var(--bg-surface); color: var(--correct); font-weight: 700; font-size: 38px; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+  #endPill { left: 50%; transform: translateX(-50%); top: 1230px; height: 84px; padding: 0 44px; border-radius: 999px; background: var(--bg-surface); color: var(--correct); font-weight: 700; font-size: 38px; white-space: nowrap; display: flex; align-items: center; justify-content: center; letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
 <div id="glow" class="abs"></div>
+<div id="wall" class="abs" style="left:0;top:0;width:1080px;height:1920px;pointer-events:none;display:none"></div>
 <div id="cap" class="abs"></div>
 <div id="timer" class="abs"><div id="tnum"></div><div id="track"><div id="fill"></div></div></div>
 <div id="phone" class="abs"><div id="screen"><div class="page" id="pg"></div></div></div>
@@ -49,7 +52,7 @@
   <div id="mascot" class="abs"></div>
   <div id="endWord" class="abs center">brain<b>scroll</b></div>
   <div id="endTag" class="abs center">Brain games of every kind. One feed.</div>
-  <div id="endPill" class="abs">Coming soon</div>
+  <div id="endPill" class="abs">Download on the App Store</div>
 </div>
 <script src="shared.js"></script>
 <script>
@@ -77,6 +80,7 @@ function swipeDot(l, t0, x, y, dx, dy) {
   return box(x + dx * 34 * p - 20, y + dy * 34 * p - 20, 40, 40, `border-radius:50%;background:rgba(255,255,255,${f1(a)});z-index:50`);
 }
 let TL = null, SC = null;
+const EM = ['🍎', '🍌', '🍇', '🍒', '🍍', '🥝', '🍋', '🍉'];
 
 // =====================================================================================================================
 // 1. Ball Slide  (BallSlidePage.kt)
@@ -327,14 +331,1834 @@ function topicScene(D) {
 }
 
 // =====================================================================================================================
+// 4. Laser Mirrors  (LasersPage.kt): the beam runs its new way after every tap and the targets light as it reaches them
+// =====================================================================================================================
+function lasersScene(D) {
+  const n = D.n, PADL = 0.85, PADY = 0.35, RUN = D.run, WORLD = '#FF4F6D', MIRROR = '#A8DCFF', TARGET = '#FFC93C';
+  const cell = Math.min(328 / (n + 2 * PADL), 344 / (n + 2 * PADY));       // the biggest cell that fits the board's room (328 x 344 dp)
+  const bw = cell * (n + 2 * PADL), bh = cell * (n + 2 * PADY), bx = 16 + (328 - bw) / 2, by = 112 + (344 - bh) / 2;
+  const los = bezier(0, 0, 0.2, 1);                                         // LinearOutSlowInEasing
+  const turn = (m) => (m === 1 ? 2 : m === 2 ? 1 : m);
+  const trace = (ms) => {                                                   // LaserRules.trace
+    let r = D.row, c = 0, dr = 0, dc = 1; const pts = [[-0.45, D.row + 0.5]], lit = new Set();
+    for (let i = 0; i < n * n * 4; i++) {
+      lit.add(r * n + c); const m = ms[r * n + c];
+      if (m) { pts.push([c + 0.5, r + 0.5]); [dr, dc] = m === 1 ? [-dc, -dr] : [dc, dr]; }
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nc < 0 || nr >= n || nc >= n) { pts.push([c + 0.5 + dc * 0.5, r + 0.5 + dr * 0.5]); break; }
+      r = nr; c = nc;
+    }
+    return { pts, lit };
+  };
+  const len = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+  const reach = (pts, cellIdx) => {                                         // beamReach(): how far along the beam it meets the middle of a cell
+    const cx = cellIdx % n + 0.5, cy = Math.floor(cellIdx / n) + 0.5; let tr = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const onLine = Math.abs((b[0] - a[0]) * (cy - a[1]) - (b[1] - a[1]) * (cx - a[0])) < 0.001;
+      const within = cx >= Math.min(a[0], b[0]) - 0.001 && cx <= Math.max(a[0], b[0]) + 0.001 && cy >= Math.min(a[1], b[1]) - 0.001 && cy <= Math.max(a[1], b[1]) + 0.001;
+      if (onLine && within) return tr + Math.hypot(cx - a[0], cy - a[1]);
+      tr += l;
+    }
+    return null;
+  };
+  const same = (a, b) => a.pts.length === b.pts.length && a.pts.every((p, i) => p[0] === b.pts[i][0] && p[1] === b.pts[i][1]);
+  const lastT0 = D.taps[D.taps.length - 1].t0, win = lastT0 + 0.5;
+  const P = (x, y) => `${f1(bx + (PADL + x) * cell)},${f1(by + (PADY + y) * cell)}`;
+  return {
+    win,
+    html(t) {
+      let ms = D.mirrors.slice(), k = -1;
+      D.taps.forEach((tp, i) => { if (t >= tp.t0) { k = i; ms[tp.cell] = turn(ms[tp.cell]); } });
+      const beam = trace(ms), won = k === D.taps.length - 1;
+      let progress = 1;
+      if (k >= 0) {
+        const before = D.mirrors.slice(); D.taps.slice(0, k).forEach((tp) => { before[tp.cell] = turn(before[tp.cell]); });
+        if (!same(trace(before), beam)) progress = los(clamp01((t - D.taps[k].t0) / RUN));
+      }
+      const settled = progress >= 1, reached = len(beam.pts) * progress, litNow = D.targets.filter((c) => beam.lit.has(c)).length;
+      const green = won && settled;
+      const col = green ? C.green : WORLD, core = green ? '#EFFFE6' : '#FFE9EC';
+      let o = hud('Laser Mirrors', streak(t, won ? win : null, D.streakBefore));
+      o += chipsRow(chip(`Lit ${litNow} / ${D.targets.length}`, C.dim));
+      let svg = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0">`;
+      const gap = cell * 0.04, rr = cell * 0.14;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const x = bx + (PADL + c) * cell + gap, y = by + (PADY + r) * cell + gap, s = cell - 2 * gap;
+        svg += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(s)}" height="${f1(s)}" rx="${f1(rr)}" fill="${ms[r * n + c] ? C.raised : 'rgba(18,18,18,.85)'}" stroke="rgba(140,140,140,.35)" stroke-width="${f1(cell * 0.03)}"/>`;
+      }
+      // the laser
+      svg += `<rect x="${f1(bx + (PADL - 0.8) * cell)}" y="${f1(by + (PADY + D.row + 0.29) * cell)}" width="${f1(0.44 * cell)}" height="${f1(0.42 * cell)}" rx="${f1(cell * 0.1)}" fill="${WORLD}"/>`;
+      // the beam up to `progress` of its length: a wide faint line, a narrower one and a thin bright core
+      const L = len(beam.pts), pts = beam.pts.map((p) => P(p[0], p[1])).join(' ');
+      if (progress > 0) for (const [w, a, color] of [[0.28, 0.16, col], [0.15, 0.4, col], [0.055, 1, core]]) {
+        svg += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-opacity="${a}" stroke-width="${f1(cell * w)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${f1(L * progress * cell)} ${f1(L * cell * 2)}"/>`;
+      }
+      for (const tc of D.targets) {
+        const r0 = reach(beam.pts, tc), lit = r0 != null && r0 <= reached + 0.001, cx = bx + (PADL + tc % n + 0.5) * cell, cy = by + (PADY + Math.floor(tc / n) + 0.5) * cell;
+        svg += lit ? `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(cell * 0.36)}" fill="${TARGET}" fill-opacity=".22"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(cell * 0.2)}" fill="${TARGET}"/>`
+          : `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(cell * 0.2)}" fill="none" stroke="${TARGET}" stroke-opacity=".9" stroke-width="${f1(cell * 0.065)}"/>`;
+      }
+      ms.forEach((m, i) => {
+        if (!m) return;
+        const c = i % n, r = Math.floor(i / n), a = m === 1 ? [c + 0.24, r + 0.76, c + 0.76, r + 0.24] : [c + 0.24, r + 0.24, c + 0.76, r + 0.76];
+        const [x1, y1, x2, y2] = [bx + (PADL + a[0]) * cell, by + (PADY + a[1]) * cell, bx + (PADL + a[2]) * cell, by + (PADY + a[3]) * cell].map(f1);
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MIRROR}" stroke-opacity=".25" stroke-width="${f1(cell * 0.17)}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MIRROR}" stroke-width="${f1(cell * 0.095)}" stroke-linecap="round"/>`;
+      });
+      o += svg + '</svg>';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every target is lit!', `Solved in ${D.timeText}`, C.green);
+      else {
+        o += hint(496, 2, 'Tap the mirrors to turn them. Light every target');
+        o += roundBtn(152, 552, ICON.restart(C.text), { enabled: k >= 0 });
+      }
+      const taps = D.taps.map((tp) => ({ t: tp.t0, x: bx + (PADL + tp.cell % n + 0.5) * cell, y: by + (PADY + Math.floor(tp.cell / n) + 0.5) * cell }));
+      return o + ripples(t, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 5. Untangle  (UntanglePage.kt): dots are dragged, the lines follow, the lines that cross another are red
+// =====================================================================================================================
+function untangleScene(D) {
+  const SIDE = 328, bx = 16, by = 112 + (344 - SIDE) / 2, unit = SIDE / 1000, NODE = 11, LINE = 3.5, WORLD = '#5BD6C9', YELLOW = '#FFC93C';
+  const share = (e, f) => e[0] === f[0] || e[0] === f[1] || e[1] === f[0] || e[1] === f[1];
+  const sd = (ax, ay, bx2, by2, cx, cy) => { const v = (bx2 - ax) * (cy - ay) - (by2 - ay) * (cx - ax); return v > 0 ? 1 : v < 0 ? -1 : 0; };
+  const crosses = (p, a, b, c, d) => {
+    const o1 = sd(p[2 * a], p[2 * a + 1], p[2 * b], p[2 * b + 1], p[2 * c], p[2 * c + 1]), o2 = sd(p[2 * a], p[2 * a + 1], p[2 * b], p[2 * b + 1], p[2 * d], p[2 * d + 1]);
+    const o3 = sd(p[2 * c], p[2 * c + 1], p[2 * d], p[2 * d + 1], p[2 * a], p[2 * a + 1]), o4 = sd(p[2 * c], p[2 * c + 1], p[2 * d], p[2 * d + 1], p[2 * b], p[2 * b + 1]);
+    return o1 && o2 && o3 && o4 && o1 !== o2 && o3 !== o4;
+  };
+  const crossing = (p) => { const set = new Set(); let pairs = 0; D.edges.forEach((e, i) => { for (let j = i + 1; j < D.edges.length; j++) { const f = D.edges[j]; if (!share(e, f) && crosses(p, e[0], e[1], f[0], f[1])) { set.add(i); set.add(j); pairs++; } } }); return { set, pairs }; };
+  const smooth = (u) => { u = clamp01(u); return u * u * (3 - 2 * u); };
+  const lastEnd = D.drags[D.drags.length - 1].t0 + D.drags[D.drags.length - 1].dur, win = lastEnd + 0.35;
+  const at = (p, i) => [bx + p[2 * i] * unit, by + p[2 * i + 1] * unit];
+  return {
+    win,
+    html(t) {
+      const p = D.start.slice(); let lifted = -1, finger = null, started = false, done = 0;
+      D.drags.forEach((d, k) => {
+        if (t < d.t0) return;
+        started = true;
+        const u = (t - d.t0) / d.dur, s = smooth(u);
+        p[2 * d.node] = Math.round(d.from[0] + (d.to[0] - d.from[0]) * s); p[2 * d.node + 1] = Math.round(d.from[1] + (d.to[1] - d.from[1]) * s);
+        if (u < 1) { lifted = d.node; finger = at(p, d.node); } else done = k + 1;
+        const fa = Math.min(clamp01((t - (d.t0 - 0.12)) / 0.12), 1 - clamp01((t - (d.t0 + d.dur)) / 0.18));
+        if (fa > 0 && t < d.t0 + d.dur + 0.18) finger = [...at(p, d.node), fa];
+      });
+      const { set, pairs } = crossing(p), won = done === D.drags.length && pairs === 0;
+      let o = hud('Untangle', streak(t, won ? win : null, D.streakBefore));
+      o += chipsRow(chip(`Crossing ${pairs}`, pairs === 0 ? C.green : C.dim));
+      let svg = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0">`;
+      svg += `<rect x="${bx}" y="${f1(by)}" width="${SIDE}" height="${SIDE}" rx="20" fill="${C.surface}" stroke="rgba(140,140,140,.35)" stroke-width="1.5"/>`;
+      D.edges.forEach((e, i) => { const a = at(p, e[0]), b = at(p, e[1]); svg += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${set.has(i) ? C.red : won ? C.green : WORLD}" stroke-width="${LINE}" stroke-linecap="round"/>`; });
+      for (let i = 0; i < D.n; i++) { const c = at(p, i), r = NODE * (i === lifted ? 1.35 : 1); svg += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="${won ? YELLOW : C.raised}" stroke="${C.text}" stroke-width="${LINE * 0.8}"/>`; }
+      if (finger) svg += `<circle cx="${f1(finger[0])}" cy="${f1(finger[1])}" r="20" fill="rgba(255,255,255,${f1(0.3 * (finger[2] ?? 1))})"/>`;
+      o += svg + '</svg>';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Untangled!', `Solved in ${D.timeText}`, C.green);
+      else { o += hint(496, 2, 'Drag the dots. No line may cross another'); o += roundBtn(152, 552, ICON.restart(C.text), { enabled: started }); }
+      return o;
+    },
+  };
+}
+
+// =====================================================================================================================
+// 6. Color tubes  (TubesPage.kt, CardShapes.kt): the pour is ported from PourGeometry; a finished tube throws confetti
+// =====================================================================================================================
+const SYM = { circle: C.blue, triangle: C.yellow, star: C.orange, heart: C.red, diamond: C.green, square: C.text };
+const SYM_ORDER = ['circle', 'triangle', 'star', 'heart', 'diamond', 'square'];
+function shape(sym, color, size) {
+  const r = size / 2, cx = r, cy = r; let body = '';
+  switch (sym) {
+    case 'circle': body = `<circle cx="${cx}" cy="${cy}" r="${r * 0.82}" fill="${color}"/>`; break;
+    case 'triangle': body = `<polygon points="${cx},${cy - r * 0.88} ${cx + r * 0.95},${cy + r * 0.72} ${cx - r * 0.95},${cy + r * 0.72}" fill="${color}"/>`; break;
+    case 'star': { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r * 0.95; p += `${f1(cx + rr * Math.cos(a))},${f1(cy + rr * Math.sin(a))} `; } body = `<polygon points="${p}" fill="${color}"/>`; break; }
+    case 'heart': body = `<path d="M${cx} ${cy + r * 0.85} C${cx - r * 1.05} ${cy + r * 0.15} ${cx - r * 0.9} ${cy - r * 0.85} ${cx} ${cy - r * 0.35} C${cx + r * 0.9} ${cy - r * 0.85} ${cx + r * 1.05} ${cy + r * 0.15} ${cx} ${cy + r * 0.85}Z" fill="${color}"/>`; break;
+    case 'diamond': body = `<polygon points="${cx},${cy - r * 0.95} ${cx + r * 0.7},${cy} ${cx},${cy + r * 0.95} ${cx - r * 0.7},${cy}" fill="${color}"/>`; break;
+    case 'square': { const s = r * 1.4; body = `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}" rx="${r * 0.18}" fill="${color}"/>`; break; }
+  }
+  return `<svg width="${f1(size)}" height="${f1(size)}" viewBox="0 0 ${f1(size)} ${f1(size)}" style="display:block">${body}</svg>`;
+}
+function tubesScene(D) {
+  const CAP = 4, N = D.tubes.length, ROWS = Math.ceil(N / 4), GAP = 12, LIFT = 14, PAD = 3, POUR = D.pourMs / 1000;
+  const W = Math.min(72, (328 - GAP * 3) / 4, ((356 - LIFT - GAP * (ROWS - 1)) / ROWS) / 2.6), H = W * 2.6;
+  const left = (i) => { const inRow = Math.min(4, N - Math.floor(i / 4) * 4), rw = W * inRow + GAP * (inRow - 1); return 16 + (328 - rw) / 2 + (W + GAP) * (i % 4); };
+  const top = (i) => 108 + LIFT + (H + GAP) * Math.floor(i / 4);
+  const sorted = (c) => c.length === CAP && c.every((v) => v === c[0]);
+  // the board after k pours (the rules of TubesGame.poured: the whole run on top, as much as fits)
+  const states = [D.tubes];
+  D.pours.forEach((p) => { const s = states[states.length - 1]; states.push(s.map((t, i) => (i === p.from ? t.slice(0, t.length - p.amount) : i === p.to ? t.concat(Array(p.amount).fill(p.color)) : t))); });
+  const PL = D.pours;                       // { from, to, color, amount, t1 (first tap), t2 (second tap = the pour starts) }
+  const lastEnd = PL[PL.length - 1].t2 + POUR, win = lastEnd + 0.3;
+  const taps = PL.flatMap((p) => [{ t: p.t1, x: left(p.from) + W / 2, y: top(p.from) + H / 2 }, { t: p.t2, x: left(p.to) + W / 2, y: top(p.to) + H / 2 }]);
+  const selEv = PL.flatMap((p) => [[p.from, p.t1, 1], [p.from, p.t2, 0]]);
+  const lift = D.tubes.map((_, i) => seq(selEv.filter((e) => e[0] === i).map((e) => ({ t: e[1], v: e[2] ? -LIFT : 0 })), 0, 0.2, standard));
+  const selOf = (i, l) => { let s = 0; for (const e of selEv) if (e[0] === i && e[1] <= l) s = e[2]; return s; };
+  const geom = (a, l) => {
+    const p = clamp01((l - a.t2) / POUR);
+    const travel = p < 0.25 ? fastOutSlowIn(p / 0.25) : p < 0.75 ? 1 : 1 - fastOutSlowIn((p - 0.75) / 0.25);
+    const poured = p < 0.25 ? 0 : p < 0.75 ? fastOutSlowIn((p - 0.25) / 0.5) : 1;
+    const hl = left(a.from), ht = top(a.from), tl = left(a.to), tt = top(a.to);
+    const side = tl >= hl ? 1 : -1, ang = side * (30 + 28 * poured) * Math.PI / 180;
+    const hcx = hl + W / 2, hcy = ht + H / 2;
+    const rot = (x, y, r) => [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
+    const lipT = [tl + W / 2 - side * W * 0.1, tt - W * 0.25], lipFC = rot(side * W / 2, -H / 2, ang);
+    const fcx = lipT[0] - lipFC[0], fcy = lipT[1] - lipFC[1];
+    const cx = hcx + (fcx - hcx) * travel, cy = hcy + (fcy - hcy) * travel;
+    const lipNow = rot(side * W / 2, -H / 2, ang * travel);
+    return { p, poured, flowing: p >= 0.25 && p <= 0.75, tx: cx - hcx, ty: cy - hcy, deg: ang * 180 / Math.PI * travel, lip: [cx + lipNow[0], cy + lipNow[1]], a };
+  };
+  // a tube that becomes finished throws confetti the moment its last pour has landed
+  const bursts = [];
+  PL.forEach((p, k) => { if (sorted(states[k + 1][p.to]) ) bursts.push({ tube: p.to, t: p.t2 + POUR, seed: k * 7 + p.to }); });
+  return {
+    win, taps, bursts: bursts.map((b) => b.t),
+    html(l, st) {
+      const done = PL.filter((p) => p.t2 + POUR <= l).length, tubes = states[done];
+      const pa = PL.find((a) => l >= a.t2 && l < a.t2 + POUR), g = pa ? geom(pa, l) : null;
+      const moves = PL.filter((p) => l >= p.t2).length;
+      const won = l >= lastEnd;
+      let o = hud('Color tubes', streak(l, win, D.streakBefore)) + chipsRow(chip(`Moves ${moves}`, C.dim));
+      let streamHtml = '';
+      tubes.forEach((contents, i) => {
+        let segs = contents.map((c) => ({ c, u: 1 }));
+        if (g && i === g.a.from) { let rm = g.a.amount * g.poured; while (rm > 0 && segs.length) { const tp = segs[segs.length - 1], tk = Math.min(rm, tp.u); rm -= tk; if (tp.u - tk <= 0.001) segs.pop(); else tp.u -= tk; } }
+        if (g && i === g.a.to) { const add = g.a.amount * g.poured, whole = Math.floor(add), part = add - whole; segs = segs.concat(Array.from({ length: whole }, () => ({ c: g.a.color, u: 1 }))); if (part > 0.001) segs.push({ c: g.a.color, u: part }); }
+        const sel = selOf(i, l) === 1, fin = sorted(contents), slot = (H - 2 * PAD) / CAP;
+        let inner = '';
+        segs.forEach((s, j) => {
+          const sym = SYM_ORDER[s.c], hh = slot * s.u;
+          inner += box(0, H - 2 * PAD - slot * j - hh, W - 2 * PAD, hh, `background:${SYM[sym]};display:flex;align-items:center;justify-content:center`, s.u >= 0.6 ? shape(sym, 'rgba(16,36,10,.55)', Math.min(slot, W) * 0.5) : '');
+        });
+        const tr = g && i === g.a.from ? `translate(${f1(g.tx)}px,${f1(g.ty)}px) rotate(${f1(g.deg)}deg)` : '';
+        o += box(left(i), top(i) + lift[i](l), W, H, `background:${C.surface};border-radius:6px 6px ${W / 2}px ${W / 2}px;border:${sel ? 2.5 : 1.5}px solid ${sel ? C.yellow : fin ? C.green : C.strong};overflow:hidden;z-index:${g && i === g.a.from ? 20 : 1};transform:${tr}`,
+          box(PAD - (sel ? 1 : 0), PAD - (sel ? 1 : 0), W - 2 * PAD, H - 2 * PAD, `border-radius:3px 3px ${W / 2 - PAD}px ${W / 2 - PAD}px;overflow:hidden`, inner));
+      });
+      if (g && g.flowing) {
+        const before = tubes[g.a.to], innerH = H - 2 * PAD, filled = (before.length + g.a.amount * g.poured) / CAP, surface = top(g.a.to) + H - PAD - innerH * filled;
+        const sw = W * 0.14, x = g.lip[0], y0 = g.lip[1];
+        if (surface > y0) streamHtml = box(x - sw / 2, y0, sw, surface - y0, `background:${SYM[SYM_ORDER[g.a.color]]};border-radius:${sw / 2}px;z-index:15`);
+      }
+      o += streamHtml;
+      bursts.forEach((b) => {
+        const s = l - b.t; if (s < 0 || s > 0.9) return;
+        const R = rng(b.seed * 31 + 1), pal = [C.green, C.yellow, C.orange, C.blue, C.red], grav = W * 5, a = s > 0.54 ? (0.9 - s) / 0.36 : 1;
+        for (let k = 0; k < 16; k++) {
+          const ang = (-90 + (R() - 0.5) * 140) * Math.PI / 180, sp = W * (1.6 + R() * 1.8), size = W * (0.07 + R() * 0.06), spin = (R() - 0.5) * 540, col = pal[Math.floor(R() * pal.length)];
+          const x = left(b.tube) + W / 2 + Math.cos(ang) * sp * s, y = top(b.tube) + Math.sin(ang) * sp * s + 0.5 * grav * s * s;
+          o += box(x - size / 2, y - size * 0.3, size, size * 0.6, `background:${col};opacity:${f1(a)};transform:rotate(${f1(spin * s)}deg);z-index:30`);
+        }
+      });
+      if (l >= win) o += resultCardC(standard(clamp01((l - win) / 0.4)), 'All colors sorted!', `${PL.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += hint(507, 1, 'Tap a tube, then the tube to pour into');
+        o += roundBtn(116, 541, ICON.undo(C.text), { enabled: moves > 0 }) + roundBtn(188, 541, ICON.restart(C.text), { enabled: moves > 0 });
+      }
+      return o + ripples(l, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 7. Sudoku  (SudokuPage.kt): tap a cell, tap a digit; a finished row, column or box swells and flashes green, wave by wave
+// =====================================================================================================================
+// the thick lines between the regions of a jigsaw board (RegionBorders.kt): along the lattice lines through the gaps, corners rounded where exactly one vertical and one horizontal border meet
+function regionBorderPath(regionOf, size, step, ox, oy, radius) {
+  const up = (x, y) => y >= 1 && x >= 1 && x < size && regionOf[(y - 1) * size + x - 1] !== regionOf[(y - 1) * size + x];
+  const down = (x, y) => y < size && x >= 1 && x < size && regionOf[y * size + x - 1] !== regionOf[y * size + x];
+  const left = (x, y) => x >= 1 && y >= 1 && y < size && regionOf[(y - 1) * size + x - 1] !== regionOf[y * size + x - 1];
+  const right = (x, y) => x < size && y >= 1 && y < size && regionOf[(y - 1) * size + x] !== regionOf[y * size + x];
+  const pt = (x, y) => [ox + x * step, oy + y * step], cut = Math.min(radius, step / 2);
+  const rounded = (x, y) => (up(x, y) + down(x, y)) === 1 && (left(x, y) + right(x, y)) === 1;
+  let d = '';
+  for (let y = 0; y <= size; y++) for (let x = 0; x < size; x++) {
+    if (!(right(x, y) && left(x + 1, y))) continue;
+    const a = pt(x, y), b = pt(x + 1, y); if (rounded(x, y)) a[0] += cut; if (rounded(x + 1, y)) b[0] -= cut;
+    d += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`;
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x <= size; x++) {
+    if (!(down(x, y) && up(x, y + 1))) continue;
+    const a = pt(x, y), b = pt(x, y + 1); if (rounded(x, y)) a[1] += cut; if (rounded(x, y + 1)) b[1] -= cut;
+    d += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`;
+  }
+  for (let y = 1; y < size; y++) for (let x = 1; x < size; x++) {
+    if (!rounded(x, y)) continue;
+    const h = pt(x, y), he = right(x, y) ? [h[0] + cut, h[1]] : [h[0] - cut, h[1]], ve = down(x, y) ? [h[0], h[1] + cut] : [h[0], h[1] - cut];
+    d += `M${f1(he[0])} ${f1(he[1])}Q${f1(h[0])} ${f1(h[1])} ${f1(ve[0])} ${f1(ve[1])}`;
+  }
+  return d;
+}
+function sudokuScene(D) {
+  const cs = 33.2, gap = 2, OB = 3.5, FP = 3, bw = 9 * cs + 8 * gap + 2 * FP + 2 * OB, bx = (360 - bw) / 2, by = 112, gx = bx + OB + FP, gy = by + OB + FP;
+  const gridSide = 9 * cs + 8 * gap, lineCol = mix(C.page, C.strong, 0.5), boardLine = mix(C.page, C.text, 0.78), peerBg = mix(C.raised, C.strong, 0.12);
+  const xy = (c) => [gx + (c % 9) * (cs + gap), gy + Math.floor(c / 9) * (cs + gap)];
+  const mid = (c) => { const [x, y] = xy(c); return [x + cs / 2, y + cs / 2]; };
+  const boxOf = D.regions ? ((c) => D.regions[c]) : ((c) => Math.floor(c / 27) * 3 + Math.floor((c % 9) / 3));
+  const units = []; for (let r = 0; r < 9; r++) units.push([...Array(9)].map((_, c) => r * 9 + c)); for (let c = 0; c < 9; c++) units.push([...Array(9)].map((_, r) => r * 9 + c));
+  for (let b = 0; b < 9; b++) units.push([...Array(81).keys()].filter((x) => boxOf(x) === b));
+  const peersOf = (c) => [...new Set(units.filter((u) => u.includes(c)).flat())];
+  // the waves (a unit that was just completed): every cell of it swells after 45 ms per step away from the digit that completed it
+  const vals = D.givens.slice(), seenDone = new Set(), waves = [];
+  D.steps.forEach((s) => {
+    vals[s.cell] = s.digit;
+    const fresh = [];
+    units.forEach((u, i) => { if (!seenDone.has(i) && u.every((c) => vals[c])) { seenDone.add(i); fresh.push(...u); } });
+    if (vals.every((v) => v)) fresh.push(...Array(81).keys());
+    if (fresh.length) {
+      const delays = new Map(); [...new Set(fresh)].forEach((c) => delays.set(c, (Math.abs(Math.floor(c / 9) - Math.floor(s.cell / 9)) + Math.abs(c % 9 - s.cell % 9)) * 0.045));
+      waves.push({ t: s.tKey, delays });
+    }
+  });
+  const last = D.steps[D.steps.length - 1], win = last.tKey + 0.75;        // the result waits for the last wave (750 ms)
+  const kw = (328 - 4 * 8) / 9, keyX = (d) => 16 + (d - 1) * (kw + 4);
+  return {
+    win,
+    html(t) {
+      const values = D.givens.slice(); let sel = null;
+      D.steps.forEach((s) => { if (t >= s.tSel) sel = s.cell; if (t >= s.tKey) values[s.cell] = s.digit; });
+      const selVal = sel == null ? 0 : values[sel], selPeers = sel == null ? new Set() : new Set(peersOf(sel));
+      let o = hud(D.title || 'Sudoku', streak(t, win, D.streakBefore));
+      o += chipsRow(chip('Mistakes: 0', C.dim));
+      o += box(bx, by, bw, bw, `background:${lineCol};border-radius:6px;border:${OB}px solid ${boardLine}`);
+      for (let c = 0; c < 81; c++) {
+        const [x, y] = xy(c);
+        let fl = 0, sw = 1;
+        for (const w of waves) {
+          const u = t - w.t - (w.delays.get(c) ?? 1e9); if (u < 0) continue;
+          const f = u < 0.12 ? 1 : 1 - standard(clamp01((u - 0.12) / 0.3)), s = u < 0.12 ? lerp(1, 1.18, standard(u / 0.12)) : u < 0.42 ? 1.18 : lerp(1.18, 1, overshoot(clamp01((u - 0.42) / 0.25)));
+          if (f + (s - 1) > fl + (sw - 1)) { fl = f; sw = s; }
+        }
+        const v = values[c], given = D.givens[c] !== 0, isSel = c === sel, same = selVal && v === selVal;
+        const bg = isSel || same || selPeers.has(c) ? peerBg : C.surface;
+        const bw2 = isSel ? 2.5 : same ? 1.5 : 0;
+        o += box(x, y, cs, cs, `background:${C.surface};border-radius:3px;transform:scale(${f1(sw)})`,
+          box(0, 0, cs, cs, `background:${bg};border-radius:3px`) +
+          box(0, 0, cs, cs, `background:rgba(126,217,87,${f1(fl * 0.55)});border-radius:3px`) +
+          (v ? txt(0, 0, cs, cs, v, `${given ? 700 : 500} ${f1(cs * 0.52)}px Nunito`, given ? C.text : C.blue) : '') +
+          (bw2 ? box(0, 0, cs, cs, `border:${bw2}px solid ${C.yellow};border-radius:3px;box-sizing:border-box`) : ''));
+      }
+      // the thick lines between the boxes, over the cells
+      if (D.regions) o += `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0;z-index:5;pointer-events:none"><path d="${regionBorderPath(D.regions, 9, cs + gap, gx - gap / 2, gy - gap / 2, 5)}" fill="none" stroke="${boardLine}" stroke-width="${OB}"/></svg>`;
+      else for (const k of [3, 6]) {
+        const p = gx + k * (cs + gap) - gap / 2 - OB / 2;
+        o += box(p, gy - FP, OB, gridSide + 2 * FP, `background:${boardLine};z-index:5`) + box(gx - FP, gy + k * (cs + gap) - gap / 2 - OB / 2, gridSide + 2 * FP, OB, `background:${boardLine};z-index:5`);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Sudoku solved!', D.timeText, C.green);
+      else {
+        const filled = new Map(); values.forEach((v, c) => { if (v) filled.set(v, (filled.get(v) || 0) + 1); });
+        for (let d = 1; d <= 9; d++) o += box(keyX(d), 468, kw, 56, `background:${C.surface};border:1.5px solid rgba(140,140,140,.6);border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 22px Nunito;color:${C.text};opacity:${(filled.get(d) || 0) >= 9 ? 0.35 : 1}`, d);
+        o += roundBtn(116, 536, ICON.pencil(C.text)) + roundBtn(188, 536, ICON.erase(C.text));
+      }
+      const taps = []; D.steps.forEach((s) => { const [cx, cy] = mid(s.cell); taps.push({ t: s.tSel, x: cx, y: cy }, { t: s.tKey, x: keyX(s.digit) + kw / 2, y: 496 }); });
+      return o + ripples(t, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 8. Queens  (QueensPage.kt): a chessboard, a tap puts a crown; a locked crown has a padlock
+// =====================================================================================================================
+const CROWN = (col, size) => `<svg width="${f1(size)}" height="${f1(size)}" viewBox="0 0 1 1" style="display:block"><path d="M0.08 0.88 L0.92 0.88 L0.98 0.30 L0.72 0.55 L0.5 0.18 L0.28 0.55 L0.02 0.30 Z" fill="${col}"/><circle cx="0.02" cy="0.28" r="0.07" fill="${col}"/><circle cx="0.5" cy="0.14" r="0.07" fill="${col}"/><circle cx="0.98" cy="0.28" r="0.07" fill="${col}"/></svg>`;
+const LOCK = (col, size) => `<svg width="${f1(size)}" height="${f1(size)}" viewBox="0 0 1 1" style="display:block"><rect x="0.1" y="0.45" width="0.8" height="0.5" rx="0.12" fill="${col}"/><path d="M0.26 0.5 L0.26 0.4 A0.24 0.24 0 0 1 0.74 0.4 L0.74 0.5" fill="none" stroke="${col}" stroke-width="0.14"/></svg>`;
+function queensScene(D) {
+  const n = D.n, gap = 4, cell = Math.min(68, (328 - gap * (n - 1)) / n), side = cell * n + gap * (n - 1), bx = (360 - side) / 2, by = 112 + (356 - side) / 2;
+  const POP = 0.25, last = D.taps[D.taps.length - 1].t0, win = last + POP + 0.05;      // the result waits until the last queen has settled
+  const attacks = (a, b) => { const dr = Math.floor(a / n) - Math.floor(b / n), dc = a % n - b % n; return dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc); };
+  return {
+    win,
+    html(t) {
+      const placed = new Map(D.locked.map((c) => [c, -1e9])); let moves = 0;
+      D.taps.forEach((tp) => { if (t >= tp.t0) { placed.set(tp.cell, tp.t0); moves++; } });
+      const cells = [...placed.keys()], bad = new Set(); cells.forEach((a) => cells.forEach((b) => { if (a < b && attacks(a, b)) { bad.add(a); bad.add(b); } }));
+      let o = hud('Queens', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim), chip(`Fewest ${D.par}`, C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const r = Math.floor(c / n), k = c % n, x = bx + k * (cell + gap), y = by + r * (cell + gap), dark = (r + k) % 2 === 1, q = placed.has(c), lk = D.locked.includes(c), at = bad.has(c);
+        let inner = '';
+        if (q) {
+          const u = clamp01((t - placed.get(c)) / POP), s = lk ? 1 : lerp(0.3, 1, overshoot(u)) * (u > 0 ? 1 : 0) + (u > 0 ? 0 : 0);
+          inner += box(cell * 0.15, cell * 0.15, cell * 0.7, cell * 0.7, `transform:scale(${f1(lk ? 1 : s)})`, CROWN(at ? C.red : lk ? C.text : C.yellow, cell * 0.7));
+          if (lk) inner += box(cell - cell * 0.24 - 3, cell - cell * 0.24 - 3, cell * 0.24, cell * 0.24, '', LOCK(C.text, cell * 0.24));
+        }
+        o += box(x, y, cell, cell, `border-radius:12px;box-sizing:border-box;background:${at ? 'rgba(255,90,90,.22)' : dark ? 'rgba(140,140,140,.22)' : C.surface};border:1.5px solid ${at ? C.red : 'rgba(140,140,140,.35)'}`, inner);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All queens in place!', `${D.taps.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 470, 328, 84, 'Place a queen in every row and every column. No two queens may share a row, a column or a diagonal. Tap again to take one away', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 568, ICON.restart(C.text), { enabled: moves > 0 });
+      }
+      return o + ripples(t, D.taps.map((tp) => ({ t: tp.t0, x: bx + (tp.cell % n) * (cell + gap) + cell / 2, y: by + Math.floor(tp.cell / n) * (cell + gap) + cell / 2 })));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 9. Tower of Hanoi  (HanoiPage.kt): three towers, a tap lifts the top disc, the next tap carries it over (0.42 s: up, across, down)
+// =====================================================================================================================
+function hanoiScene(D) {
+  const TW = (328 - 16) / 3, H = 206, DH = 28, DG = 2, BP = 10, HEAD = 26, MOVE = 0.42, LIFT = 0.25, total = D.start.length;
+  const gx = 16, gy = 112 + (356 - (H + 24)) / 2;
+  const colors = [C.blue, C.yellow, C.orange, C.red, C.green];
+  const widthOf = (d) => (TW - 12) * (0.42 + 0.5 * d / (total - 1));
+  const centerX = (tw) => gx + tw * (TW + 8) + TW / 2;
+  const topY = (level) => gy + H - BP - DH * (level + 1) - DG * level;
+  const last = D.moves[D.moves.length - 1], win = last.tGo + MOVE + 0.05;      // the result waits until the last disc has landed
+  const diskBox = (d, x, y, extra = '') => box(x, y, widthOf(d), DH, `background:${colors[d]};border-radius:${DH / 2.5}px;display:flex;align-items:center;justify-content:center;font:700 14px Nunito;color:${C.page};${extra}`, d + 1);
+  return {
+    win,
+    html(t) {
+      // the towers (bottom up) as the game has them at t, the disc in the air, the picked tower
+      const towers = [[], [], []]; D.start.forEach((tw, d) => towers[tw].push(d)); towers.forEach((a) => a.reverse());
+      let moves = 0, flying = null, picked = -1, pickAt = 0;
+      for (const m of D.moves) {
+        if (t >= m.tGo) {
+          moves++;
+          if (t < m.tGo + MOVE) { flying = { m, p: (t - m.tGo) / MOVE, before: towers.map((a) => a.slice()) }; }
+          const disk = towers[m.from].pop(); towers[m.to].push(disk);
+          if (flying && flying.m === m) flying.disk = disk;
+        } else if (t >= m.tSel) { picked = m.from; pickAt = m.tSel; break; }
+        else break;
+      }
+      const shown = flying ? flying.before.map((a, tw) => (tw === flying.m.from ? a.slice(0, -1) : a)) : towers;
+      let o = hud('Tower of Hanoi', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim), chip(`Fewest ${D.par}`, C.dim));
+      for (let tw = 0; tw < 3; tw++) {
+        const x = gx + tw * (TW + 8), isGoal = tw === D.goal, sel = picked === tw, pegX = TW / 2;
+        let inner = box(pegX - 3, H * 0.1 - 6 + 6, 6, H * 0.9, `background:rgba(140,140,140,.6);border-radius:3px`);
+        if (isGoal) inner += `<svg style="position:absolute;left:${f1(pegX + 3)}px;top:${f1(H * 0.1)}px" width="24" height="16" viewBox="0 0 24 16"><path d="M0 0 L24 8 L0 16 Z" fill="${C.green}"/></svg>`;
+        shown[tw].forEach((d, level) => {
+          const lift = sel && level === shown[tw].length - 1 ? -14 * standard(clamp01((t - pickAt) / LIFT)) : 0;
+          inner += diskBox(d, pegX - widthOf(d) / 2, H - BP - DH * (level + 1) - DG * level + lift);
+        });
+        o += box(x, gy, TW, H, `border-radius:16px;box-sizing:border-box;background:${isGoal ? 'rgba(126,217,87,.13)' : C.surface};border:${sel ? 2.5 : 1.5}px solid ${sel ? C.yellow : 'rgba(140,140,140,.3)'};overflow:hidden`, inner);
+        o += txt(x, gy + H + 4, TW, 20, isGoal ? `${'ABC'[tw]} · Goal` : 'ABC'[tw], `${isGoal ? 700 : 400} 14px Nunito`, isGoal ? C.green : C.dim);
+      }
+      if (flying) {
+        const { m, p, before } = flying, d = m.disk, sx = centerX(m.from), ex = centerX(m.to), sy = topY(before[m.from].length - 1), ey = topY(before[m.to].length);
+        const travel = gy + Math.min(2, sy - gy, ey - gy), e = (u) => fastOutSlowIn(clamp01(u));
+        let x, y;
+        if (p < 0.3) { x = sx; y = lerp(sy, travel, e(p / 0.3)); } else if (p < 0.7) { x = lerp(sx, ex, e((p - 0.3) / 0.4)); y = travel; } else { x = ex; y = lerp(travel, ey, e((p - 0.7) / 0.3)); }
+        o += diskBox(d, x - widthOf(d) / 2, y, 'z-index:20');
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All disks moved!', `${D.moves.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 470, 328, 84, 'Tap a tower, then the tower the top disk goes to. Move every disk to the goal tower', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 568, ICON.restart(C.text), { enabled: moves > 0 });
+      }
+      const taps = []; D.moves.forEach((m) => { taps.push({ t: m.tSel, x: centerX(m.from), y: gy + H / 2 }, { t: m.tGo, x: centerX(m.to), y: gy + H / 2 }); });
+      return o + ripples(t, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 10. Pipes  (PipesPage.kt): a tap turns a tile a quarter clockwise (150 ms); an arm that meets its neighbor is green and runs to the edge, an open end stops short with a ring
+// =====================================================================================================================
+function pipesScene(D) {
+  const n = D.n, gap = 3, tile = Math.min(64, (328 - gap * (n - 1)) / n), side = tile * n + gap * (n - 1), bx = (360 - side) / 2, by = 112 + (356 - side) / 2, TURN = 0.15;
+  const SIDES = [1, 2, 4, 8], DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const rot = (t) => ((t << 1) | (t >> 3)) & 15, rotN = (t, k) => { for (let i = 0; i < k; i++) t = rot(t); return t; };
+  const last = D.taps[D.taps.length - 1].t0, win = last + TURN + 0.2;                    // the result waits 200 ms after the last turn settled
+  const matchedOf = (tiles) => tiles.map((m, c) => {
+    const r = Math.floor(c / n), k = c % n; let o = 0;
+    if (m & 1 && r > 0 && tiles[c - n] & 4) o |= 1; if (m & 4 && r < n - 1 && tiles[c + n] & 1) o |= 4;
+    if (m & 2 && k < n - 1 && tiles[c + 1] & 8) o |= 2; if (m & 8 && k > 0 && tiles[c - 1] & 2) o |= 8; return o;
+  });
+  const arms = (mask, matched, s) => {
+    const c = s / 2; let g = '';
+    SIDES.forEach((sd, i) => {
+      if (!(mask & sd)) return; const [dx, dy] = DIRS[i];
+      if (matched & sd) g += `<line x1="${c}" y1="${c}" x2="${f1(c + dx * s / 2)}" y2="${f1(c + dy * s / 2)}" stroke="${C.green}" stroke-width="${f1(s * 0.16)}" stroke-linecap="round"/>`;
+      else g += `<line x1="${c}" y1="${c}" x2="${f1(c + dx * s * 0.30)}" y2="${f1(c + dy * s * 0.30)}" stroke="${C.strong}" stroke-width="${f1(s * 0.16)}" stroke-linecap="round"/><circle cx="${f1(c + dx * s * 0.42)}" cy="${f1(c + dy * s * 0.42)}" r="${f1(s * 0.07)}" fill="none" stroke="${C.strong}" stroke-width="${f1(s * 0.04)}"/>`;
+    });
+    return g + `<circle cx="${c}" cy="${c}" r="${f1(s * 0.09)}" fill="${C.dim}"/>`;
+  };
+  return {
+    win,
+    html(t) {
+      const q = new Array(n * n).fill(0), lastTap = new Array(n * n).fill(-9); let moves = 0;
+      D.taps.forEach((tp) => { if (t >= tp.t0) { q[tp.cell]++; lastTap[tp.cell] = tp.t0; moves++; } });
+      const cur = D.start.map((m, c) => rotN(m, q[c] % 4)), met = matchedOf(cur);
+      let o = hud('Pipes', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim), chip(`Fewest ${D.par}`, C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const x = bx + (c % n) * (tile + gap), y = by + Math.floor(c / n) * (tile + gap);
+        const angle = q[c] === 0 ? 0 : (q[c] - 1) * 90 + 90 * standard(clamp01((t - lastTap[c]) / TURN));
+        const baseMatched = rotN(met[c], (4 - q[c] % 4) % 4);          // the pipes are drawn in their starting position and the whole tile is turned
+        o += box(x, y, tile, tile, `background:${C.surface};border:1px solid rgba(140,140,140,.3);border-radius:8px;box-sizing:border-box`,
+          `<svg width="${f1(tile)}" height="${f1(tile)}" viewBox="0 0 ${f1(tile)} ${f1(tile)}" style="position:absolute;left:-1px;top:-1px;overflow:visible;transform:rotate(${f1(angle)}deg)">${arms(D.start[c], baseMatched, tile)}</svg>`);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All pipes connected!', `${D.taps.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 470, 328, 84, 'Tap a tile to turn it. Connect every pipe, no open ends', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 568, ICON.restart(C.text), { enabled: moves > 0 });
+      }
+      return o + ripples(t, D.taps.map((tp) => ({ t: tp.t0, x: bx + (tp.cell % n) * (tile + gap) + tile / 2, y: by + Math.floor(tp.cell / n) * (tile + gap) + tile / 2 })));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 11. Matchsticks  (MatchsticksPage.kt): a sum of sticks on a board; a tap picks a stick up (blue, empty places show), a tap on an empty place lays it there (280 ms flight)
+// =====================================================================================================================
+function matchScene(D) {
+  const count = D.cells.length, units = (count + 1) * 70 - 14 + 32, W = 328, u = W / units, H = u * (96 + 60), top = 260 - H / 2, FLIGHT = 0.28, SETTLE = 0.35;
+  const DIG = [[14, 8, 42, 8], [50, 16, 50, 42], [50, 54, 50, 80], [14, 88, 42, 88], [6, 54, 6, 80], [6, 16, 6, 42], [14, 48, 42, 48]], SIGN = [[14, 48, 42, 48], [28, 34, 28, 62]];
+  const left = (cell) => (cell < 3 ? cell * 70 : (cell + 1) * 70), wd = (cell) => (cell === 1 ? 2 : 7);
+  const line = (cell, bit) => { const b = cell === 1 ? SIGN[bit] : DIG[bit], x = left(cell); return [b[0] + x, b[1], b[2] + x, b[3]]; };
+  const win = D.tPlace + SETTLE, P = 16, PY = 30;
+  const stick = (l, col, head, scale = 1) => `<line x1="${f1((P + l[0]) * u)}" y1="${f1((PY + l[1]) * u)}" x2="${f1((P + l[2]) * u)}" y2="${f1((PY + l[3]) * u)}" stroke="${col}" stroke-width="${f1(8 * u * scale)}" stroke-linecap="round"/>`
+    + (head ? `<circle cx="${f1((P + l[0]) * u)}" cy="${f1((PY + l[1]) * u)}" r="${f1(5 * u * scale)}" fill="${head}"/>` : '');
+  const mid = (cell, bit) => { const l = line(cell, bit); return [16 + (P + (l[0] + l[2]) / 2) * u, top + (PY + (l[1] + l[3]) / 2) * u]; };
+  return {
+    win,
+    html(t) {
+      const moved = t >= D.tPlace, cells = moved ? D.right : D.cells, held = !moved && t >= D.tPick ? D.from : null;
+      const fl = moved ? clamp01((t - D.tPlace) / FLIGHT) : 1, flying = moved && fl < 1, landed = !flying, won = moved;
+      const wood = won && landed ? C.green : '#E2A869', headCol = won && landed ? 'rgba(126,217,87,.6)' : '#E8553D', fixed = won && landed ? 'rgba(126,217,87,.45)' : 'rgba(226,168,105,.45)';
+      let svg = `<svg width="${W}" height="${f1(H)}" viewBox="0 0 ${W} ${f1(H)}" style="position:absolute;left:16px;top:${f1(top)}px"><rect x="0.75" y="0.75" width="${W - 1.5}" height="${f1(H - 1.5)}" rx="20" fill="${C.surface}" stroke="rgba(140,140,140,.35)" stroke-width="1.5"/>`;
+      for (const l of [[14, 38, 42, 38], [14, 58, 42, 58]]) svg += stick([l[0] + 210, l[1], l[2] + 210, l[3]], fixed, null);
+      for (let c = 0; c < count; c++) for (let b = 0; b < wd(c); b++) {
+        const has = (cells[c] >> b) & 1, l = line(c, b);
+        if (has && !(flying && c === D.to.cell && b === D.to.bit)) { const isHeld = held && c === held.cell && b === held.bit; svg += stick(l, isHeld ? C.blue : wood, isHeld ? '#FF9F43' : headCol); }
+        else if (!has && held) svg += `<line x1="${f1((P + l[0]) * u)}" y1="${f1((PY + l[1]) * u)}" x2="${f1((P + l[2]) * u)}" y2="${f1((PY + l[3]) * u)}" stroke="rgba(140,140,140,.3)" stroke-width="${f1(8 * u)}" stroke-linecap="round"/>`;
+      }
+      if (flying) {
+        const a = line(D.from.cell, D.from.bit), b = line(D.to.cell, D.to.bit), p = fastOutSlowIn(fl), l = a.map((v, i) => lerp(v, b[i], p));
+        svg += stick(l, C.blue, '#FF9F43', 1 + 0.25 * (1 - Math.abs(2 * p - 1)));
+      }
+      svg += '</svg>';
+      let o = hud('Matchsticks', streak(t, win, D.streakBefore)) + svg;
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'The sum is right!', `Solved in ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 470, 328, 84, 'Move one stick so the sum is right. Tap a stick, then an empty place', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 568, ICON.undo(C.text), { enabled: false });
+      }
+      const [fx, fy] = mid(D.from.cell, D.from.bit), [tx, ty] = mid(D.to.cell, D.to.bit);
+      return o + ripples(t, [{ t: D.tPick, x: fx, y: fy }, { t: D.tPlace, x: tx, y: ty }]);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 12. One Line, the DAILY puzzle  (DailyGameScreen.kt + LinePage.kt): its own bar (back, "One Line", "Today's puzzle", "?", day streak), the stars, the squares chip,
+//     the board with the line, three round buttons; the result has the stars, the time and "Share result". A finger drags from number 1 over every square.
+// =====================================================================================================================
+const FLAME = (col, s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 1 1" style="display:block"><path d="M.5 0 C.55 .22 .82 .32 .84 .62 C.86 .85 .70 1 .5 1 C.30 1 .14 .85 .16 .62 C.17 .48 .26 .40 .32 .30 C.36 .38 .40 .42 .42 .44 C.40 .28 .44 .12 .5 0 Z" fill="${col}"/><path d="M.5 .54 C.68 .68 .70 .82 .50 .93 C.30 .82 .32 .68 .50 .54 Z" fill="rgba(255,255,255,.35)"/></svg>`;
+const STAR = (s, filled) => { let p = ''; for (let i = 0; i < 10; i++) { const r = (i % 2 === 0 ? 0.48 : 0.48 * 0.42) * s, a = -Math.PI / 2 + i * Math.PI / 5; p += `${i ? 'L' : 'M'}${f1(s / 2 + r * Math.cos(a))} ${f1(s / 2 + s * 0.04 + r * Math.sin(a))} `; }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="display:block"><path d="${p}Z" ${filled ? `fill="${C.orange}"` : `fill="none" stroke="${C.strong}" stroke-width="${f1(s * 0.06)}" stroke-linejoin="round"`}/></svg>`; };
+const BULB_ICON = (col) => `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round"><circle cx="14" cy="11.2" r="6.7"/><path d="M10.6 20.7 H17.4 M11.8 24.6 H16.2"/></svg>`;
+function lineScene(D) {
+  const n = D.n, side = 284, bx = (360 - side) / 2, by = 148, cell = side / n, gap = cell * 0.04, win = D.tc[D.tc.length - 1];
+  const cx = (c) => (c % n + 0.5) * cell, cy = (c) => (Math.floor(c / n) + 0.5) * cell;
+  return {
+    win,
+    html(t) {
+      let k = -1; D.tc.forEach((tt, i) => { if (t >= tt) k = i; });                    // index of the last square on the line
+      const path = k >= 0 ? D.path.slice(0, k + 1) : [], filled = new Set(path), won = t >= win;
+      // the finger glides to the next square and ARRIVES exactly when that square counts (a number turns green, the chip counts it); the sound plays a moment after that, never before
+      let head = null;
+      if (k >= 0) { const c = path[path.length - 1]; head = [cx(c), cy(c)]; if (!won && k < D.tc.length - 1) { const f = clamp01((t - D.tc[k]) / (D.tc[k + 1] - D.tc[k])), a = D.path[k], b = D.path[k + 1]; head = [cx(a) + (cx(b) - cx(a)) * f, cy(a) + (cy(b) - cy(a)) * f]; } }
+      const reached = D.checkpoints.filter((c) => filled.has(c)).length, numberOf = (c) => D.checkpoints.indexOf(c) + 1;
+      const st = streak(t, win, D.streakBefore);
+      // the bar of the daily screen
+      let o = box(0, 0, 360, 56, '', `<svg style="position:absolute;left:25px;top:21px" width="14" height="14" viewBox="0 0 14 14"><path d="M9.8 1.4 L3.5 7 L9.8 12.6" fill="none" stroke="${C.text}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        + `<div style="position:absolute;left:60px;top:8px;line-height:24px;font:500 18px/24px Nunito;color:${C.text}">One Line</div><div style="position:absolute;left:60px;top:32px;font:400 12px/16px Nunito;color:${C.dim}">Today's puzzle</div>`
+        + `<span style="position:absolute;left:132px;top:8px;width:40px;height:40px;display:flex;align-items:center;justify-content:center"><span style="width:18px;height:18px;border:1.5px solid ${C.dim};border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 12px/1 Nunito;color:${C.dim}">?</span></span>`
+        + `<span style="position:absolute;right:16px;top:12px;transform:scale(${st.scale})">${chip(st.shown, C.orange, FLAME(C.orange))}</span>`);
+      // the stars (three, none lost) with the round "i"
+      o += box(109, 60, 142, 40, 'display:flex;align-items:center;gap:4px', STAR(30, true) + STAR(30, true) + STAR(30, true) + `<span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="none" stroke="${C.dim}" stroke-width="1.8"/><circle cx="10" cy="6" r="1.2" fill="${C.dim}"/><path d="M10 9 V14.8" stroke="${C.dim}" stroke-width="2" stroke-linecap="round"/></svg></span>`);
+      o += `<div style="position:absolute;left:0;top:104px;width:360px;display:flex;justify-content:center;gap:8px">${chip(`${path.length} / ${n * n} squares`, C.dim)}${chip('Mistakes: 0', C.dim)}</div>`;
+      // the board
+      let svg = `<svg width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" style="position:absolute;left:${bx}px;top:${by}px">`;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const i = r * n + c, on = filled.has(i);
+        svg += `<rect x="${f1(c * cell + gap)}" y="${f1(r * cell + gap)}" width="${f1(cell - 2 * gap)}" height="${f1(cell - 2 * gap)}" rx="${f1(cell * 0.16)}" fill="${on ? '#1F2F1B' : C.surface}"/><rect x="${f1(c * cell + gap)}" y="${f1(r * cell + gap)}" width="${f1(cell - 2 * gap)}" height="${f1(cell - 2 * gap)}" rx="${f1(cell * 0.16)}" fill="none" stroke="rgba(140,140,140,.3)" stroke-width="1"/>`;
+      }
+      const pts = path.map((c) => [cx(c), cy(c)]); if (head && (head[0] !== pts[pts.length - 1][0] || head[1] !== pts[pts.length - 1][1])) pts.push(head);
+      if (pts.length > 1) svg += `<polyline points="${pts.map((p) => `${f1(p[0])},${f1(p[1])}`).join(' ')}" fill="none" stroke="${C.green}" stroke-opacity="${won ? 1 : 0.6}" stroke-width="${f1(cell * 0.34)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (head && !won) svg += `<circle cx="${f1(head[0])}" cy="${f1(head[1])}" r="${f1(cell * 0.2)}" fill="${C.green}"/>`;
+      D.checkpoints.forEach((c, i) => {
+        const passed = i + 1 <= reached;
+        svg += `<circle cx="${f1(cx(c))}" cy="${f1(cy(c))}" r="${f1(cell * 0.3)}" fill="${passed ? C.green : C.text}"/><text x="${f1(cx(c))}" y="${f1(cy(c))}" text-anchor="middle" dominant-baseline="central" font-family="Nunito" font-weight="700" font-size="${f1(cell * 0.34)}" fill="${passed ? C.greenOn : C.page}">${i + 1}</text>`;
+      });
+      svg += '</svg>';
+      o += svg;
+      if (won) {
+        const a = standard(clamp01((t - win) / 0.4));
+        o += box(16, 448 + (1 - a) * 16, 328, 176, `background:${C.surface};border-radius:16px;opacity:${a}`,
+          txt(0, 8, 328, 28, 'Solved!', '700 22px Nunito', C.green) + box(0, 40, 328, 32, 'display:flex;justify-content:center;gap:4px', STAR(32, true) + STAR(32, true) + STAR(32, true))
+          + txt(0, 76, 328, 52, D.timeText, '700 40px Nunito', C.blue) + txt(0, 132, 328, 36, 'Share result ›', '500 14px Nunito', C.green) + box(280, 0, 48, 48, 'display:flex;align-items:center;justify-content:center', HEART));
+      } else {
+        o += txt(16, 481, 328, 44, 'Drag from number 1 to the last number and fill every square', '400 16px/22px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(80, 535, ICON.undo(C.text), { enabled: path.length > 1 }) + roundBtn(152, 535, ICON.restart(C.text), { enabled: path.length > 0 }) + roundBtn(224, 535, BULB_ICON(C.text));
+      }
+      // the finger: a soft circle on the head while it drags
+      let fing = '';
+      if (k >= 0 && !won) { const a = clamp01((t - D.tc[0]) / 0.12); fing = box(bx + head[0] - 20, by + head[1] - 20, 40, 40, `border-radius:50%;background:rgba(255,255,255,${f1(0.3 * a)});z-index:50`); }
+      return o + fing + ripples(t, [{ t: D.tc[0], x: bx + cx(D.path[0]), y: by + cy(D.path[0]) }]);
+    },
+  };
+}
+
+
+// =====================================================================================================================
+// 13. Fruit Equations  (FruitMathPage.kt): lines of fruit in a card (the first has one fruit, each next has the one before and its own), the last line has a ?, a number keypad below
+// =====================================================================================================================
+function fruitScene(D) {
+  const rows = D.lines.length + 1, rowH = 60, inner = 14, cardW = 328, cardX = 16, cardH = rows * rowH + inner * 2, cardY = 92;
+  const numPx = rowH * 0.55, numW = numPx * 2, room = cardW - inner * 2 - numW - rowH * 0.45;
+  const units = (l) => l.tokens.reduce((u, t) => u + (t.op ? 0.95 : t.pow ? 2.2 : 1.3 + (t.sq ? 0.6 : 0)), 0);
+  const size = Math.max(10, Math.min(rowH * 0.6, Math.min(...[...D.lines, D.last].map((l) => room / units(l)))));
+  const SETTLE = 0.35, win = D.tEnter + SETTLE, KW = (cardW - 4 * 6) / 5, ky = [470, 520, 570];
+  const keyRect = (d) => { if (d === 'back') return [cardX, ky[2], 2 * (cardW - 6) / 5, 44]; if (d === 'enter') return [cardX + 2 * (cardW - 6) / 5 + 6, ky[2], 3 * (cardW - 6) / 5, 44]; const i = d === 0 ? 9 : d - 1, r = Math.floor(i / 5), c = i % 5; return [cardX + c * (KW + 6), ky[r], KW, 44]; };
+  const tokenHtml = (t) => t.op ? `<span style="font:700 ${f1(size * 0.8)}px Nunito;color:${C.dim}">${t.op}</span>`
+    : t.pow ? `<span style="display:flex;align-items:flex-start"><span style="font-size:${f1(size)}px;line-height:${f1(size * 1.15)}px">${EM[t.pow[0]]}</span><span style="font-size:${f1(size * 0.62)}px;line-height:${f1(size * 0.62)}px;margin-top:${f1(-size * 0.18 + size * 0.1)}px">${EM[t.pow[1]]}</span></span>`
+    : `<span style="font-size:${f1(size)}px;line-height:${f1(size * 1.15)}px">${EM[t.f]}</span>` + (t.sq ? `<span style="font:700 ${f1(size * 0.75)}px Nunito;color:${C.text};margin-left:2px">²</span>` : '');
+  const rowHtml = (l, num, col, y) => box(inner, y, cardW - inner * 2, rowH, 'display:flex;align-items:center',
+    `<div style="flex:1;display:flex;align-items:center;gap:${f1(size * 0.1)}px">${l.tokens.map(tokenHtml).join('')}</div><span style="font:700 ${f1(numPx * 0.75)}px Nunito;color:${C.dim}">=</span><div style="width:${f1(numW)}px;text-align:right;font:900 ${f1(numPx)}px Nunito;color:${col}">${num}</div>`);
+  return {
+    win,
+    html(t) {
+      const won = t >= D.tEnter, typed = D.taps.filter((k) => typeof k.d === 'number' && t >= k.t).map((k) => k.d).join('');
+      let o = hud('Fruit Equations', streak(t, win, D.streakBefore));
+      let card = '';
+      // the line being read: a soft frame (a reading cue only; the app has none)
+      let k = -1; D.hi.forEach((tt, i) => { if (t >= tt) k = i; });
+      if (k >= 0 && !won) card += box(inner - 6, inner + k * rowH + 3, cardW - 2 * inner + 12, rowH - 6, `border:2px solid rgba(77,184,255,.7);background:rgba(77,184,255,.08);border-radius:12px`);
+      D.lines.forEach((l, i) => { card += rowHtml(l, l.total, C.text, inner + i * rowH); });
+      card += rowHtml(D.last, won ? D.answer : (typed || '?'), won ? C.green : C.blue, inner + D.lines.length * rowH);
+      o += box(cardX, cardY, cardW, cardH, `background:${C.surface};border:1.5px solid rgba(140,140,140,.35);border-radius:20px;box-sizing:border-box`, card);
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Right answer!', `Solved in ${D.timeText}`, C.green);
+      else {
+        const key = (d, label, fill, col, on = true) => { const r = keyRect(d); return box(r[0], r[1], r[2], r[3], `background:${fill};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 16px Nunito;color:${col};opacity:${on ? 1 : 0.45}`, label); };
+        for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) o += key(d, d, C.raised, C.text);
+        o += key('back', '⌫', C.red, C.text) + key('enter', '✓', C.green, C.greenOn, typed.length > 0);
+      }
+      const rp = D.taps.map((kk) => { const r = keyRect(kk.d); return { t: kk.t, x: r[0] + r[2] / 2, y: r[1] + r[3] / 2 }; });
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 14. Target number  (TargetPage.kt): moves + fewest chips, the target card, the numbers on the table, the last three operations, four operation keys, undo / restart.
+//     A move is a number, an operation and another number, tapped in that order; the two numbers are replaced by the result (at the end of the row).
+// =====================================================================================================================
+function targetScene(D) {
+  const GAP = 10, TILE = Math.min(88, (328 - GAP * (D.numbers.length - 1)) / D.numbers.length), TY = 262, KY = 456, KW = (328 - 24) / 4, OPS = ['+', '-', '*', '/'], LAB = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+  const app = (op, a, b) => (op === '+' ? a + b : op === '-' ? (a > b ? a - b : null) : op === '*' ? a * b : b !== 0 && a % b === 0 ? a / b : null);
+  const stateAt = (t) => {
+    let tokens = D.numbers.map((v, i) => ({ id: i, value: v })), steps = [], first = null, op = null, moves = 0, next = D.numbers.length, won = false;
+    for (const e of D.events) {
+      if (e.t > t) break;
+      if (e.k === 'num') {
+        if (first === null || (op === null && e.id !== first)) first = e.id;
+        else if (e.id === first) { first = null; op = null; }
+        else {
+          const a = tokens.find((x) => x.id === first), b = tokens.find((x) => x.id === e.id), r = app(op, a.value, b.value), o = op; first = null; op = null;
+          if (r !== null) { tokens = tokens.filter((x) => x.id !== a.id && x.id !== b.id).concat([{ id: next++, value: r }]); steps = steps.concat([[a.value, o, b.value, r]]); moves++; if (r === D.target) won = true; }
+        }
+      } else if (first !== null) op = op === e.op ? null : e.op;
+    }
+    return { tokens, steps, first, op, moves, won };
+  };
+  const tileX = (n, i) => 16 + (328 - (n * TILE + (n - 1) * GAP)) / 2 + i * (TILE + GAP);
+  // where each tap lands (a ripple): numbers by the row as it is at that moment, keys by their place
+  const rip = D.events.map((e) => {
+    if (e.k === 'op') return { t: e.t, x: 16 + OPS.indexOf(e.op) * (KW + 8) + KW / 2, y: KY + 28 };
+    const st = stateAt(e.t - 0.001), i = st.tokens.findIndex((x) => x.id === e.id);
+    return { t: e.t, x: tileX(st.tokens.length, i) + TILE / 2, y: TY + TILE / 2 };
+  });
+  const win = D.events[D.events.length - 1].t + 0.05;
+  return {
+    win,
+    html(t) {
+      const st = stateAt(t), won = st.won;
+      let o = hud('Target number', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${st.moves}`, C.dim), chip(`Fewest ${D.par}`, C.dim));
+      o += box(122, 104, 116, 92, `background:${C.surface};border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center`,
+        `<div style="font:400 12px/16px Nunito;color:${C.dim}">Target</div><div style="font:700 52px/60px Nunito;color:${won ? C.green : C.yellow}">${D.target}</div>`);
+      const n = st.tokens.length;
+      st.tokens.forEach((tk, i) => {
+        const sel = tk.id === st.first, reached = won && tk.value === D.target;
+        const fits = st.first === null || st.op === null || tk.id === st.first || app(st.op, st.tokens.find((x) => x.id === st.first).value, tk.value) !== null;
+        const d = String(tk.value).length, fs = TILE * (d <= 2 ? 0.46 : d === 3 ? 0.36 : 0.29);
+        o += box(tileX(n, i), TY, TILE, TILE, `box-sizing:border-box;border-radius:16px;background:${sel ? C.raised : C.surface};border:${sel ? 3 : 1.5}px solid ${reached ? C.green : sel ? C.yellow : 'rgba(140,140,140,.5)'};opacity:${fits ? 1 : 0.35};display:flex;align-items:center;justify-content:center;font:700 ${f1(fs)}px Nunito;color:${reached ? C.green : C.text}`, tk.value);
+      });
+      // the last three operations, newest at the bottom, room for three lines
+      o += box(16, TY + TILE + 16, 328, 66, 'display:flex;flex-direction:column;justify-content:flex-end;align-items:center', st.steps.slice(-3).map((s) => `<div style="font:400 16px/22px Nunito;color:${C.dim}">${s[0]} ${LAB[s[1]]} ${s[2]} = ${s[3]}</div>`).join(''));
+      if (won) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Target reached!', `${st.moves} moves · ${D.timeText}`, C.green);
+      else {
+        OPS.forEach((op, i) => {
+          const sel = st.op === op, en = st.first !== null;
+          o += box(16 + i * (KW + 8), KY, KW, 56, `box-sizing:border-box;border-radius:14px;background:${sel ? C.raised : C.surface};border:${sel ? 2.5 : 1.5}px solid ${sel ? C.yellow : 'rgba(140,140,140,.6)'};opacity:${en ? 1 : 0.35};display:flex;align-items:center;justify-content:center;font:500 22px Nunito;color:${C.text}`, LAB[op]);
+        });
+        o += roundBtn(112, 524, ICON.undo(C.text), { enabled: st.moves > 0 }) + roundBtn(192, 524, ICON.restart(C.text), { enabled: st.moves > 0 });
+      }
+      return o + ripples(t, rip);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 15. Arrow Escape  (ArrowsPage.kt): "Left N" + "Mistakes N" chips, a 6 x 6 board of quiet tiles with winding arrows, a hint and a restart button.
+//     A tap on an arrow slides it out along its own path and straight on (70 ms a cell, 300..800 ms, linear); the board clips it.
+// =====================================================================================================================
+function arrowsScene(D) {
+  const n = D.n, side = 328, cell = side / n, BX = 16, BY = 112, DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
+  const pal = [C.blue, C.green, C.yellow, C.orange, mix(C.blue, C.red, 0.5)];
+  const ctr = (c) => [((c % n) + 0.5) * cell, (Math.floor(c / n) + 0.5) * cell];
+  const geo = D.arrows.map((a) => {
+    const h = a.cells[a.cells.length - 1], [hx, hy] = ctr(h), dx = DC[a.dir], dy = DR[a.dir];
+    const body = a.cells.length === 1 ? [[hx - dx * 0.33 * cell, hy - dy * 0.33 * cell], [hx, hy]] : a.cells.map(ctr);
+    const far = (n + a.cells.length + 2) * cell, line = body.concat([[hx + dx * far, hy + dy * far]]);
+    let len = 0; for (let i = 1; i < body.length; i++) len += Math.hypot(body[i][0] - body[i - 1][0], body[i][1] - body[i - 1][1]);
+    const row = Math.floor(h / n), col = h % n, ahead = a.dir === 0 ? row : a.dir === 2 ? n - 1 - row : a.dir === 3 ? col : n - 1 - col;
+    const total = len + (ahead + 1) * cell, ms = Math.min(800, Math.max(300, (total / cell) * 70));
+    return { line, len, total, dur: ms / 1000 };
+  });
+  const tapAt = {}; D.taps.forEach((k) => { tapAt[k.arrow] = k.t; });
+  const lastTap = D.taps[D.taps.length - 1], win = lastTap.t + geo[lastTap.arrow].dur + 0.05;
+  // the part of the line from `from` to `to` (arc length), as a path and where it ends
+  const sub = (line, from, to) => {
+    let trav = 0, d = '', started = false, end = line[0];
+    for (let i = 1; i < line.length; i++) {
+      const [ax, ay] = line[i - 1], [bx, by] = line[i], L = Math.hypot(bx - ax, by - ay), sf = Math.max(from, trav), st = Math.min(to, trav + L);
+      if (st > sf && L > 0) { const px = ax + (bx - ax) * (sf - trav) / L, py = ay + (by - ay) * (sf - trav) / L, qx = ax + (bx - ax) * (st - trav) / L, qy = ay + (by - ay) * (st - trav) / L;
+        if (!started) { d += `M${f1(px)} ${f1(py)}`; started = true; } d += `L${f1(qx)} ${f1(qy)}`; end = [qx, qy]; }
+      trav += L;
+    }
+    return started ? { d, end } : null;
+  };
+  return {
+    win,
+    html(t) {
+      const left = D.arrows.filter((_, i) => !(i in tapAt) || tapAt[i] > t).length, done = t >= win;
+      let o = hud('Arrow Escape', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Left ${left}`, C.dim), chip('Mistakes 0', C.dim));
+      let svg = `<svg width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" style="position:absolute;left:${BX}px;top:${BY}px;overflow:hidden">`;
+      for (let c = 0; c < n * n; c++) svg += `<rect x="${f1((c % n) * cell + 2)}" y="${f1(Math.floor(c / n) * cell + 2)}" width="${f1(cell - 4)}" height="${f1(cell - 4)}" rx="8" fill="${C.surface}" stroke="rgba(140,140,140,.35)" stroke-width="1.5"/>`;
+      D.arrows.forEach((a, i) => {
+        const g = geo[i], p = i in tapAt ? clamp01((t - tapAt[i]) / g.dur) : 0; if (p >= 1) return;
+        const s = sub(g.line, p * g.total, p * g.total + g.len); if (!s) return;
+        const col = pal[i % pal.length], dx = DC[a.dir], dy = DR[a.dir], [ex, ey] = s.end, tx = ex + dx * cell * 0.42, ty = ey + dy * cell * 0.42, bx = ex - dx * cell * 0.04, by = ey - dy * cell * 0.04, hf = cell * 0.27;
+        svg += `<path d="${s.d}" fill="none" stroke="${col}" stroke-width="${f1(cell * 0.2)}" stroke-linecap="round" stroke-linejoin="round"/>`
+          + `<path d="M${f1(tx)} ${f1(ty)} L${f1(bx - dy * hf)} ${f1(by + dx * hf)} L${f1(bx + dy * hf)} ${f1(by - dx * hf)} Z" fill="${col}" stroke="${col}" stroke-width="${f1(cell * 0.06)}" stroke-linejoin="round"/>`;
+      });
+      o += svg + '</svg>';
+      if (done) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All arrows escaped!', `0 mistakes · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 462, 328, 52, 'Tap an arrow to slide it off the board. It can only leave if nothing is in front of its head', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 528, ICON.restart(C.text), { enabled: left > 0 && left < D.arrows.length });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [cx, cy] = ctr(D.arrows[k.arrow].cells[D.arrows[k.arrow].cells.length - 1]); return { t: k.t, x: BX + cx, y: BY + cy }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 16. Memory match  (MemoryPage.kt, MemoryCard.kt, CardShapes.kt): "Moves N" + "Mistakes: N" chips, a 4 x 4 board of cards (8 dp apart), a hint.
+//     A card turns over around its vertical axis (300 ms); a match pops green; two wrong cards get a red outline and shake, stay up for a moment (1.4 s, or until the next tap) and turn back.
+// =====================================================================================================================
+function memoryScene(D) {
+  const SZ = 76, GAP = 8, BX = 16, BY = 112, CD = 0.3, POP = 0.3, LOOK = 1.4, cardN = D.lay.length;
+  const symCol = [C.blue, C.yellow, C.orange, C.red, C.green, C.text, C.dim, C.strong];       // circle triangle star heart diamond square plus moon
+  // ---- replay the rules: when every card changes face, when pairs are matched, when two wrong cards show ----
+  const segs = Array.from({ length: cardN }, () => [{ t0: -1e9, from: 0, to: 0 }]), matchedAt = new Array(cardN).fill(Infinity), wrong = Array.from({ length: cardN }, () => []);
+  const angleAt = (i, t) => { const sg = segs[i]; let s = sg[0]; for (const x of sg) if (x.t0 <= t) s = x; return s.from + (s.to - s.from) * standard(clamp01((t - s.t0) / CD)); };
+  const turn = (i, t, to) => { const sg = segs[i], cur = angleAt(i, t); sg.push({ t0: t, from: cur, to }); };
+  const movesAt = [], mistakesAt = []; let faceUp = [], shown = null;                         // shown = {cards, at}
+  const close = (at) => { if (!shown) return; shown.cards.forEach((c) => { turn(c, at, 0); wrong[c][wrong[c].length - 1].until = at; }); faceUp = []; shown = null; };
+  let winAt = null;
+  D.flips.forEach(({ t, card }) => {
+    if (shown && shown.at + LOOK <= t) close(shown.at + LOOK);
+    if (shown) close(t);
+    if (!faceUp.length) { faceUp = [card]; turn(card, t, 180); return; }
+    const first = faceUp[0]; movesAt.push(t); turn(card, t, 180);
+    if (D.lay[first] === D.lay[card]) { matchedAt[first] = matchedAt[card] = t; faceUp = []; if (matchedAt.every((m) => m < Infinity)) winAt = t; }
+    else { mistakesAt.push(t); faceUp = [first, card]; shown = { cards: [first, card], at: t }; [first, card].forEach((c) => wrong[c].push({ since: t, until: Infinity })); }
+  });
+  const win = winAt + 0.45;
+  const SHAKE = [-1, 1, -0.6, 0.6, 0];
+  const shape = (sym, S, col, id) => {
+    const c = S / 2, r = S / 2, f = (v) => f1(v);
+    switch (sym) {
+      case 0: return `<circle cx="${f(c)}" cy="${f(c)}" r="${f(r * 0.82)}" fill="${col}"/>`;
+      case 1: return `<path d="M${f(c)} ${f(c - r * 0.88)} L${f(c + r * 0.95)} ${f(c + r * 0.72)} L${f(c - r * 0.95)} ${f(c + r * 0.72)} Z" fill="${col}"/>`;
+      case 2: { let p = ''; for (let i = 0; i < 10; i++) { const rr = i % 2 === 0 ? r * 0.95 : r * 0.42, a = -Math.PI / 2 + i * Math.PI / 5; p += `${i ? 'L' : 'M'}${f(c + rr * Math.cos(a))} ${f(c + rr * Math.sin(a))} `; } return `<path d="${p}Z" fill="${col}"/>`; }
+      case 3: return `<path d="M${f(c)} ${f(c + r * 0.85)} C${f(c - r * 1.05)} ${f(c + r * 0.15)} ${f(c - r * 0.9)} ${f(c - r * 0.85)} ${f(c)} ${f(c - r * 0.35)} C${f(c + r * 0.9)} ${f(c - r * 0.85)} ${f(c + r * 1.05)} ${f(c + r * 0.15)} ${f(c)} ${f(c + r * 0.85)} Z" fill="${col}"/>`;
+      case 4: return `<path d="M${f(c)} ${f(c - r * 0.95)} L${f(c + r * 0.7)} ${f(c)} L${f(c)} ${f(c + r * 0.95)} L${f(c - r * 0.7)} ${f(c)} Z" fill="${col}"/>`;
+      case 5: { const s = r * 1.4; return `<rect x="${f(c - s / 2)}" y="${f(c - s / 2)}" width="${f(s)}" height="${f(s)}" rx="${f(r * 0.18)}" fill="${col}"/>`; }
+      case 6: { const L = r * 1.7, T = r * 0.55; return `<rect x="${f(c - L / 2)}" y="${f(c - T / 2)}" width="${f(L)}" height="${f(T)}" rx="${f(T / 3)}" fill="${col}"/><rect x="${f(c - T / 2)}" y="${f(c - L / 2)}" width="${f(T)}" height="${f(L)}" rx="${f(T / 3)}" fill="${col}"/>`; }
+      default: return `<mask id="mm${id}"><rect width="${S}" height="${S}" fill="#fff"/><circle cx="${f(c + r * 0.42)}" cy="${f(c - r * 0.18)}" r="${f(r * 0.72)}" fill="#000"/></mask><circle cx="${f(c)}" cy="${f(c)}" r="${f(r * 0.85)}" fill="${col}" mask="url(#mm${id})"/>`;
+    }
+  };
+  const pos = (i) => [BX + (i % 4) * (SZ + GAP), BY + Math.floor(i / 4) * (SZ + GAP)];
+  return {
+    win,
+    html(t) {
+      const moves = movesAt.filter((x) => x <= t).length, mistakes = mistakesAt.filter((x) => x <= t).length;
+      let o = hud('Memory match', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim), chip(`Mistakes: ${mistakes}`, mistakes > 0 ? C.red : C.dim));
+      for (let i = 0; i < cardN; i++) {
+        const [x, y] = pos(i), a = angleAt(i, t), front = a > 90, isMatched = matchedAt[i] <= t, w = wrong[i].find((q) => q.since <= t && t < q.until);
+        const wrongShown = !!w && t >= w.since + CD;
+        let dx = 0; if (w) { const s = t - (w.since + CD); if (s >= 0 && s < 0.275) { const k = Math.floor(s / 0.055), fr = (s - k * 0.055) / 0.055, from = k === 0 ? 0 : SHAKE[k - 1]; dx = (from + (SHAKE[k] - from) * fr) * 5; } }
+        const pop = isMatched ? lerp(0.8, 1, overshoot(clamp01((t - matchedAt[i]) / POP))) : 1;
+        const sx = Math.max(0.02, Math.abs(Math.cos(a * Math.PI / 180)));
+        let bg, border, inner;
+        if (!front) { bg = C.surface; border = '1px solid rgba(140,140,140,.55)'; const r = SZ / 4; inner = `<svg width="${SZ / 2}" height="${SZ / 2}" viewBox="0 0 ${SZ / 2} ${SZ / 2}"><circle cx="${f1(SZ / 4 - r * 0.42)}" cy="${f1(SZ / 4)}" r="${f1(r * 0.52)}" fill="rgba(107,107,107,.45)"/><circle cx="${f1(SZ / 4 + r * 0.42)}" cy="${f1(SZ / 4)}" r="${f1(r * 0.52)}" fill="rgba(107,107,107,.45)"/></svg>`; }
+        else { bg = isMatched ? C.green : C.surface; border = isMatched ? '0 solid transparent' : `2.5px solid ${wrongShown ? C.red : C.yellow}`; const S = SZ * 0.6; inner = `<svg width="${f1(S)}" height="${f1(S)}" viewBox="0 0 ${f1(S)} ${f1(S)}">${shape(D.lay[i], S, isMatched ? C.greenOn : symCol[D.lay[i]], i)}</svg>`; }
+        o += box(x + dx, y, SZ, SZ, `box-sizing:border-box;border-radius:12px;background:${bg};border:${border};display:flex;align-items:center;justify-content:center;transform:scale(${f1(sx * pop * 1000) / 1000},${f1(pop * 1000) / 1000})`, inner);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All pairs found!', `${movesAt.length} moves · ${D.timeText}`, C.green);
+      else o += txt(16, 480, 328, 40, 'Turn over two cards and find the pairs', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+      return o + ripples(t, D.flips.map((k) => { const [px, py] = pos(k.card); return { t: k.t, x: px + SZ / 2, y: py + SZ / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 17. Tents  (TentsPage.kt): a "Tents n/12" chip, the 7 x 7 board with the numbers of its columns above and of its rows on the right (green when a line holds exactly as many tents,
+//     red when more), a hint and a restart button. A tap puts a tent (it pops into its cell, 250 ms).
+// =====================================================================================================================
+function tentsScene(D) {
+  const n = D.n, GAP = 4, CELL = (328 + 24 - GAP * (n + 1)) / (n + 2), BW = (n + 1) * CELL + n * GAP, X0 = 16 + (328 - BW) / 2 + (CELL + GAP) / 2, Y0 = 132, POPT = 0.25;
+  const tentAt = {}; D.taps.forEach((k) => { tentAt[k.cell] = k.t; });
+  const win = D.taps[D.taps.length - 1].t + POPT + 0.05;
+  const cx = (c) => X0 + (c % n) * (CELL + GAP), cy = (r) => Y0 + (r + 1) * (CELL + GAP);
+  const s = CELL * 0.72;
+  const treeSvg = `<svg width="${f1(s)}" height="${f1(s)}" viewBox="0 0 ${f1(s)} ${f1(s)}"><rect x="${f1(s * 0.43)}" y="${f1(s * 0.55)}" width="${f1(s * 0.14)}" height="${f1(s * 0.4)}" rx="${f1(s * 0.04)}" fill="${C.strong}"/><circle cx="${f1(s * 0.5)}" cy="${f1(s * 0.34)}" r="${f1(s * 0.3)}" fill="${C.green}"/><circle cx="${f1(s * 0.3)}" cy="${f1(s * 0.52)}" r="${f1(s * 0.2)}" fill="${C.green}"/><circle cx="${f1(s * 0.7)}" cy="${f1(s * 0.52)}" r="${f1(s * 0.2)}" fill="${C.green}"/></svg>`;
+  const tentSvg = `<svg width="${f1(s)}" height="${f1(s)}" viewBox="0 0 ${f1(s)} ${f1(s)}"><path d="M${f1(s * 0.5)} ${f1(s * 0.1)} L${f1(s * 0.98)} ${f1(s * 0.88)} L${f1(s * 0.02)} ${f1(s * 0.88)} Z" fill="${C.yellow}"/><path d="M${f1(s * 0.5)} ${f1(s * 0.42)} L${f1(s * 0.68)} ${f1(s * 0.88)} L${f1(s * 0.32)} ${f1(s * 0.88)} Z" fill="${C.surface}"/></svg>`;
+  const clue = (x, y, target, have) => box(x, y, CELL, CELL, `display:flex;align-items:center;justify-content:center;font:700 ${f1(CELL * 0.5)}px Nunito;color:${have > target ? C.red : have === target ? C.green : C.text}`, target);
+  return {
+    win,
+    html(t) {
+      const tents = D.taps.filter((k) => k.t <= t).map((k) => k.cell), rows = new Array(n).fill(0), cols = new Array(n).fill(0);
+      tents.forEach((c) => { rows[Math.floor(c / n)]++; cols[c % n]++; });
+      let o = hud('Tents', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Tents ${tents.length}/${D.trees.length}`, C.dim));
+      for (let k = 0; k < n; k++) o += clue(cx(k), Y0, D.colT[k], cols[k]) + clue(X0 + n * (CELL + GAP), cy(k), D.rowT[k], rows[k]);
+      for (let c = 0; c < n * n; c++) {
+        const x = cx(c), y = cy(Math.floor(c / n)); let inner = '';
+        if (D.trees.includes(c)) inner = treeSvg;
+        else if (c in tentAt && tentAt[c] <= t) { const sc = lerp(0.8, 1, overshoot(clamp01((t - tentAt[c]) / POPT))); inner = `<div style="transform:scale(${f1(sc * 1000) / 1000})">${tentSvg}</div>`; }
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;border-radius:16px;background:${C.surface};border:1.5px solid rgba(140,140,140,.35);display:flex;align-items:center;justify-content:center`, inner);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All tents pitched!', D.timeText, C.green);
+      else {
+        o += txt(16, 462, 328, 72, 'Put a tent next to every tree. No two tents touch, not even at a corner. The numbers count the tents in each row and column. Tap twice for grass', '400 14px/20px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 542, ICON.restart(C.text), { enabled: tents.length > 0 });
+      }
+      return o + ripples(t, D.taps.map((k) => ({ t: k.t, x: cx(k.cell) + CELL / 2, y: cy(Math.floor(k.cell / n)) + CELL / 2 })));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 18. Word puzzle  (WordlePage.kt, WordleGrid.kt, WordleKeyboard.kt, LetterTile.kt): the language flag, a grid of 5 x 5 tiles (a typed letter pops in; a submitted row flips tile by tile, 500 ms, 100 ms apart),
+//     the keyboard (a key takes the colour of what is known about its letter) and, when solved, the result card in its place.
+// =====================================================================================================================
+function wordScene(D) {
+  const TILE = 56, TG = 6, FLIP = 0.5, STAG = 0.1, ROWS = D.maxAttempts, GW = 5 * TILE + 4 * TG, GX = (360 - GW) / 2, GY = 128, KY = 480, KG = 4;
+  const win = D.rows[D.rows.length - 1].tEnter + FLIP + 4 * STAG + 0.05, lostW = D.lost || null;
+  // the keyboard: rows of the English layout, the width of a key as the app works it out (weights), Enter and delete at the right
+  const LAYOUT = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], WIDEST = 10.4, keys = {};
+  LAYOUT.forEach((letters, ri) => {
+    const items = []; const free = WIDEST - letters.length - (ri === 1 ? 1.4 : 0);
+    if (ri === 0 && free > 0) items.push({ w: free / 2 });
+    letters.split('').forEach((ch) => items.push({ w: ri === 2 ? (WIDEST - 3.4) / 7 : 1, ch }));
+    if (ri === 0 && free > 0) items.push({ w: free / 2 }); else if (ri === 1) items.push({ w: 1.4, ch: '←' }); else if (ri === 2) items.push({ w: 3.4, ch: 'ENTER' });
+    const unit = (328 - 8 - KG * (items.length - 1)) / WIDEST; let x = 16 + 4;
+    items.forEach((it) => { const w = it.w * unit; if (it.ch) keys[it.ch] = { x, y: KY + ri * (48 + KG), w }; x += w + KG; });
+  });
+  const FLAGSVG = `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#012169"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#fff" stroke-width="10"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#C8102E" stroke-width="4"/><path d="M30 0 V60 M0 30 H60" stroke="#fff" stroke-width="16"/><path d="M30 0 V60 M0 30 H60" stroke="#C8102E" stroke-width="9"/></svg>`;
+  const tile = (x, y, ch, st, sy = 1, pop = 1) => {
+    let fill = 'transparent', col = C.text, bd = `2px solid ${C.strong}`;
+    if (st === 'empty') { fill = 'rgba(31,31,31,.75)'; bd = '2px solid rgba(140,140,140,.4)'; }
+    else if (st === 'g') { fill = C.green; col = C.greenOn; bd = '0 solid transparent'; }
+    else if (st === 'y') { col = C.yellow; bd = `2.5px solid ${C.yellow}`; }
+    else if (st === 'b') { fill = '#2A2A2A'; col = '#6B6B6B'; bd = '0 solid transparent'; }
+    return box(x, y, TILE, TILE, `box-sizing:border-box;border-radius:8px;background:${fill};border:${bd};display:flex;align-items:center;justify-content:center;font:500 22px Nunito;color:${col};transform:scale(${f1(pop * 1000) / 1000},${f1(sy * pop * 1000) / 1000})`, ch);
+  };
+  return {
+    win,
+    html(t) {
+      let o = hud('Word puzzle', streak(t, lostW ? 1e9 : win, D.streakBefore));
+      o += box(296, 48, 48, 48, 'display:flex;align-items:center;justify-content:center;', `<div style="border-radius:50%;box-shadow:0 0 0 2px rgba(140,140,140,.6)">${FLAGSVG}</div>`);
+      const known = {};                                        // what the keyboard knows: green over yellow over grey
+      D.rows.forEach((r) => { if (t >= r.tEnter) r.word.split('').forEach((ch, i) => { const s = r.res[i], cur = known[ch]; if (!cur || (s === 'g') || (s === 'y' && cur === 'b')) known[ch] = s; }); });
+      const done = t >= win;
+      for (let ri = 0; ri < ROWS; ri++) {
+        const r = D.rows[ri], y = GY + ri * (TILE + TG);
+        for (let c = 0; c < 5; c++) {
+          const x = GX + c * (TILE + TG);
+          if (r && t >= r.tEnter) {
+            const p = clamp01((t - r.tEnter - c * STAG) / FLIP), rot = p < 0.5 ? p * Math.PI : (p - 1) * Math.PI;
+            o += tile(x, y, r.word[c], p < 0.5 ? 'filled' : r.res[c], Math.max(0.02, Math.abs(Math.cos(rot))));
+          } else if (r && c < 5 && t >= r.tl[c]) o += tile(x, y, r.word[c], 'filled', 1, lerp(0.8, 1, overshoot(clamp01((t - r.tl[c]) / 0.25))));
+          else o += tile(x, y, '', 'empty');
+        }
+      }
+      if (done) o += lostW ? resultCardC(standard(clamp01((t - win) / 0.4)), 'Not solved', `The word was ${lostW.answer} · ${lostW.timeText}`, C.text) : resultCardC(standard(clamp01((t - win) / 0.4)), 'Solved', `${D.rows.length} guesses`, C.green);
+      else {
+        for (const ch of Object.keys(keys)) {
+          const k = keys[ch]; let fill = C.surface, col = C.text, bd = C.surface, font = '500 16px Nunito';
+          if (ch === '←') { fill = C.red; bd = C.red; } else if (ch === 'ENTER') { fill = C.green; bd = C.green; col = C.greenOn; font = '400 12px Nunito'; }
+          else if (known[ch] === 'g') { fill = C.green; bd = C.green; col = C.greenOn; } else if (known[ch] === 'y') { col = C.yellow; bd = C.yellow; } else if (known[ch] === 'b') col = C.disabled;
+          o += box(k.x, k.y, k.w, 48, `box-sizing:border-box;border-radius:12px;background:${fill};border:2px solid ${bd};display:flex;align-items:center;justify-content:center;font:${font};color:${col}`, ch === '←' ? '←' : ch);
+        }
+      }
+      const rp = []; D.rows.forEach((r) => { r.word.split('').forEach((ch, i) => { const k = keys[ch]; rp.push({ t: r.tl[i], x: k.x + k.w / 2, y: k.y + 24 }); }); const e = keys.ENTER; rp.push({ t: r.tEnter, x: e.x + e.w / 2, y: e.y + 24 }); });
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 19. Color Flow  (ColorFlowPage.kt): "Joined n / N" + "Filled n / 49" chips, a 7 x 7 board of quiet tiles, dots with a shape inside (one shape per colour), a path is a thick round line
+//     and tints its cells; a finger drawn from a dot to the dot of the same colour; the board is won when every colour is joined and every cell is filled.
+// =====================================================================================================================
+const FLOWCOL = ['#E5484D', '#3E8EF7', '#30A46C', '#F5C542', '#9B6BDF', '#F08A3C', '#2CC4D6', '#EE6FB0'];
+function symShape(sym, S, col, id) {
+  const c = S / 2, r = S / 2, f = f1;
+  switch (sym) {
+    case 0: return `<circle cx="${f(c)}" cy="${f(c)}" r="${f(r * 0.82)}" fill="${col}"/>`;
+    case 1: return `<path d="M${f(c)} ${f(c - r * 0.88)} L${f(c + r * 0.95)} ${f(c + r * 0.72)} L${f(c - r * 0.95)} ${f(c + r * 0.72)} Z" fill="${col}"/>`;
+    case 2: { let p = ''; for (let i = 0; i < 10; i++) { const rr = i % 2 === 0 ? r * 0.95 : r * 0.42, a = -Math.PI / 2 + i * Math.PI / 5; p += `${i ? 'L' : 'M'}${f(c + rr * Math.cos(a))} ${f(c + rr * Math.sin(a))} `; } return `<path d="${p}Z" fill="${col}"/>`; }
+    case 3: return `<path d="M${f(c)} ${f(c + r * 0.85)} C${f(c - r * 1.05)} ${f(c + r * 0.15)} ${f(c - r * 0.9)} ${f(c - r * 0.85)} ${f(c)} ${f(c - r * 0.35)} C${f(c + r * 0.9)} ${f(c - r * 0.85)} ${f(c + r * 1.05)} ${f(c + r * 0.15)} ${f(c)} ${f(c + r * 0.85)} Z" fill="${col}"/>`;
+    case 4: return `<path d="M${f(c)} ${f(c - r * 0.95)} L${f(c + r * 0.7)} ${f(c)} L${f(c)} ${f(c + r * 0.95)} L${f(c - r * 0.7)} ${f(c)} Z" fill="${col}"/>`;
+    case 5: { const s = r * 1.4; return `<rect x="${f(c - s / 2)}" y="${f(c - s / 2)}" width="${f(s)}" height="${f(s)}" rx="${f(r * 0.18)}" fill="${col}"/>`; }
+    case 6: { const L = r * 1.7, T = r * 0.55; return `<rect x="${f(c - L / 2)}" y="${f(c - T / 2)}" width="${f(L)}" height="${f(T)}" rx="${f(T / 3)}" fill="${col}"/><rect x="${f(c - T / 2)}" y="${f(c - L / 2)}" width="${f(T)}" height="${f(L)}" rx="${f(T / 3)}" fill="${col}"/>`; }
+    default: return `<mask id="fm${id}"><rect width="${S}" height="${S}" fill="#fff"/><circle cx="${f(c + r * 0.42)}" cy="${f(c - r * 0.18)}" r="${f(r * 0.72)}" fill="#000"/></mask><circle cx="${f(c)}" cy="${f(c)}" r="${f(r * 0.85)}" fill="${col}" mask="url(#fm${id})"/>`;
+  }
+}
+function flowScene(D) {
+  const n = D.n, side = 328, cell = side / n, BX = 16, BY = 112, N = D.pairs.length, GAP = 2;
+  const ctr = (c) => [((c % n) + 0.5) * cell, (Math.floor(c / n) + 0.5) * cell];
+  const lastStroke = D.strokes[D.strokes.length - 1], win = lastStroke.t[lastStroke.t.length - 1] + 0.35;
+  return {
+    win,
+    html(t) {
+      // what each colour has drawn so far
+      const shown = D.pairs.map(() => []), owner = new Array(n * n).fill(-1); let active = -1, head = -1;
+      D.strokes.forEach((s) => { const k = s.t.filter((x) => x <= t).length; if (k) { shown[s.color] = D.paths[s.color].slice(0, k); if (k < s.t.length || t < s.t[s.t.length - 1] + 0.12) { active = s.color; head = shown[s.color][k - 1]; } } });
+      shown.forEach((p, c) => p.forEach((x) => { owner[x] = c; }));
+      const joined = D.pairs.filter((_, c) => shown[c].length === D.paths[c].length).length, covered = owner.filter((x) => x >= 0).length;
+      let o = hud('Color Flow', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Joined ${joined} / ${N}`, C.dim), chip(`Filled ${covered} / ${n * n}`, C.dim));
+      let svg = `<svg width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" style="position:absolute;left:${BX}px;top:${BY}px">`;
+      for (let c = 0; c < n * n; c++) {
+        const x = f1((c % n) * cell + GAP), y = f1(Math.floor(c / n) * cell + GAP), w = f1(cell - 2 * GAP), rx = f1(cell * 0.18);
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="${rx}" fill="${C.surface}"/>`;
+        if (owner[c] >= 0) svg += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="${rx}" fill="${FLOWCOL[owner[c]]}" fill-opacity=".2"/>`;
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="${rx}" fill="none" stroke="rgba(140,140,140,.35)" stroke-width="1.5"/>`;
+      }
+      shown.forEach((p, c) => { if (p.length > 1) svg += `<polyline points="${p.map((x) => ctr(x).map(f1).join(',')).join(' ')}" fill="none" stroke="${FLOWCOL[c]}" stroke-width="${f1(cell * 0.34)}" stroke-linecap="round" stroke-linejoin="round"/>`; });
+      D.pairs.forEach(([a, b], c) => [a, b].forEach((dot, k) => {
+        const [mx, my] = ctr(dot), r = cell * (active === c ? 0.4 : 0.34), sr = cell * 0.17;
+        svg += `<circle cx="${f1(mx)}" cy="${f1(my)}" r="${f1(r)}" fill="${FLOWCOL[c]}" stroke="rgba(0,0,0,.25)" stroke-width="${f1(cell * 0.03)}"/>`
+          + `<svg x="${f1(mx - sr)}" y="${f1(my - sr)}" width="${f1(2 * sr)}" height="${f1(2 * sr)}" viewBox="0 0 ${f1(2 * sr)} ${f1(2 * sr)}">${symShape(c % 8, 2 * sr, 'rgba(255,255,255,.9)', c * 2 + k)}</svg>`;
+      }));
+      o += svg + '</svg>';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every color is joined!', `${N} strokes · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 466, 328, 52, 'Drag from a dot to the dot of the same color. Fill every cell', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 532, ICON.restart(C.text), { enabled: covered > 0 });
+      }
+      let fing = ''; if (head >= 0 && t < win) { const [hx, hy] = ctr(head); fing = box(BX + hx - 20, BY + hy - 20, 40, 40, 'border-radius:50%;background:rgba(255,255,255,.28);z-index:50'); }
+      return o + fing + ripples(t, D.strokes.map((s) => { const [sx, sy] = ctr(D.paths[s.color][0]); return { t: s.t[0], x: BX + sx, y: BY + sy }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 20. Fences  (FencesPage.kt): a "Lines: N" chip, the board of dots with the numbers of the squares, a line is 5 dp thick in the game's colour; a square with all its lines gets a green number;
+//     when the loop is closed and every number is right the lines turn green and the inside of the loop is tinted. A hint and a restart button below.
+// =====================================================================================================================
+function fenceScene(D) {
+  const n = D.n, SIDE = 328, PAD = 16, STEP = (SIDE - 2 * PAD) / n, BX = 16, BY = 122, WORLD = '#C89F6A', dotSide = n + 1, horizontal = n * dotSide;
+  const edgeDots = (e) => { if (e < horizontal) { const r = Math.floor(e / n), c = e % n; return [r * dotSide + c, r * dotSide + c + 1]; } const i = e - horizontal, r = Math.floor(i / dotSide), c = i % dotSide; return [r * dotSide + c, (r + 1) * dotSide + c]; };
+  const cellEdges = (cell) => { const r = Math.floor(cell / n), c = cell % n; return [r * n + c, (r + 1) * n + c, horizontal + r * dotSide + c, horizontal + r * dotSide + c + 1]; };
+  const dotXY = (d) => [PAD + (d % dotSide) * STEP, PAD + Math.floor(d / dotSide) * STEP];
+  const drawnAt = {}; D.edges.forEach((k) => { drawnAt[k.edge] = k.t; });
+  const lastT = D.edges[D.edges.length - 1].t, win = lastT + 0.35;
+  // the pen: every line grows from its first dot to its second over D.dt and is DONE exactly at its time (the count, the numbers and the sound all follow that moment, the sound a little after)
+  const ds = D.edges.map((k) => edgeDots(k.edge)), dirs = ds.map((d, i) => { const nx = ds[(i + 1) % ds.length], shared = d.find((x) => nx.includes(x)); return shared === d[0] ? [d[1], d[0]] : [d[0], d[1]]; });
+  return {
+    win,
+    html(t) {
+      const on = new Set(D.edges.filter((k) => k.t <= t).map((k) => k.edge)), won = t >= lastT;
+      let o = hud('Fences', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Lines: ${on.size}`, won ? C.green : C.dim));
+      let svg = `<svg width="${SIDE}" height="${SIDE}" viewBox="0 0 ${SIDE} ${SIDE}" style="position:absolute;left:${BX}px;top:${BY}px">`;
+      if (won) for (let c = 0; c < n * n; c++) { const row = Math.floor(c / n), col = c % n; let x = 0; for (let k = 0; k <= col; k++) if (on.has(horizontal + row * dotSide + k)) x++; if (x % 2 === 1) svg += `<rect x="${f1(PAD + col * STEP)}" y="${f1(PAD + row * STEP)}" width="${f1(STEP)}" height="${f1(STEP)}" fill="${WORLD}" fill-opacity=".22"/>`; }
+      const deg = new Array(dotSide * dotSide).fill(0); on.forEach((e) => edgeDots(e).forEach((d) => { deg[d]++; }));
+      for (let e = 0; e < 2 * horizontal; e++) {
+        const [a, b] = edgeDots(e).map(dotXY);
+        if (on.has(e)) { const wrong = !won && edgeDots(e).some((d) => deg[d] > 2); svg += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${wrong ? C.red : won ? C.green : WORLD}" stroke-width="5" stroke-linecap="round"/>`; }
+        else svg += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="rgba(140,140,140,.28)" stroke-width="1.5" stroke-linecap="round"/>`;
+      }
+      D.edges.forEach((k, i) => { if (t < k.t && t > k.t - D.dt) { const f = (t - (k.t - D.dt)) / D.dt, a = dotXY(dirs[i][0]), b = dotXY(dirs[i][1]); svg += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(a[0] + (b[0] - a[0]) * f)}" y2="${f1(a[1] + (b[1] - a[1]) * f)}" stroke="${WORLD}" stroke-width="5" stroke-linecap="round"/>`; } });
+      for (let d = 0; d < dotSide * dotSide; d++) { const [x, y] = dotXY(d); svg += `<circle cx="${f1(x)}" cy="${f1(y)}" r="3" fill="${deg[d] > 2 && !won ? C.red : C.dim}"/>`; }
+      D.clues.forEach((cl, c) => {
+        if (cl < 0) return; const have = cellEdges(c).filter((e) => on.has(e)).length, col = have > cl ? C.red : have === cl && cl > 0 ? C.green : C.text;
+        svg += `<text x="${f1(PAD + (c % n) * STEP + STEP / 2)}" y="${f1(PAD + Math.floor(c / n) * STEP + STEP / 2)}" text-anchor="middle" dominant-baseline="central" font-family="Nunito" font-weight="700" font-size="${f1(STEP * 0.46)}" fill="${col}">${cl}</text>`;
+      });
+      o += svg + '</svg>';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'The loop is closed!', `Solved in ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 468, 328, 52, 'Draw one closed loop. A number counts the sides of its square on the loop', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 534, ICON.restart(C.text), { enabled: on.size > 0 });
+      }
+      return o + ripples(t, D.edges.map((k) => { const [a, b] = edgeDots(k.edge).map(dotXY); return { t: k.t, x: BX + (a[0] + b[0]) / 2, y: BY + (a[1] + b[1]) / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 21. Mirror  (MirrorPage.kt): a "Painted: N" chip, an 8 x 8 board (the ready half has a lighter tile, the half to paint the plain one, 5 dp apart), a painted cell is a rounded square in the game's colour,
+//     the axis is drawn over the cells (a diagonal line, or a small ring for the half turn), a hint and a restart button.
+// =====================================================================================================================
+function mirrorScene(D) {
+  const n = D.n, GAP = 5, CELL = (328 - GAP * (n - 1)) / n, BX = 16, BY = 122, WORLD = '#6ACFD8', S = n * CELL + GAP * (n - 1);
+  const given = (c) => { const r = Math.floor(c / n), k = c % n; return D.axis === 'diagonal' ? k >= r : c < (n * n) / 2; };
+  const paintAt = {}; D.taps.forEach((k) => { paintAt[k.cell] = k.t; });
+  const lastT = D.taps[D.taps.length - 1].t, win = lastT + 0.35;
+  const pos = (c) => [BX + (c % n) * (CELL + GAP), BY + Math.floor(c / n) * (CELL + GAP)];
+  return {
+    win,
+    html(t) {
+      let painted = 0; for (const c in paintAt) if (paintAt[c] <= t) painted++;
+      let o = hud('Mirror', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Painted: ${painted}`, t >= lastT ? C.green : C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const [x, y] = pos(c), g = given(c), on = g ? D.pattern[c] : (c in paintAt && paintAt[c] <= t);
+        const inset = CELL * 0.14;
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;border-radius:8px;background:${g ? '#2A2A2A' : C.surface};border:1.5px solid rgba(140,140,140,${g ? 0.35 : 0.6})`,
+          on ? `<div style="position:absolute;left:${f1(inset - 1.5)}px;top:${f1(inset - 1.5)}px;width:${f1(CELL - 2 * inset)}px;height:${f1(CELL - 2 * inset)}px;border-radius:${f1(CELL * 0.14)}px;background:${WORLD}"></div>` : '');
+      }
+      // the axis, over the cells
+      let ax = `<svg width="${f1(S)}" height="${f1(S)}" viewBox="0 0 ${f1(S)} ${f1(S)}" style="position:absolute;left:${BX}px;top:${BY}px;pointer-events:none">`;
+      if (D.axis === 'diagonal') ax += `<line x1="0" y1="0" x2="${f1(S)}" y2="${f1(S)}" stroke="${WORLD}" stroke-width="3" stroke-linecap="round"/>`;
+      else ax += `<circle cx="${f1(S / 2)}" cy="${f1(S / 2)}" r="9" fill="none" stroke="${WORLD}" stroke-width="3"/><circle cx="${f1(S / 2)}" cy="${f1(S / 2)}" r="2.5" fill="${WORLD}"/>`;
+      o += ax + '</svg>';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Perfect symmetry!', `Solved in ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 466, 328, 52, 'Paint the mirror image of the ready half so both sides match', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 532, ICON.restart(C.text), { enabled: painted > 0 });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 22. Code Breaker  (CodeBreakerPage.kt): a "Try N" chip, the hint, the tries so far (a number and 5 pegs with their rings) ending in the row being filled, the 8 colours in two rows of 4,
+//     delete (red) and check (green). A ring: solid green = right colour in the right place, dashed green = in the code but elsewhere, grey = no more of that colour.
+// =====================================================================================================================
+const CBCOL = ['#E5484D', '#F5A524', '#2FB36B', '#2F7FE0', '#8E4EC6', '#12A5A5', '#E0568F', '#9A6B3F'];
+function cbSym(color, cx, cy, s, ink, id) {
+  const f = f1, P = (pts) => `<path d="M${pts.map((p) => `${f(cx + p[0] * s)} ${f(cy + p[1] * s)}`).join(' L')} Z" fill="${ink}"/>`;
+  switch (color % 8) {
+    case 0: return P([[0, -0.95], [0.95, 0.65], [-0.95, 0.65]]);
+    case 1: return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(s * 0.85)}" fill="${ink}"/>`;
+    case 2: return `<rect x="${f(cx - s * 0.78)}" y="${f(cy - s * 0.78)}" width="${f(s * 1.56)}" height="${f(s * 1.56)}" fill="${ink}"/>`;
+    case 3: return P([[0, -1], [0.85, 0], [0, 1], [-0.85, 0]]);
+    case 4: { const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 === 0 ? 1.02 : 0.42, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([Math.cos(a) * r, Math.sin(a) * r + 0.05]); } return P(pts); }
+    case 5: return `<rect x="${f(cx - s * 0.95)}" y="${f(cy - s * 0.3)}" width="${f(s * 1.9)}" height="${f(s * 0.6)}" fill="${ink}"/><rect x="${f(cx - s * 0.3)}" y="${f(cy - s * 0.95)}" width="${f(s * 0.6)}" height="${f(s * 1.9)}" fill="${ink}"/>`;
+    case 6: return `<path d="M${f(cx)} ${f(cy + s * 0.95)} C${f(cx - s * 1.5)} ${f(cy - s * 0.05)} ${f(cx - s * 0.95)} ${f(cy - s * 1.05)} ${f(cx)} ${f(cy - s * 0.4)} C${f(cx + s * 0.95)} ${f(cy - s * 1.05)} ${f(cx + s * 1.5)} ${f(cy - s * 0.05)} ${f(cx)} ${f(cy + s * 0.95)} Z" fill="${ink}"/>`;
+    default: return `<g transform="translate(${f(-s * 0.2)} 0)"><mask id="cm${id}"><rect x="${f(cx - 2 * s)}" y="${f(cy - 2 * s)}" width="${f(4 * s)}" height="${f(4 * s)}" fill="#fff"/><circle cx="${f(cx + s * 0.65)}" cy="${f(cy - s * 0.2)}" r="${f(s * 0.8)}" fill="#000"/></mask><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(s * 0.9)}" fill="${ink}" mask="url(#cm${id})"/></g>`;
+  }
+}
+function cbPeg(color, size, mark, id) {
+  const r = size / 2, c = r, inner = r * (mark ? 0.8 : 1);
+  let g = '';
+  if (color === null) g += `<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(inner - 1)}" fill="none" stroke="rgba(140,140,140,.6)" stroke-width="2"/>`;
+  else g += `<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(inner)}" fill="${CBCOL[color % 8]}"/>` + cbSym(color, c, c, inner * 0.5, '#fff', id);
+  const rr = r - 1.5;
+  if (mark === 'E') g += `<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(rr)}" fill="none" stroke="${C.green}" stroke-width="3"/>`;
+  else if (mark === 'A') g += `<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(rr)}" fill="none" stroke="rgba(140,140,140,.75)" stroke-width="3"/>`;
+  else if (mark === 'P') { const dash = (2 * Math.PI * rr) / 12; g += `<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(rr)}" fill="none" stroke="${C.green}" stroke-width="3" stroke-dasharray="${f1(dash * 0.62)} ${f1(dash * 0.38)}"/>`; }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;overflow:visible">${g}</svg>`;
+}
+function codeScene(D) {
+  const PEG = 46, MAXPEG = 48, KG = 6, LEN = D.length, LX = 28, HY = 104, HINT_H = 66;
+  const rowY = (i) => HY + HINT_H + 8 + i * (PEG + 8), pegX = (k) => LX + 24 + 8 + k * (PEG + 8);
+  const colPos = (c) => { const row = Math.floor(c / 4), k = c % 4, w = 4 * MAXPEG + 3 * KG; return [16 + (328 - w) / 2 + k * (MAXPEG + KG), 476 + row * (MAXPEG + KG)]; };
+  const KEYY = 476 + 2 * (MAXPEG + KG), KW1 = (328 - KG) / 5 * 2, KW2 = (328 - KG) / 5 * 3;
+  const events = [];                                           // {t, kind:'color', c} / {t, kind:'check'}
+  D.guesses.forEach((g, i) => { g.picks.forEach((t, k) => events.push({ t, kind: 'color', c: g.colors[k], g: i })); events.push({ t: g.tCheck, kind: 'check', g: i }); });
+  const win = D.guesses[D.guesses.length - 1].tCheck + 0.35;
+  return {
+    win,
+    html(t) {
+      const done = D.guesses.filter((g) => g.tCheck <= t), cur = D.guesses.find((g) => g.tCheck > t), won = t >= D.guesses[D.guesses.length - 1].tCheck;
+      const input = cur ? cur.colors.filter((_, k) => cur.picks[k] <= t) : [];
+      let o = hud('Code Breaker', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Try ${done.length + (won ? 0 : 1)}`, C.dim));
+      o += txt(28, HY, 304, HINT_H, 'Solid green ring: right colour, right place. Dashed green ring: right colour, wrong place', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+      done.forEach((g, i) => {
+        o += txt(LX, rowY(i), 24, PEG, i + 1, '400 12px Nunito', C.dim, 'justify-content:flex-end');
+        g.colors.forEach((c, k) => { o += box(pegX(k), rowY(i), PEG, PEG, '', cbPeg(c, PEG, g.fb[k], `${i}_${k}`)); });
+      });
+      if (!won) {
+        const i = done.length;
+        o += txt(LX, rowY(i), 24, PEG, i + 1, '400 12px Nunito', C.dim, 'justify-content:flex-end');
+        for (let k = 0; k < LEN; k++) o += box(pegX(k), rowY(i), PEG, PEG, '', cbPeg(k < input.length ? input[k] : null, PEG, null, `cur${k}`));
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Code cracked!', `${D.guesses.length} tries · ${D.timeText}`, C.green);
+      else {
+        const full = input.length >= LEN;
+        for (let c = 0; c < 8; c++) { const [x, y] = colPos(c); o += box(x, y, MAXPEG, MAXPEG, `opacity:${full ? 0.3 : 1}`, cbPeg(c, MAXPEG, null, `pick${c}`)); }
+        o += box(16, KEYY, KW1, 44, `border-radius:12px;background:${C.red};opacity:${input.length ? 1 : 0.45};display:flex;align-items:center;justify-content:center;font:700 16px Nunito;color:${C.text}`, '⌫');
+        o += box(16 + KW1 + KG, KEYY, KW2, 44, `border-radius:12px;background:${C.green};opacity:${full ? 1 : 0.45};display:flex;align-items:center;justify-content:center;font:700 16px Nunito;color:${C.greenOn}`, '✓');
+      }
+      const rp = events.map((e) => { if (e.kind === 'color') { const [x, y] = colPos(e.c); return { t: e.t, x: x + MAXPEG / 2, y: y + MAXPEG / 2 }; } return { t: e.t, x: 16 + KW1 + KG + KW2 / 2, y: KEYY + 22 }; });
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 23. Sliding puzzle  (SlidePage.kt): a "Moves N" chip, a 4 x 4 board of tiles (8 dp apart; a tile in its place has a green number and a green edge), a tap on a tile in line with the empty cell slides it and
+//     the tiles between (200 ms), a hint and a restart button; solved: the result card.
+// =====================================================================================================================
+function slideScene(D) {
+  const cols = D.cols, rows = D.rows, GAP = 8, TILE = (328 - GAP * (cols - 1)) / cols, BX = 16, BY = 122, SLIDE = 0.2, N = cols * rows;
+  const pos = (cell) => [BX + (cell % cols) * (TILE + GAP), BY + Math.floor(cell / cols) * (TILE + GAP)];
+  // replay the taps (the app's rule): every tile gets a list of moves {t, from, to}
+  let tiles = D.start.slice(); const segs = {}; for (let n = 1; n < N; n++) segs[n] = [];
+  D.taps.forEach((tp) => {
+    const blank = tiles.indexOf(0), step = Math.floor(tp.cell / cols) === Math.floor(blank / cols) ? (tp.cell < blank ? 1 : -1) : (tp.cell < blank ? 1 : -1) * cols;
+    let gap = blank; while (gap !== tp.cell) { const tile = tiles[gap - step]; segs[tile].push({ t: tp.t, from: gap - step, to: gap }); tiles[gap] = tile; gap -= step; }
+    tiles[tp.cell] = 0;
+  });
+  const lastT = D.taps[D.taps.length - 1].t, win = lastT + 0.25;
+  return {
+    win,
+    html(t) {
+      const cellOf = (n) => { let c = D.start.indexOf(n), anim = null; for (const s of segs[n]) if (s.t <= t) { c = s.to; anim = s; } return { cell: c, anim }; };
+      const moves = D.taps.filter((k) => k.t <= t).length;
+      let o = hud('Sliding puzzle', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim));
+      for (let n = 1; n < N; n++) {
+        const { cell, anim } = cellOf(n); let [x, y] = pos(cell);
+        if (anim) { const p = standard(clamp01((t - anim.t) / SLIDE)), [fx, fy] = pos(anim.from); x = lerp(fx, x, p); y = lerp(fy, y, p); }
+        const home = cell === n - 1;
+        o += box(x, y, TILE, TILE, `box-sizing:border-box;border-radius:16px;background:${C.surface};border:1.5px solid ${home ? 'rgba(126,217,87,.6)' : 'rgba(140,140,140,.5)'};display:flex;align-items:center;justify-content:center;font:700 ${f1(TILE * 0.42)}px Nunito;color:${home ? C.green : C.text}`, n);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Puzzle solved!', `${D.taps.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 468, 328, 52, 'Tap a tile in line with the empty space to slide it. Put the numbers in order', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 534, ICON.restart(C.text), { enabled: moves > 0 });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + TILE / 2, y: py + TILE / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 24. Rectangles  (RectanglesPage.kt): a "Covered: n / 64" chip, an 8 x 8 board with numbers; a finger drawn across cells shows the rectangle (white outline) and lets go: the rectangle takes the colour of its number;
+//     when every cell is covered all rectangles turn green. A hint and a restart button below.
+// =====================================================================================================================
+function rectScene(D) {
+  const n = D.n, SIDE = 328, CELL = SIDE / n, BX = 16, BY = 122, RC = ['#4CAF50', '#29B6F6', '#FFA726', '#AB47BC', '#EC407A', '#FDD835'];
+  const lastUp = D.rects[D.rects.length - 1].tUp, win = lastUp + 0.35, INSET = 1.5;
+  const centerOf = (cell) => [BX + (cell % n + 0.5) * CELL, BY + (Math.floor(cell / n) + 0.5) * CELL];
+  const rectBox = (r, tint, a, sw) => `<rect x="${f1(r.x * CELL + INSET)}" y="${f1(r.y * CELL + INSET)}" width="${f1(r.w * CELL - 2 * INSET)}" height="${f1(r.h * CELL - 2 * INSET)}" rx="5" fill="${tint}" fill-opacity="${a}"${sw ? ` stroke="${tint}" stroke-width="${sw}"` : ''}/>`;
+  return {
+    win,
+    html(t) {
+      const placed = D.rects.filter((r) => t >= r.tUp), won = t >= lastUp, covered = placed.reduce((s, r) => s + r.w * r.h, 0);
+      let o = hud('Rectangles', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Covered: ${covered} / ${n * n}`, won ? C.green : C.dim));
+      let svg = `<svg width="${SIDE}" height="${SIDE}" viewBox="0 0 ${SIDE} ${SIDE}" style="position:absolute;left:${BX}px;top:${BY}px">`;
+      for (let c = 0; c < n * n; c++) svg += `<rect x="${f1((c % n) * CELL + INSET / 2)}" y="${f1(Math.floor(c / n) * CELL + INSET / 2)}" width="${f1(CELL - INSET)}" height="${f1(CELL - INSET)}" rx="5" fill="${C.surface}"/>`;
+      placed.forEach((r) => { const tint = won ? C.green : RC[D.clueCells.indexOf(r.clue) % RC.length]; svg += rectBox(r, tint, 0.38, 2.5); });
+      // the rectangle being drawn and the finger
+      let fing = '';
+      const cur = D.rects.find((r) => t >= r.tDown && t < r.tUp);
+      if (cur) {
+        const p = standard(clamp01((t - cur.tDown) / Math.max(0.05, cur.tUp - cur.tDown - 0.08))), ax = cur.x, ay = cur.y, bx = cur.x + cur.w - 1, by = cur.y + cur.h - 1;
+        const ex = Math.round(ax + (bx - ax) * p), ey = Math.round(ay + (by - ay) * p), pv = { x: Math.min(ax, ex), y: Math.min(ay, ey), w: Math.abs(ex - ax) + 1, h: Math.abs(ey - ay) + 1 };
+        svg += rectBox(pv, C.text, 0.25, 3);
+        const [fx0, fy0] = centerOf(ay * n + ax), [fx1, fy1] = centerOf(by * n + bx);
+        fing = box(lerp(fx0, fx1, p) - 20, lerp(fy0, fy1, p) - 20, 40, 40, 'border-radius:50%;background:rgba(255,255,255,.28);z-index:50');
+      }
+      D.clueCells.forEach((c) => { svg += `<text x="${f1((c % n + 0.5) * CELL)}" y="${f1((Math.floor(c / n) + 0.5) * CELL)}" text-anchor="middle" dominant-baseline="central" font-family="Nunito" font-weight="700" font-size="${f1(CELL * 0.46)}" fill="${C.text}">${D.numbers[c]}</text>`; });
+      o += svg + '</svg>';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every cell is covered!', `Solved in ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 468, 328, 52, 'Cut the board into rectangles. Each holds one number, and the number is its area. Drag to draw, tap a rectangle to take it off', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 540, ICON.restart(C.text), { enabled: placed.length > 0 });
+      }
+      return o + fing + ripples(t, D.rects.map((r) => { const [sx, sy] = centerOf(r.y * n + r.x); return { t: r.tDown, x: sx, y: sy }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 25. Block Out  (BlockOutPage.kt): "Moves N" and "Fewest N" chips, a 5 x 5 board in a frame with the exit (an orange arrow) on the right of the middle row, solid blocks that slide along their own line
+//     (a drag follows the finger, then it settles in 180 ms), the orange target block with two chevrons; the board is won when the target reaches the exit.
+// =====================================================================================================================
+function blockScene(D) {
+  const n = D.size, GAPC = 4, FP = 6, EXW = 26, CELL = (328 - 2 * EXW - 2 * FP - GAPC * (n - 1)) / n, INNER = CELL * n + GAPC * (n - 1), FW = INNER + 2 * FP;
+  const FX = 16 + EXW, FY = 148, ORANGE = C.orange, STEP = CELL + GAPC;
+  const palette = [C.blue, C.green, mix(C.blue, C.red, 0.5), mix(C.green, C.blue, 0.5), mix(C.red, C.text, 0.35)];
+  let nextColor = 0; const colors = D.shapes.map((s) => (s.isTarget ? ORANGE : palette[nextColor++ % palette.length]));
+  const SLIDE = 0.18, lastMove = D.moves[D.moves.length - 1], win = lastMove.tUp + SLIDE + 0.12;
+  // position of every piece at t: each move has a drag from tDown to tUp (the piece follows the finger), then settles
+  const posAt = (piece, t) => {
+    let p = D.start[piece];
+    for (const m of D.moves) {
+      if (m.piece !== piece) continue;
+      if (t >= m.tUp) p = m.to; else if (t > m.tDown) { const f = standard(clamp01((t - m.tDown) / (m.tUp - m.tDown))); p = lerp(m.from, m.to, f); break; }
+      else break;
+    }
+    return p;
+  };
+  return {
+    win,
+    html(t) {
+      const moves = D.moves.filter((m) => t >= m.tUp).length, won = t >= lastMove.tUp;
+      let o = hud('Block Out', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim), chip(`Fewest ${D.par}`, C.dim));
+      o += box(FX, FY, FW, FW, `background:rgba(140,140,140,.22);border-radius:12px`);
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) o += box(FX + FP + c * STEP, FY + FP + r * STEP, CELL, CELL, `background:${C.surface};border-radius:8px`);
+      D.shapes.forEach((s, i) => {
+        const at = posAt(i, t), w = s.horizontal ? CELL * s.length + GAPC * (s.length - 1) : CELL, h = s.horizontal ? CELL : CELL * s.length + GAPC * (s.length - 1);
+        const x = FX + FP + (s.horizontal ? STEP * at : STEP * s.line), y = FY + FP + (s.horizontal ? STEP * s.line : STEP * at);
+        let inner = '';
+        if (s.isTarget) { const side = CELL * 0.5, st = side * 0.17, ch = (sh) => `<path d="M${f1(side * (0.12 + sh))} ${f1(side * 0.16)} L${f1(side * (0.48 + sh))} ${f1(side * 0.5)} L${f1(side * (0.12 + sh))} ${f1(side * 0.84)}" fill="none" stroke="${C.page}" stroke-width="${f1(st)}" stroke-linecap="round" stroke-linejoin="round"/>`; inner = `<svg width="${f1(side)}" height="${f1(side)}" viewBox="0 0 ${f1(side)} ${f1(side)}">${ch(0)}${ch(0.36)}</svg>`; }
+        o += box(x, y, w, h, `background:${colors[i]};border-radius:8px;display:flex;align-items:center;justify-content:center`, inner);
+      });
+      // the opening in the frame at the exit, and the exit arrow
+      const exitRow = Math.floor(n / 2);
+      o += box(FX + FP + INNER, FY + FP + STEP * exitRow, FP, CELL, `background:${C.page}`);
+      o += `<svg width="${EXW}" height="${f1(CELL * 0.6)}" viewBox="0 0 ${EXW} ${f1(CELL * 0.6)}" style="position:absolute;left:${FX + FW}px;top:${f1(FY + FP + STEP * exitRow + CELL * 0.2)}px"><path d="M${f1(EXW * 0.1)} ${f1(CELL * 0.6 * 0.2)} L${f1(EXW * 0.9)} ${f1(CELL * 0.6 * 0.5)} L${f1(EXW * 0.1)} ${f1(CELL * 0.6 * 0.8)} Z" fill="${ORANGE}"/></svg>`;
+      // the finger while a block is dragged
+      let fing = ''; const cur = D.moves.find((m) => t >= m.tDown && t < m.tUp);
+      if (cur) { const s = D.shapes[cur.piece], at = posAt(cur.piece, t), cx = FX + FP + (s.horizontal ? STEP * (at + (s.length - 1) / 2) : STEP * s.line) + CELL / 2 - (s.horizontal ? 0 : 0), cy = FY + FP + (s.horizontal ? STEP * s.line : STEP * (at + (s.length - 1) / 2)) + CELL / 2;
+        fing = box(cx - 20, cy - 20, 40, 40, 'border-radius:50%;background:rgba(255,255,255,.28);z-index:50'); }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'The way is clear!', `${D.moves.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 468, 328, 56, 'Slide the blocks to clear a way for the orange block to the exit on the right. Drag a block, or tap it and then tap where it should go', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 540, ICON.restart(C.text), { enabled: moves > 0 });
+      }
+      return o + fing + ripples(t, D.moves.map((m) => { const s = D.shapes[m.piece], px = FX + FP + (s.horizontal ? STEP * (m.from + (s.length - 1) / 2) : STEP * s.line) + CELL / 2, py = FY + FP + (s.horizontal ? STEP * s.line : STEP * (m.from + (s.length - 1) / 2)) + CELL / 2; return { t: m.tDown, x: px, y: py }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 26. Flash Grid  (FlashGridPage.kt): a "Round N · T tiles" chip, a 5 x 5 grid, a Start button over it before the run; a round lights its tiles (the game's yellow) for 900 ms + 350 ms a tile, then they go dark and the
+//     player touches them from memory (found tiles turn green); a cleared round shows its tiles green for 700 ms; a tile that was not lit ends the run (red, the ones that were missed get an outline); a message below.
+// =====================================================================================================================
+function flashScene(D) {
+  const n = D.size, TG = 6, SIDE = 328, TILE = (SIDE - TG * (n - 1)) / n, BX = 16, BY = 118, LIT = '#FFD84F', RAISED = '#2A2A2A';
+  const tilePos = (i) => [BX + (i % n) * (TILE + TG), BY + Math.floor(i / n) * (TILE + TG)];
+  const R = D.rounds, last = R[R.length - 1], win = D.tMiss + 0.45;
+  return {
+    win,
+    html(t) {
+      const lost = t >= D.tMiss;
+      // which round and which phase
+      let ri = 0; for (let i = 0; i < R.length; i++) if (t >= R[i].tShow - (i ? 0.7 : 0)) ri = i;
+      const r = R[ri], started = t >= D.tStart, between = ri > 0 && t >= R[ri].tShow - 0.7 && t < R[ri].tShow, show = started && t >= r.tShow && t < r.tGuess, guess = started && t >= r.tGuess;
+      const cleared = lost ? ri : ri - (between ? 0 : 0) + 0;               // rounds cleared so far = index of the round being played
+      const found = r.taps.filter((k) => t >= k.t && k.tile != null && r.pattern.includes(k.tile)).map((k) => k.tile);
+      const chipRound = ri, pat = r.pattern;
+      let o = hud('Flash Grid', streak(t, 1e9, D.streakBefore));
+      o += chipsRow(chip(`Round ${chipRound + 1} · ${pat.length} tiles`, C.dim));
+      for (let i = 0; i < n * n; i++) {
+        const [x, y] = tilePos(i), inPat = pat.includes(i), isFound = found.includes(i); let fill = RAISED, bd = '';
+        if (lost) { if (i === D.missTile) fill = C.red; else if (inPat && isFound) fill = C.green; else if (inPat) bd = `border:3px solid ${LIT};box-sizing:border-box;`; }
+        else if (between) { if (R[ri - 1].pattern.includes(i)) fill = C.green; }
+        else if (show) { if (inPat) fill = LIT; }
+        else if (isFound) fill = C.green;
+        o += box(x, y, TILE, TILE, `background:${fill};border-radius:10px;${bd}`);
+      }
+      if (!started) o += box(BX + SIDE / 2 - 80, BY + SIDE / 2 - 30, 160, 60, `background:${LIT};border-radius:16px;display:flex;align-items:center;justify-content:center;font:500 22px Nunito;color:#1B1500`, 'Start');
+      const msg = !started ? 'Press start, then remember the lit tiles' : between ? `Right! Next: ${pat.length} tiles` : show ? 'Watch the lit tiles' : 'Your turn: tap the tiles that were lit';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'That tile was not lit', `${D.cleared} rounds cleared · ${D.held} tiles held`, C.red);
+      else if (!lost) {
+        o += txt(16, 474, 328, 44, msg, '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 532, ICON.restart(C.text), { enabled: started });
+      }
+      const rp = [{ t: D.tStart, x: BX + SIDE / 2, y: BY + SIDE / 2 }]; R.forEach((q) => q.taps.forEach((k) => { const [px, py] = tilePos(k.tile); rp.push({ t: k.t, x: px + TILE / 2, y: py + TILE / 2 }); }));
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 27. Minesweeper  (MinesPage.kt): a "Mines N" chip, a 9 x 9 board (closed cells raised with an edge, open cells flat with a coloured number), a hint and the flag-mode button; opening a cell with no mines around it
+//     floods its neighbours (they all pop at once); the board is won when every safe cell is open, and then every mine shows a flag.
+// =====================================================================================================================
+function minesScene(D) {
+  const rows = D.rows, cols = D.cols, GAP = 3, CELL = (328 - GAP * (cols - 1)) / cols, BX = 16, BY = 122, POPT = 0.25;
+  const openAt = {}; D.taps.forEach((k) => k.opened.forEach((c) => { openAt[c] = k.t; }));
+  const L = D.lose || null, lastT = L ? L.t : D.taps[D.taps.length - 1].t, win = L ? L.t + 1.5 : lastT + 0.35;
+  const pos = (c) => [BX + (c % cols) * (CELL + GAP), BY + Math.floor(c / cols) * (CELL + GAP)];
+  // after a mine is opened the others go off one after the other, the closest first (MinesPage.kt: mineChain)
+  const goneAt = {}; if (L) { const er = Math.floor(L.cell / cols), ec = L.cell % cols; D.mines.map((m, c) => (m && c !== L.cell ? c : -1)).filter((c) => c >= 0).sort((a, b) => Math.hypot(Math.floor(a / cols) - er, (a % cols) - ec) - Math.hypot(Math.floor(b / cols) - er, (b % cols) - ec) || a - b).forEach((c, i) => { goneAt[c] = L.t + 0.12 + i * 0.045; }); }
+  const mineSvg = (sz) => { const r = sz * 0.5, c = sz / 2; let sp = ''; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; sp += `<line x1="${f1(c + Math.cos(a) * r * 0.55)}" y1="${f1(c + Math.sin(a) * r * 0.55)}" x2="${f1(c + Math.cos(a) * r * 0.98)}" y2="${f1(c + Math.sin(a) * r * 0.98)}" stroke="${C.text}" stroke-width="${f1(sz * 0.09)}" stroke-linecap="round"/>`; } return `<svg width="${f1(sz)}" height="${f1(sz)}" viewBox="0 0 ${f1(sz)} ${f1(sz)}">${sp}<circle cx="${f1(c)}" cy="${f1(c)}" r="${f1(r * 0.6)}" fill="${C.text}"/><circle cx="${f1(c - r * 0.16)}" cy="${f1(c - r * 0.16)}" r="${f1(r * 0.16)}" fill="${C.red}"/></svg>`; };
+  const NUMCOL = ['', C.blue, C.green, C.red, C.yellow, C.orange], fs = CELL * 0.74;
+  const flagSvg = (s) => `<svg width="${f1(s)}" height="${f1(s)}" viewBox="0 0 ${f1(s)} ${f1(s)}"><line x1="${f1(s * 0.3)}" y1="${f1(s * 0.12)}" x2="${f1(s * 0.3)}" y2="${f1(s * 0.88)}" stroke="${C.text}" stroke-width="${f1(s * 0.09)}" stroke-linecap="round"/><line x1="${f1(s * 0.16)}" y1="${f1(s * 0.88)}" x2="${f1(s * 0.62)}" y2="${f1(s * 0.88)}" stroke="${C.text}" stroke-width="${f1(s * 0.09)}" stroke-linecap="round"/><path d="M${f1(s * 0.3)} ${f1(s * 0.14)} L${f1(s * 0.86)} ${f1(s * 0.34)} L${f1(s * 0.3)} ${f1(s * 0.56)} Z" fill="${C.red}"/></svg>`;
+  const neighbors = (c) => { const r = Math.floor(c / cols), k = c % cols, out = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const nr = r + dr, nc = k + dc; if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) out.push(nr * cols + nc); } return out; };
+  const counts = D.mines.map((_, c) => neighbors(c).filter((x) => D.mines[x]).length);
+  return {
+    win,
+    html(t) {
+      const won = !L && t >= lastT;
+      let o = hud('Minesweeper', streak(t, L ? 1e9 : win, D.streakBefore));
+      o += chipsRow(chip(`Mines ${won ? 0 : D.mineCount}`, C.dim));
+      for (let c = 0; c < rows * cols; c++) {
+        const [x, y] = pos(c), isOpen = c in openAt && t >= openAt[c], isMine = D.mines[c];
+        if (isOpen) {
+          const sc = lerp(0.8, 1, overshoot(clamp01((t - openAt[c]) / POPT)));
+          o += box(x, y, CELL, CELL, `background:${C.surface};border-radius:8px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000});font:700 ${f1(fs * 0.62)}px Nunito;color:${NUMCOL[counts[c]] || C.text}`, counts[c] > 0 ? counts[c] : '');
+        } else if (L && isMine && (c === L.cell ? t >= L.t : c in goneAt && t >= goneAt[c])) {
+          const t1 = c === L.cell ? L.t : goneAt[c], sc = lerp(0.8, 1, overshoot(clamp01((t - t1) / POPT)));
+          o += box(x, y, CELL, CELL, `background:${c === L.cell ? 'rgba(255,90,90,.45)' : C.surface};border-radius:8px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000})`, mineSvg(CELL * 0.6));
+        } else if (won && isMine) {
+          const sc = lerp(0.8, 1, overshoot(clamp01((t - lastT) / POPT)));
+          o += box(x, y, CELL, CELL, `box-sizing:border-box;background:#2A2A2A;border:1px solid rgba(140,140,140,.6);border-radius:8px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000})`, flagSvg(CELL * 0.62));
+        } else o += box(x, y, CELL, CELL, `box-sizing:border-box;background:#2A2A2A;border:1px solid rgba(140,140,140,.6);border-radius:8px`);
+      }
+      if (t >= win) o += L ? resultCardC(standard(clamp01((t - win) / 0.4)), 'You hit a mine', `${D.timeText} · better luck next time`, C.text) : resultCardC(standard(clamp01((t - win) / 0.4)), 'Board cleared!', D.timeText, C.green);
+      else {
+        o += txt(16, 468, 328, 44, 'Tap to open, long-press to flag. Double-tap a number to open around it', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 532, flagSvg(26), {});
+      }
+      return o + ripples(t, D.taps.concat(L ? [{ cell: L.cell, t: L.t }] : []).map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 28. Zeros and Ones  (ZerosOnesPage.kt): a "Filled: x / n*n" chip, the board (a given cell is a raised tile with a solid border, a digit the player put is a tile filled in the game colour with a dark digit,
+//     a cell that breaks a rule is red), a hint and the restart button. A tap goes empty, 0, 1, empty... The board is won when every cell is filled and no rule is broken.
+// =====================================================================================================================
+function binConflicts(n, g) {
+  const out = new Set(), ls = [];
+  for (let r = 0; r < n; r++) ls.push([...Array(n)].map((_, c) => r * n + c));
+  for (let c = 0; c < n; c++) ls.push([...Array(n)].map((_, r) => r * n + c));
+  for (const line of ls) {
+    for (let i = 0; i + 2 < n; i++) { const a = g[line[i]]; if (a >= 0 && g[line[i + 1]] === a && g[line[i + 2]] === a) { out.add(line[i]); out.add(line[i + 1]); out.add(line[i + 2]); } }
+    for (const d of [0, 1]) if (line.filter((x) => g[x] === d).length > n / 2) for (const x of line) if (g[x] === d) out.add(x);
+  }
+  for (const grp of [ls.slice(0, n), ls.slice(n)]) {
+    const full = grp.filter((l) => l.every((x) => g[x] >= 0));
+    for (let i = 0; i < full.length; i++) for (let j = i + 1; j < full.length; j++) if (full[i].every((x, k) => g[x] === g[full[j][k]])) { full[i].forEach((x) => out.add(x)); full[j].forEach((x) => out.add(x)); }
+  }
+  return out;
+}
+function binScene(D) {
+  const n = D.n, GAP = 4, CELL = (328 - GAP * (n - 1)) / n, BX = 16, BY = 122, WORLD = '#FF9E80';
+  const lastT = D.taps[D.taps.length - 1].t, win = lastT + 0.35;
+  const pos = (c) => [BX + (c % n) * (CELL + GAP), BY + Math.floor(c / n) * (CELL + GAP)];
+  return {
+    win,
+    html(t) {
+      const g = D.given.slice(), cnt = {}, last = {};
+      D.taps.forEach((k) => { if (k.t <= t) { cnt[k.cell] = (cnt[k.cell] || 0) + 1; last[k.cell] = k.t; } });
+      for (const c in cnt) g[c] = [-1, 0, 1][cnt[c] % 3];
+      const bad = binConflicts(n, g), won = t >= lastT, filled = g.filter((v) => v >= 0).length;
+      let o = hud('Zeros & Ones', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Filled: ${filled} / ${n * n}`, won ? C.green : C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const [x, y] = pos(c), v = g[c], given = D.given[c] >= 0, put = v >= 0 && !given, broken = bad.has(c);
+        const sc = c in last ? lerp(0.86, 1, overshoot(clamp01((t - last[c]) / 0.2))) : 1;
+        const fill = put ? WORLD : given ? C.raised : C.surface;
+        const border = broken ? C.red : put ? WORLD : given ? C.strong : 'rgba(140,140,140,.5)';
+        const ink = broken ? C.red : put ? C.page : C.text;
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${fill};border:1.5px solid ${border};border-radius:8px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000});font:700 ${f1(CELL * 0.5)}px Nunito;color:${ink}`, v >= 0 ? v : '');
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'The board is balanced!', D.timeText, C.green);
+      else {
+        o += txt(16, 468, 328, 60, 'Fill with 0 and 1: no three alike side by side, as many 0s as 1s in every line. Red breaks a rule', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 536, ICON.restart(C.text), { enabled: D.taps.some((k) => k.t <= t) });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 29. Lamps  (LampsPage.kt): a "Lit: x / n" chip, the board (walls are solid tiles, a number is green when it has its lamps and red when it has too many; a white cell a lamp sees is tinted; a lamp is a bright disc with a glow,
+//     red when it sees another lamp; a dot is a small grey disc), a hint and the restart button. A tap goes empty, lamp, dot, empty... The board is won when every white cell is lit, no two lamps see each other and every number is right.
+// =====================================================================================================================
+function lampsScene(D) {
+  const n = D.n, GAP = 4, CELL = (328 - GAP * (n - 1)) / n, BX = 16, BY = 122, WORLD = '245,194,107';
+  const lastT = D.taps[D.taps.length - 1].t, win = lastT + 0.35;
+  const wall = (c) => D.cells[c] !== -1, num = (c) => (D.cells[c] >= 0 && D.cells[c] <= 4 ? D.cells[c] : -1);
+  const pos = (c) => [BX + (c % n) * (CELL + GAP), BY + Math.floor(c / n) * (CELL + GAP)];
+  const seen = (c) => { const out = [], col = c % n, row = Math.floor(c / n); for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { let r = row + dr, k = col + dc; while (r >= 0 && r < n && k >= 0 && k < n && !wall(r * n + k)) { out.push(r * n + k); r += dr; k += dc; } } return out; };
+  const SEEN = D.cells.map((_, c) => (wall(c) ? [] : seen(c)));
+  const around = (c) => { const col = c % n, row = Math.floor(c / n), out = []; if (row > 0) out.push(c - n); if (row < n - 1) out.push(c + n); if (col > 0) out.push(c - 1); if (col < n - 1) out.push(c + 1); return out; };
+  const whites = D.cells.map((_, c) => c).filter((c) => !wall(c));
+  return {
+    win,
+    html(t) {
+      const cnt = {}, last = {};
+      D.taps.forEach((k) => { if (k.t <= t) { cnt[k.cell] = (cnt[k.cell] || 0) + 1; last[k.cell] = k.t; } });
+      const mark = (c) => [0, 1, 2][(cnt[c] || 0) % 3], lamps = D.cells.map((_, c) => !wall(c) && mark(c) === 1);
+      const lit = new Array(n * n).fill(false), clash = new Set();
+      lamps.forEach((l, c) => { if (l) { lit[c] = true; SEEN[c].forEach((s) => { lit[s] = true; if (lamps[s]) { clash.add(c); clash.add(s); } }); } });
+      const litCount = whites.filter((c) => lit[c]).length, won = t >= lastT;
+      let o = hud('Lamps', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Lit: ${litCount} / ${whites.length}`, won ? C.green : C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const [x, y] = pos(c);
+        if (wall(c)) {
+          const number = num(c), have = around(c).filter((a) => lamps[a]).length;
+          const col = number < 0 ? C.text : have > number ? C.red : have === number ? C.green : C.text;
+          o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${C.strong};border:1.5px solid ${C.strong};border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 ${f1(CELL * 0.5)}px Nunito;color:${col}`, number >= 0 ? number : '');
+          continue;
+        }
+        const fill = lit[c] ? `rgba(${WORLD},.3)` : C.surface, border = clash.has(c) ? C.red : lit[c] ? `rgba(${WORLD},.55)` : 'rgba(140,140,140,.5)';
+        let inner = '';
+        if (mark(c) === 1) {
+          const sc = lerp(0.6, 1, overshoot(clamp01((t - last[c]) / 0.25))), bulb = clash.has(c) ? '255,90,90' : WORLD;
+          inner = `<div style="position:absolute;left:50%;top:50%;width:${f1(CELL * 0.56)}px;height:${f1(CELL * 0.56)}px;margin:${f1(-CELL * 0.28)}px 0 0 ${f1(-CELL * 0.28)}px;border-radius:50%;background:rgb(${bulb});box-shadow:0 0 ${f1(CELL * 0.35)}px ${f1(CELL * 0.12)}px rgba(${bulb},.35);transform:scale(${f1(sc * 1000) / 1000})"></div>`;
+        } else if (mark(c) === 2) inner = `<div style="position:absolute;left:50%;top:50%;width:${f1(CELL * 0.22)}px;height:${f1(CELL * 0.22)}px;margin:${f1(-CELL * 0.11)}px 0 0 ${f1(-CELL * 0.11)}px;border-radius:50%;background:${C.dim}"></div>`;
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;position:absolute;background:${fill};border:1.5px solid ${border};border-radius:8px`, inner);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every cell is lit!', D.timeText, C.green);
+      else {
+        o += txt(16, 468, 328, 60, 'Light every white cell. Lamps must not see each other. A wall number counts the lamps next to it', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 536, ICON.restart(C.text), { enabled: D.taps.some((k) => k.t <= t) });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 30. Greater / Less  (GreaterLessPage.kt): a "Filled: x / n*n" chip, the board with a sign (a chevron pointing at the smaller cell) in the half-cell gap between two cells, a hint, and the number keys 1..n with the restart button.
+//     Tap a cell (selected: tinted, white border), then a key (the number is put, the cell is filled in the game colour); the board is won when every cell is filled and no rule is broken.
+// =====================================================================================================================
+function glScene(D) {
+  const n = D.n, across = n + (n - 1) * 0.5, CELL = 328 / across, GAP = CELL * 0.5, BX = 16, BY = 122, WORLD = '#8BC6FF';
+  const lastT = D.events[D.events.length - 1].t, win = lastT + 0.35;
+  const pos = (c) => [BX + (c % n) * (CELL + GAP), BY + Math.floor(c / n) * (CELL + GAP)];
+  const chev = (sign, horizontal, s, color) => {
+    const a = s * 0.42, back = a * 0.6, toward = sign === 1 ? -1 : 1, cx = s / 2, cy = s / 2;
+    const pts = horizontal ? [[cx - toward * back, cy - a], [cx + toward * back, cy], [cx - toward * back, cy + a]] : [[cx - a, cy - toward * back], [cx, cy + toward * back], [cx + a, cy - toward * back]];
+    return `<svg width="${f1(s)}" height="${f1(s)}" viewBox="0 0 ${f1(s)} ${f1(s)}"><path d="M${pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join(' L')}" fill="none" stroke="${color}" stroke-width="${f1(Math.max(1.5, s * 0.16))}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  };
+  const breaks = (sign, a, b) => a > 0 && b > 0 && (sign === 1 ? a >= b : sign === 2 ? a <= b : false);
+  const KW = (328 - 56 - 6 * n) / n, KY = 516;
+  return {
+    win,
+    html(t) {
+      const grid = D.given.slice(); let sel = -1, keyAt = -1, keyT = -9;
+      D.events.forEach((e) => { if (e.t > t) return; if (e.type === 'sel') sel = e.cell; else { grid[e.cell] = e.v; keyAt = e.v; keyT = e.t; } });
+      const won = t >= lastT; if (won) sel = -1;
+      const bad = new Set();
+      const rowsCols = []; for (let i = 0; i < n; i++) { rowsCols.push([...Array(n)].map((_, k) => i * n + k), [...Array(n)].map((_, k) => k * n + i)); }
+      rowsCols.forEach((line) => { for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (grid[line[i]] > 0 && grid[line[i]] === grid[line[j]]) { bad.add(line[i]); bad.add(line[j]); } });
+      const wrongSign = (c, dir) => { const nb = dir === 'r' ? c + 1 : c + n, s = dir === 'r' ? D.right[c] : D.down[c]; return s > 0 && breaks(s, grid[c], grid[nb]); };
+      for (let c = 0; c < n * n; c++) { if (c % n < n - 1 && wrongSign(c, 'r')) { bad.add(c); bad.add(c + 1); } if (Math.floor(c / n) < n - 1 && wrongSign(c, 'd')) { bad.add(c); bad.add(c + n); } }
+      const filled = grid.filter((v) => v > 0).length;
+      let o = hud('Greater / Less', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Filled: ${filled} / ${n * n}`, won ? C.green : C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const [x, y] = pos(c), v = grid[c], given = D.given[c] > 0, broken = bad.has(c), put = v > 0 && !given && !broken, isSel = c === sel;
+        const fill = put ? WORLD : given ? C.raised : isSel ? 'rgb(31,40,50)' : C.surface;
+        const border = isSel ? C.text : broken ? C.red : given ? C.strong : put ? WORLD : 'rgba(140,140,140,.5)';
+        const ink = broken ? C.red : put ? C.page : C.text;
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${fill};border:1.5px solid ${border};border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 ${f1(CELL * 0.5)}px Nunito;color:${ink}`, v > 0 ? v : '');
+        if (c % n < n - 1 && D.right[c] > 0) { const s = Math.min(GAP, CELL) * 0.8; o += box(x + CELL + (GAP - s) / 2, y + (CELL - s) / 2, s, s, '', chev(D.right[c], true, s, wrongSign(c, 'r') ? C.red : C.dim)); }
+        if (Math.floor(c / n) < n - 1 && D.down[c] > 0) { const s = Math.min(GAP, CELL) * 0.8; o += box(x + (CELL - s) / 2, y + CELL + (GAP - s) / 2, s, s, '', chev(D.down[c], false, s, wrongSign(c, 'd') ? C.red : C.dim)); }
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every sign holds!', D.timeText, C.green);
+      else {
+        o += txt(16, 462, 328, 44, 'Pick a cell, then a number below. A sign points at the smaller cell', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        for (let v = 1; v <= n; v++) {
+          const kx = 16 + (v - 1) * (KW + 6), pressed = v === keyAt && t - keyT < 0.18;
+          o += box(kx, KY, KW, 46, `box-sizing:border-box;background:${pressed ? 'rgb(31,40,50)' : C.surface};border:1.5px solid ${sel >= 0 ? WORLD : 'rgba(140,140,140,.5)'};border-radius:8px;opacity:${sel >= 0 ? 1 : 0.45};display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:${C.text}`, v);
+        }
+        o += roundBtn(16 + n * (KW + 6), KY - 5, ICON.restart(C.text), { enabled: filled > D.givenCount });
+      }
+      return o + ripples(t, D.events.map((k) => { if (k.type === 'sel') { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; } return { t: k.t, x: 16 + (k.v - 1) * (KW + 6) + KW / 2, y: KY + 23 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 31. Odd One Out  (OddOnePage.kt): a "Round k of n" chip, five numbers in a row (tap the one that does not follow the rule the other four do), and a hint. A right pick turns that tile green and shows
+//     "Rule: ..." in green for 1.4 s, then the next question comes; one wrong pick ends the run; the last right pick wins (the result shows the rule, the rounds and the time).
+// =====================================================================================================================
+function oddScene(D) {
+  const R = D.rounds, n = R.length, TW = (328 - 8 * 4) / 5, TY = 236, REV = 1.4;
+  const lastPick = D.picks[n - 1], win = lastPick + REV;                 // the last pick is the WRONG one: the run ends, the app shows the answer for 1.4 s and then the result card
+  const tx = (i) => 16 + i * (TW + 8);
+  return {
+    win,
+    html(t) {
+      // the question on screen: from the end of the reveal of the one before to the end of its own reveal
+      let k = 0; while (k < n - 1 && t >= D.picks[k] + REV) k++;
+      const picked = t >= D.picks[k], q = R[k], over = t >= win, lostRound = k === n - 1, ruleText = `Rule: ${q.ruleName}`;
+      let o = hud('Odd One Out', streak(t, 1e9, D.streakBefore));
+      o += chipsRow(chip(`Round ${k + 1} of ${D.total}`, C.dim));
+      for (let i = 0; i < 5; i++) {
+        const right = picked && i === q.oddIndex, wrong = picked && lostRound && i === D.wrongIndex, sc = right || wrong ? lerp(0.94, 1, overshoot(clamp01((t - D.picks[k]) / 0.25))) : 1;
+        const bg = right ? 'rgba(126,217,87,.28)' : wrong ? 'rgba(255,90,90,.28)' : C.raised, bd = right ? C.green : wrong ? C.red : 'rgba(140,140,140,.28)', ink = right ? C.green : wrong ? C.red : C.text;
+        o += box(tx(i), TY, TW, TW, `box-sizing:border-box;background:${bg};border:1.5px solid ${bd};border-radius:8px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000});font:700 ${f1(TW * 0.5)}px Nunito;color:${ink}`, q.numbers[i]);
+      }
+      if (!over) {
+        o += picked ? txt(16, 372, 328, 30, ruleText, '400 16px/22px Nunito', lostRound ? C.red : C.green, 'white-space:normal;text-align:center')
+          : txt(16, 372, 328, 44, 'Four numbers follow a rule and one does not. Find the one that does not', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+      } else {
+        const a = standard(clamp01((t - win) / 0.4));
+        o += box(16, 472 + (1 - a) * 16, 328, 136, `background:${C.surface};border-radius:16px;opacity:${a}`,
+          txt(0, 12, 328, 28, 'Wrong number', '700 22px Nunito', C.red) + txt(0, 44, 328, 20, ruleText, '400 14px Nunito', C.dim) + txt(0, 68, 328, 22, `${D.cleared} rounds cleared · ${D.timeText}`, '400 16px Nunito', C.text) + txt(0, 100, 328, 16, 'Swipe up for the next puzzle', '400 12px Nunito', C.dim)
+          + box(280, 0, 48, 48, 'display:flex;align-items:center;justify-content:center', HEART));
+      }
+      return o + ripples(t, D.picks.map((p, r) => ({ t: p, x: tx(r === n - 1 ? D.wrongIndex : R[r].oddIndex) + TW / 2, y: TY + TW / 2 })));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 32. Lone Number  (LoneNumberPage.kt): a "Shaded: k" chip, the board of numbers (a plain tile; shaded: filled in the game colour with a dimmed number; a number still twice among the unshaded cells of its row/column is red;
+//     a refused tap (a shaded cell next to it) flashes the border red for 450 ms), a hint and the restart button. Won when no number is repeated, no shaded cells touch and the rest is in one piece.
+// =====================================================================================================================
+function loneScene(D) {
+  const n = D.n, GAP = 6, CELL = (328 - GAP * (n - 1)) / n, BX = 16, BY = 122, WORLD = '#8E9BFF';
+  const real = D.taps.filter((k) => !k.refused), lastT = real[real.length - 1].t, win = lastT + 0.35;
+  const pos = (c) => [BX + (c % n) * (CELL + GAP), BY + Math.floor(c / n) * (CELL + GAP)];
+  return {
+    win,
+    html(t) {
+      const sh = new Set(), flash = {}, last = {};
+      D.taps.forEach((k) => { if (k.t > t) return; if (k.refused) flash[k.cell] = k.t; else { sh.add(k.cell); last[k.cell] = k.t; } });
+      const rep = new Set();
+      for (let c = 0; c < n * n; c++) { if (sh.has(c)) continue; const row = Math.floor(c / n), col = c % n; for (let k = 0; k < n; k++) { const a = row * n + k, b = k * n + col; if ((a !== c && !sh.has(a) && D.numbers[a] === D.numbers[c]) || (b !== c && !sh.has(b) && D.numbers[b] === D.numbers[c])) rep.add(c); } }
+      const won = t >= lastT;
+      let o = hud('Lone Number', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Shaded: ${sh.size}`, won ? C.green : C.dim));
+      for (let c = 0; c < n * n; c++) {
+        const [x, y] = pos(c), s = sh.has(c), refused = c in flash && t - flash[c] < 0.45;
+        const sc = c in last ? lerp(0.86, 1, overshoot(clamp01((t - last[c]) / 0.2))) : 1;
+        const fill = s ? WORLD : C.surface, border = refused ? C.red : s ? WORLD : 'rgba(140,140,140,.5)';
+        const ink = s ? 'rgba(18,18,18,.7)' : rep.has(c) ? C.red : C.text;
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${fill};border:1.5px solid ${border};border-radius:8px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000});font:700 ${f1(CELL * 0.46)}px Nunito;color:${ink}`, D.numbers[c]);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every number stands alone!', D.timeText, C.green);
+      else {
+        o += txt(16, 468, 328, 60, 'Shade repeated numbers until none is left twice in a row or column. Shaded cells never touch', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 536, ICON.restart(C.text), { enabled: sh.size > 0 });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 33. Cross Sum  (CrossSumPage.kt): a "Filled: x of n" chip, the frame (one more row on top and one more column on the left than the board): black cells with the block sums (a line from top left to bottom right, the sum of the block
+//     along the row at the top right, the one down the column at the bottom left) and white cells for the digits (given: raised; selected: a ring in the game colour; a block that breaks a rule is red), a hint and the keys 1-9 with restart.
+// =====================================================================================================================
+function crossScene(D) {
+  const R = D.rows, K = D.cols, GAP = 3, CELL = Math.min(52, (328 - GAP * K) / (K + 1)), BW = (K + 1) * CELL + K * GAP, BX = 16 + (328 - BW) / 2, BY = 122, WORLD = '#9BD36A';
+  const lastT = D.events[D.events.length - 1].t, win = lastT + 0.35;
+  const KW = (328 - 4 * 6) / 5, KY1 = 484, KY2 = 530;
+  const framePos = (fr, fc) => [BX + fc * (CELL + GAP), BY + fr * (CELL + GAP)];
+  const cellPos = (c) => framePos(Math.floor(c / K) + 1, (c % K) + 1);
+  const keyPos = (d) => (d <= 5 ? [16 + (d - 1) * (KW + 6), KY1] : [16 + (d - 6) * (KW + 6), KY2]);
+  const acrossAt = {}, downAt = {}; D.runs.forEach((r) => { (r.across ? acrossAt : downAt)[r.clueRow + ',' + r.clueColumn] = r.sum; });
+  return {
+    win,
+    html(t) {
+      const val = D.white.map((w, i) => (w && D.given[i] ? D.solution[i] : 0)); let sel = -1, keyD = -1, keyT = -9;
+      D.events.forEach((e) => { if (e.t > t) return; if (e.type === 'sel') sel = e.cell; else { val[e.cell] = e.v; keyD = e.v; keyT = e.t; } });
+      const won = t >= lastT; if (won) sel = -1;
+      const bad = new Set();
+      D.runs.forEach((run) => { const d = run.cells.map((c) => val[c]).filter((x) => x > 0), sum = d.reduce((a, x) => a + x, 0), twice = new Set(d).size !== d.length, full = d.length === run.cells.length; if (twice || sum > run.sum || (full && sum !== run.sum)) run.cells.forEach((c) => bad.add(c)); });
+      const filled = val.filter((v) => v > 0).length, nWhite = D.white.filter(Boolean).length;
+      let o = hud('Cross Sum', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Filled: ${filled} of ${nWhite}`, won ? C.green : C.dim));
+      const small = f1(CELL * 0.3);
+      for (let fr = 0; fr <= R; fr++) for (let fc = 0; fc <= K; fc++) {
+        const [x, y] = framePos(fr, fc), c = fr > 0 && fc > 0 ? (fr - 1) * K + (fc - 1) : -1;
+        if (c >= 0 && D.white[c]) {
+          const given = D.given[c], broken = bad.has(c), isSel = c === sel, v = val[c];
+          const border = broken ? C.red : isSel ? WORLD : given ? 'rgba(140,140,140,.28)' : 'rgba(140,140,140,.5)';
+          o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${given ? C.raised : C.surface};border:${isSel ? 2.5 : 1.5}px solid ${border};border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 ${f1(CELL * 0.5)}px Nunito;color:${broken ? C.red : C.text}`, v > 0 ? v : '');
+        } else {
+          const a = acrossAt[fr + ',' + fc], d = downAt[fr + ',' + fc];
+          let inner = '';
+          if (a !== undefined || d !== undefined) {
+            inner += `<svg width="${f1(CELL)}" height="${f1(CELL)}" style="position:absolute;left:0;top:0"><line x1="0" y1="0" x2="${f1(CELL)}" y2="${f1(CELL)}" stroke="rgba(140,140,140,.6)" stroke-width="1"/></svg>`;
+            if (a !== undefined) inner += `<div style="position:absolute;right:3px;top:2px;font:700 ${small}px Nunito;color:${C.dim}">${a}</div>`;
+            if (d !== undefined) inner += `<div style="position:absolute;left:3px;bottom:2px;font:700 ${small}px Nunito;color:${C.dim}">${d}</div>`;
+          }
+          o += box(x, y, CELL, CELL, `box-sizing:border-box;position:absolute;background:${C.page};border:1px solid rgba(140,140,140,.28);border-radius:8px`, inner);
+        }
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every sum adds up!', D.timeText, C.green);
+      else {
+        o += txt(16, 458, 328, 22, 'Write 1-9: no repeats in a block, sums must match', '400 14px/19px Nunito', C.dim, 'white-space:nowrap;text-align:center');
+        for (let d = 1; d <= 9; d++) {
+          const [kx, ky] = keyPos(d), pressed = d === keyD && t - keyT < 0.18;
+          o += box(kx, ky, KW, 40, `box-sizing:border-box;background:${pressed ? 'rgb(36,46,28)' : C.surface};border:1.5px solid ${sel >= 0 ? WORLD : 'rgba(140,140,140,.5)'};border-radius:8px;opacity:${sel >= 0 ? 1 : 0.45};display:flex;align-items:center;justify-content:center;font:700 18px Nunito;color:${C.text}`, d);
+        }
+        o += roundBtn(16 + 4 * (KW + 6) + (KW - 56) / 2, KY2 - 8, ICON.restart(C.text), { enabled: filled > D.givenCount });
+      }
+      return o + ripples(t, D.events.map((k) => { if (k.type === 'sel') { const [px, py] = cellPos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; } const [px, py] = keyPos(k.v); return { t: k.t, x: px + KW / 2, y: py + 20 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 34. Color Sequence  (ColorSeqPage.kt): a "Round N · L lights" chip, six coloured buttons (3 x 2; dim when off, bright with a dark shape when lit), a Start button over them before the run, a message below and the restart button.
+//     A round lights its buttons one after the other (a short lead-in, then 70% of the step lit and 30% dark); the player touches them in the same order (a touched button is lit for 180 ms); a cleared round says
+//     "Right! Next: N lights" for 700 ms and plays by itself; one wrong button ends the run (the wrong one gets a red ring, the one that was due shows lit with a ring in the game colour).
+// =====================================================================================================================
+function seqScene(D) {
+  const cols = 3, rows = 2, GAP = 12, BTN = (328 - GAP * (cols - 1)) / cols, BX = 16, BY = 168, WORLD = '#B48CF2', INK = '#14110B';
+  const COLS6 = ['#FF6B6B', '#5AA9FF', '#5ED38A', '#FFD84F', '#C77DFF', '#FF9F43'];
+  const R = D.rounds, win = D.tMiss + 0.45, STEP = D.step;
+  const pos = (i) => [BX + (i % cols) * (BTN + GAP), BY + Math.floor(i / cols) * (BTN + GAP)];
+  const shape = (i, s, color) => {
+    const c = s / 2, r = s * 0.26, f = f1, P = (pts) => `<polygon points="${pts.map((p) => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="${color}"/>`;
+    let g = '';
+    if (i === 0) g = P([[c, c - r], [c + r * 0.95, c + r * 0.75], [c - r * 0.95, c + r * 0.75]]);
+    else if (i === 1) g = `<rect x="${f(c - r * 0.8)}" y="${f(c - r * 0.8)}" width="${f(r * 1.6)}" height="${f(r * 1.6)}" fill="${color}"/>`;
+    else if (i === 2) g = `<circle cx="${f(c)}" cy="${f(c)}" r="${f(r * 0.9)}" fill="${color}"/>`;
+    else if (i === 3) g = P([...Array(10)].map((_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 === 0 ? r * 1.05 : r * 0.45; return [c + Math.cos(a) * rr, c + Math.sin(a) * rr]; }));
+    else if (i === 4) g = P([[c, c - r], [c + r * 0.8, c], [c, c + r], [c - r * 0.8, c]]);
+    else g = P([...Array(6)].map((_, k) => { const a = k * Math.PI / 3; return [c + Math.cos(a) * r, c + Math.sin(a) * r]; }));
+    return `<svg width="${f1(s)}" height="${f1(s)}" viewBox="0 0 ${f1(s)} ${f1(s)}" style="position:absolute;left:0;top:0">${g}</svg>`;
+  };
+  return {
+    win,
+    html(t) {
+      const lost = t >= D.tMiss;
+      let ri = 0; for (let i = 0; i < R.length; i++) if (t >= R[i].tShow - (i ? 0.7 : 0)) ri = i;
+      const r = R[ri], started = t >= D.tStart, between = ri > 0 && t >= r.tShow - 0.7 && t < r.tShow, show = started && t >= r.tShow && t < r.tGuess;
+      // the button lit now
+      let lit = -1;
+      if (lost) lit = D.expected;
+      else if (show) { r.seq.forEach((b, i) => { const a = r.tShow + 0.6 + i * STEP; if (t >= a && t < a + STEP * 0.7) lit = b; }); }
+      else if (!between) r.taps.forEach((k) => { if (t >= k.t && t < k.t + 0.18) lit = k.button; });
+      let o = hud('Color Sequence', streak(t, 1e9, D.streakBefore));
+      o += chipsRow(chip(`Round ${ri + 1} · ${r.seq.length} lights`, C.dim));
+      for (let i = 0; i < 6; i++) {
+        const [x, y] = pos(i), color = COLS6[i], on = i === lit;
+        const ring = lost && i === D.missed ? C.red : lost && i === D.expected ? WORLD : null;
+        const inner = `<div style="position:absolute;left:0;top:0;right:0;bottom:0;border-radius:${f1(BTN * 0.2)}px;background:${on ? color : color + '38'}"></div>` + shape(i, BTN, on ? 'rgba(20,17,11,.85)' : color + '99');
+        o += box(x, y, BTN, BTN, `box-sizing:border-box;background:${C.raised};border-radius:${f1(BTN * 0.2)}px;${ring ? `border:3px solid ${ring};` : ''}overflow:hidden;position:absolute`, inner);
+      }
+      if (!started) o += box(16 + 164 - 74, BY + BTN + GAP / 2 - 28, 148, 56, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:500 22px Nunito;color:${INK}`, 'Start');
+      const msg = !started ? 'Press start, then remember the lit buttons' : between ? `Right! Next: ${r.seq.length} lights` : show ? 'Watch the lit buttons' : 'Your turn: touch them in the same order';
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'That was not the next one', `${D.cleared} rounds cleared · ${D.longest} lights`, C.red);
+      else if (!lost) {
+        o += txt(16, 474, 328, 44, msg, '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 532, ICON.restart(C.text), { enabled: started });
+      }
+      const rp = [{ t: D.tStart, x: BX + 164, y: BY + BTN + GAP / 2 }]; R.forEach((q) => q.taps.forEach((k) => { const [px, py] = pos(k.button); rp.push({ t: k.t, x: px + BTN / 2, y: py + BTN / 2 }); }));
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 35. Cube Fold  (CubeFoldPage.kt): a "Question k of n" chip, the net (six squares, a symbol on a tile in the symbol's colour), the cubes to choose from (each seen from a corner: top, left and right face with their symbols),
+//     and a hint below. A pick shows the right cube green and "Right! The net folds to this cube" in green for 1.8 s, then the next question; one wrong pick ends the run; the last right pick wins.
+// =====================================================================================================================
+function cubeScene(D) {
+  const Q = D.questions, n = Q.length, REV = 1.8, last = D.picks[n - 1], win = last + REV, GAP = 8;
+  const SYMC = [C.blue, C.yellow, C.orange, C.red, C.green, C.text], SYMN = ['circle', 'triangle', 'star', 'heart', 'diamond', 'square'];
+  const sym = (s, size, x, y) => shape(SYMN[s], SYMC[s], size).replace('<svg ', `<svg x="${f1(x)}" y="${f1(y)}" `);
+  const cubeSvg = (view, S) => {
+    const R = S * 0.44, cx = S / 2, cy = S / 2, c = 0.866;
+    const top = [cx, cy - R], ul = [cx - c * R, cy - R / 2], ur = [cx + c * R, cy - R / 2], ll = [cx - c * R, cy + R / 2], lr = [cx + c * R, cy + R / 2], bot = [cx, cy + R], mid = [cx, cy];
+    const faces = [[[mid, ul, top, ur], [cx, cy - R / 2], 0.42], [[mid, ul, ll, bot], [cx - c * R / 2, cy + R / 4], 0.26], [[mid, ur, lr, bot], [cx + c * R / 2, cy + R / 4], 0.34]];
+    let g = '';
+    faces.forEach(([poly, m, strength], i) => {
+      const pts = poly.map((p) => f1(p[0]) + ',' + f1(p[1])).join(' '), s = view[i], half = R * 0.27;
+      g += `<polygon points="${pts}" fill="${C.surface}"/><polygon points="${pts}" fill="${SYMC[s]}" fill-opacity="${strength}"/><polygon points="${pts}" fill="none" stroke="rgba(140,140,140,.8)" stroke-width="${f1(R * 0.04)}"/>` + sym(s, half * 2, m[0] - half, m[1] - half);
+    });
+    return `<svg width="${f1(S)}" height="${f1(S)}" viewBox="0 0 ${f1(S)} ${f1(S)}" style="position:absolute;left:0;top:0">${g}</svg>`;
+  };
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.picks[k] + REV) k++;
+      const picked = t >= D.picks[k], q = Q[k], won = t >= win;
+      let o = hud('Cube Fold', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Question ${k + 1} of ${n}`, won ? C.green : C.dim));
+      {
+        // the net: the top region of the content area (it stays on screen under the result, like the app's page)
+        const rows = Math.max(...q.net.map((c) => c.row)) + 1, cols = Math.max(...q.net.map((c) => c.column)) + 1, NH = 147;
+        const cell = Math.min(56, (328 - GAP * (cols - 1)) / cols, (NH - GAP * (rows - 1)) / rows), nw = cols * cell + (cols - 1) * GAP, nh = rows * cell + (rows - 1) * GAP, nx = 16 + (328 - nw) / 2, ny = 122 + (NH - nh) / 2;
+        q.net.forEach((c) => {
+          const col = SYMC[c.symbol], x = nx + c.column * (cell + GAP), y = ny + c.row * (cell + GAP);
+          o += box(x, y, cell, cell, `box-sizing:border-box;background:${C.raised};border:1.5px solid ${col}99;border-radius:8px;position:absolute`, `<div style="position:absolute;left:0;top:0;right:0;bottom:0;border-radius:8px;background:${col}38"></div><div style="position:absolute;left:${f1(cell * 0.2 - 1.5)}px;top:${f1(cell * 0.2 - 1.5)}px;width:${f1(cell * 0.6)}px;height:${f1(cell * 0.6)}px">${shape(SYMN[c.symbol], SYMC[c.symbol], cell * 0.6)}</div>`);
+        });
+        // the cubes: one row of three
+        const cnt = q.options.length, OS = Math.min(150, (328 - GAP * (cnt - 1)) / cnt), ox = 16 + (328 - (cnt * OS + (cnt - 1) * GAP)) / 2, oy = 122 + NH + 12 + (205 - OS) / 2;
+        q.options.forEach((view, i) => {
+          const right = picked && i === q.correct;
+          o += box(ox + i * (OS + GAP), oy, OS, OS, `box-sizing:border-box;background:${right ? 'rgba(126,217,87,.18)' : C.raised};border:1.5px solid ${right ? C.green : 'rgba(140,140,140,.28)'};border-radius:8px;position:absolute`, cubeSvg(view, OS));
+        });
+        if (!won) o += txt(16, 508, 328, 44, picked ? 'Right! The net folds to this cube' : 'Which cube does the net fold to? Tap it', '400 15px/21px Nunito', picked ? C.green : C.dim, 'white-space:normal;text-align:center');
+        else o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Sharp eyes!', `${n} questions right · ${D.timeText}`, C.green);
+      }
+      const cnt0 = Q[0].options.length, OS0 = Math.min(150, (328 - GAP * (cnt0 - 1)) / cnt0), ox0 = 16 + (328 - (cnt0 * OS0 + (cnt0 - 1) * GAP)) / 2, oy0 = 122 + 147 + 12 + (205 - OS0) / 2;
+      return o + ripples(t, D.picks.map((p, r) => ({ t: p, x: ox0 + Q[r].correct * (OS0 + GAP) + OS0 / 2, y: oy0 + OS0 / 2 })));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 36. Axis Sum  (AxisSumPage.kt): an "Erased x / y" chip and a "Taps t" chip, the board with one more row and column than the numbers (the sums of the columns on top, of the rows at the left, in raised tiles: red when too much
+//     was erased, green when the numbers left make it, plain while there is more), the numbers (a tap erases one: the tile fades to an outline and the number shrinks and fades), a hint and the restart button.
+//     Solved: the numbers that are left turn green, then the result card.
+// =====================================================================================================================
+function axisScene(D) {
+  const n = D.n, GAP = 6, CELL = (328 - GAP * n) / (n + 1), BX = 16, BY = 122, ER = 0.25;
+  const lastT = D.taps[D.taps.length - 1].t, win = lastT + 0.35;
+  const pos = (r, c) => [BX + (c + 1) * (CELL + GAP), BY + (r + 1) * (CELL + GAP)];
+  return {
+    win,
+    html(t) {
+      const eraseAt = {}; D.taps.forEach((k) => { if (k.t <= t) eraseAt[k.cell] = k.t; });
+      const erased = new Set(Object.keys(eraseAt).map(Number)), taps = Object.keys(eraseAt).length;
+      const rs = [...Array(n)].map((_, r) => [...Array(n)].reduce((s, _, c) => s + (erased.has(r * n + c) ? 0 : D.digits[r * n + c]), 0));
+      const cs = [...Array(n)].map((_, c) => [...Array(n)].reduce((s, _, r) => s + (erased.has(r * n + c) ? 0 : D.digits[r * n + c]), 0));
+      const solved = rs.every((s, r) => s === D.rows[r]) && cs.every((s, c) => s === D.cols[c]), greenOn = solved && t >= lastT + 0.05;
+      let o = hud('Axis Sum', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Erased ${erased.size} / ${D.erasedGoal}`, C.dim), chip(`Taps ${taps}`, C.dim));
+      const tcol = (sum, target) => (sum < target ? C.red : sum === target ? C.green : C.text), fs = f1(CELL * 0.42);
+      for (let c = 0; c < n; c++) { const [x, y] = [BX + (c + 1) * (CELL + GAP), BY]; o += box(x, y, CELL, CELL, `background:${C.raised};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 ${fs}px Nunito;color:${tcol(cs[c], D.cols[c])}`, D.cols[c]); }
+      for (let r = 0; r < n; r++) {
+        o += box(BX, BY + (r + 1) * (CELL + GAP), CELL, CELL, `background:${C.raised};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 ${fs}px Nunito;color:${tcol(rs[r], D.rows[r])}`, D.rows[r]);
+        for (let c = 0; c < n; c++) {
+          const i = r * n + c, [x, y] = pos(r, c), e = erased.has(i), p = i in eraseAt ? standard(clamp01((t - eraseAt[i]) / ER)) : 0, present = e ? 1 - p : 1, g = greenOn && !e;
+          const sc = 0.9 + 0.1 * present, fillA = 0.15 + 0.85 * present, inkA = 0.18 + 0.82 * present;
+          o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${g ? `rgba(126,217,87,${f1(fillA * 100) / 100})` : `rgba(31,31,31,${f1(fillA * 100) / 100})`};border:1.5px solid rgba(140,140,140,.35);border-radius:12px;display:flex;align-items:center;justify-content:center;transform:scale(${f1(sc * 1000) / 1000});font:700 ${f1(CELL * 0.46)}px Nunito;color:${g ? `rgba(16,36,10,${f1(inkA * 100) / 100})` : `rgba(245,245,245,${f1(inkA * 100) / 100})`}`, D.digits[i]);
+        }
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every sum is right!', `${D.taps.length} taps · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 458, 328, 60, 'Tap a number to erase it. The numbers that are left must add up to the sum of every row and column', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 528, ICON.restart(C.text), { enabled: erased.size > 0 });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(Math.floor(k.cell / n), k.cell % n); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
+// 37. Lights Out  (LightsPage.kt): a "Moves k" chip and a "Within p" chip, the board of lights (on: a filled yellow tile with a bright bulb; off: a dark tile with a dim ring; the colour changes over 250 ms), a hint and the restart
+//     button. A tap switches the cell and the cells above, below, left and right of it. Solved when no light is on (the result card comes 250 ms later).
+// =====================================================================================================================
+function lightsScene(D) {
+  const n = D.n, GAP = 8, CELL = (328 - GAP * (n - 1)) / n, BX = 16, BY = 122, YEL = '255,201,60';
+  const lastT = D.taps[D.taps.length - 1].t, win = lastT + 0.25;
+  const pos = (c) => [BX + (c % n) * (CELL + GAP), BY + Math.floor(c / n) * (CELL + GAP)];
+  const nb = (cell) => { const r = Math.floor(cell / n), c = cell % n, out = [cell]; if (r > 0) out.push(cell - n); if (r < n - 1) out.push(cell + n); if (c > 0) out.push(cell - 1); if (c < n - 1) out.push(cell + 1); return out; };
+  return {
+    win,
+    html(t) {
+      const lit = D.start.slice(), at = new Array(n * n).fill(-9), prev = D.start.slice(); let moves = 0;
+      D.taps.forEach((k) => { if (k.t <= t) { moves++; nb(k.cell).forEach((x) => { prev[x] = lit[x]; lit[x] = !lit[x]; at[x] = k.t; }); } });
+      const dark = !lit.some(Boolean);
+      let o = hud('Lights Out', streak(t, win, D.streakBefore));
+      o += chipsRow(chip(`Moves ${moves}`, C.dim), chip(`Within ${D.par}`, C.dim));
+      for (let i = 0; i < n * n; i++) {
+        const [x, y] = pos(i), p = standard(clamp01((t - at[i]) / 0.25)), inten = at[i] > -9 ? (lit[i] ? p : 1 - p) : (lit[i] ? 1 : 0), on = lit[i];
+        const fill = `rgb(${f1(31 + (255 - 31) * inten)},${f1(31 + (201 - 31) * inten)},${f1(31 + (60 - 31) * inten)})`;
+        const border = `rgba(${f1(140 + (255 - 140) * inten)},${f1(140 + (201 - 140) * inten)},${f1(140 + (60 - 140) * inten)},${f1(0.5 + 0.5 * inten)})`;
+        const inner = on ? `<div style="position:absolute;left:50%;top:50%;width:${f1(CELL * 0.42)}px;height:${f1(CELL * 0.42)}px;margin:${f1(-CELL * 0.21)}px 0 0 ${f1(-CELL * 0.21)}px;border-radius:50%;background:#1B1500"></div>`
+          : `<div style="position:absolute;left:50%;top:50%;width:${f1(CELL * 0.3)}px;height:${f1(CELL * 0.3)}px;margin:${f1(-CELL * 0.15)}px 0 0 ${f1(-CELL * 0.15)}px;border-radius:50%;box-sizing:border-box;border:2px solid rgba(140,140,140,.4)"></div>`;
+        o += box(x, y, CELL, CELL, `box-sizing:border-box;background:${fill};border:1.5px solid ${border};border-radius:12px;position:absolute`, inner);
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All lights out!', `${D.taps.length} moves · ${D.timeText}`, C.green);
+      else {
+        o += txt(16, 458, 328, 44, 'Tap a light: it and its neighbors switch. Put them all out', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(152, 528, ICON.restart(C.text), { enabled: moves > 0 && !dark && lit.some((v, i) => v !== D.start[i]) });
+      }
+      return o + ripples(t, D.taps.map((k) => { const [px, py] = pos(k.cell); return { t: k.t, x: px + CELL / 2, y: py + CELL / 2 }; }));
+    },
+  };
+}
+
+// =====================================================================================================================
 // the page: caption, timer, phone, end card
 // =====================================================================================================================
+
+// =====================================================================================================================
+// The app's own ad: the real game scenes of the reels swiped through like the feed. Each clip is a slice of a game's own scene (its data and a start time inside it); the next page slides up over it.
+// =====================================================================================================================
+function sceneMap() { return Object.assign({ promo: promoScene }, { ballslide: ballScene, nonogram: nonogramScene, topics: topicScene, lasers: lasersScene, untangle: untangleScene, tubes: tubesScene, sudoku: sudokuScene, queens: queensScene, hanoi: hanoiScene, pipes: pipesScene, matchsticks: matchScene, line: lineScene, fruit: fruitScene, target: targetScene, arrows: arrowsScene, memory: memoryScene, tents: tentsScene, word: wordScene, colorflow: flowScene, fences: fenceScene, mirror: mirrorScene, codebreaker: codeScene, slide: slideScene, rectangles: rectScene, jigsaw: sudokuScene, blockout: blockScene, flashgrid: flashScene, mines: minesScene, minesrage: minesScene, wordrage: wordScene, zerosones: binScene, lamps: lampsScene, greaterless: glScene, oddone: oddScene, lonenumber: loneScene, crosssum: crossScene, colorseq: seqScene, cubefold: cubeScene, axissum: axisScene, lights: lightsScene }); }
+function promoScene(D) {
+  const SW = 0.42, M = sceneMap(), subs = D.clips.map((c) => M[c.kind](c.data)), starts = []; let a = 0; D.clips.forEach((c) => { starts.push(a); a += c.len; });
+  return {
+    win: 1e9,
+    html(t) {
+      let o = '';
+      D.clips.forEach((c, i) => {
+        const l = t - starts[i], nx = starts[i + 1];
+        const enter = i === 0 ? 1 : standard(clamp01(l / SW)), leave = nx == null ? 0 : standard(clamp01((t - nx) / SW));
+        if (l < -0.001 || leave >= 1) return;
+        o += `<div style="position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;background:#121212;transform:translateY(${f1((1 - enter) * 640 - leave * 640)}px)">${subs[i].html(c.from + Math.max(0, l))}</div>`;
+      });
+      return o;
+    },
+  };
+}
+// the wall of generic apps of the old promo (not any real app): pops in, wobbles, then flies to the middle when the "one feed" line starts
+const GLYPHS = {
+  grid: () => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<rect x="${22 + c * 21}" y="${22 + r * 21}" width="15" height="15" rx="4" fill="#fff"/>`)).join(''),
+  cards: () => `<rect x="20" y="30" width="38" height="50" rx="8" fill="#fff" opacity=".6" transform="rotate(-12 39 55)"/><rect x="42" y="24" width="38" height="50" rx="8" fill="#fff"/>`,
+  calc: () => `<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="44" font-weight="700" fill="#fff">2+2</text>`,
+  dots: () => `<circle cx="34" cy="34" r="12" fill="#fff"/><circle cx="66" cy="34" r="7" fill="#fff"/><circle cx="34" cy="66" r="7" fill="#fff"/><circle cx="66" cy="66" r="12" fill="#fff"/>`,
+  bulb: () => `<circle cx="50" cy="42" r="19" fill="#fff"/><rect x="40" y="64" width="20" height="9" rx="4" fill="#fff"/><rect x="43" y="76" width="14" height="6" rx="3" fill="#fff"/>`,
+  puzzle: () => `<rect x="24" y="30" width="46" height="46" rx="8" fill="#fff"/><circle cx="74" cy="53" r="11" fill="#fff"/><circle cx="47" cy="26" r="11" fill="#fff"/>`,
+  shapes: () => `<polygon points="30,70 50,30 70,70" fill="#fff"/><circle cx="72" cy="32" r="10" fill="#fff" opacity=".7"/><rect x="24" y="22" width="16" height="16" rx="3" fill="#fff" opacity=".7"/>`,
+  clock: () => `<circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="8"/><path d="M50 34 V50 L61 57" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const WALL = [['grid', C.blue], ['cards', C.orange], ['calc', C.purple], ['dots', C.pink], ['bulb', C.teal], ['puzzle', C.red], ['shapes', C.yellow], ['clock', C.green],
+  ['calc', C.teal], ['grid', C.pink], ['cards', C.blue], ['puzzle', C.orange], ['dots', C.yellow], ['clock', C.purple], ['shapes', C.red], ['bulb', C.blue]];
+const BADGES = { 1: 3, 4: 12, 6: 1, 9: 7, 11: 5, 14: 2, 2: 9 };
+let wallIcons = [];
+function buildWall() {
+  const w = 180, gap = 26, x0 = (1080 - (4 * w + 3 * gap)) / 2, y0 = 560;
+  WALL.forEach(([g, color], i) => {
+    const el = document.createElement('div'); el.className = 'icon';
+    el.style.left = x0 + (i % 4) * (w + gap) + 'px'; el.style.top = y0 + Math.floor(i / 4) * (w + gap) + 'px'; el.style.background = color;
+    el.innerHTML = `<svg width="180" height="180" viewBox="0 0 100 100">${GLYPHS[g]()}</svg>` + (BADGES[i] ? `<div class="badge">${BADGES[i]}</div>` : '');
+    $('wall').appendChild(el);
+    wallIcons.push({ el, cx: x0 + (i % 4) * (w + gap) + w / 2, cy: y0 + Math.floor(i / 4) * (w + gap) + w / 2, appear: 0.4 + i * 0.17 });
+  });
+}
+function wallRender(t) {
+  const T = TL.t, fly = standard(clamp01((t - T.pivotStart) / 0.6));
+  $('wall').style.display = t < T.pivotEnd ? 'block' : 'none';
+  wallIcons.forEach((ic, i) => {
+    const a = clamp01((t - ic.appear) / 0.32), s = overshoot(a);
+    const wob = a >= 1 ? Math.sin(t * 15 + i * 1.7) * (t > T.pivotStart - 1.6 ? 3.2 : 1.1) : 0;
+    ic.el.style.opacity = a * (1 - clamp01((fly - 0.7) / 0.3));
+    ic.el.style.transform = `translate(${(540 - ic.cx) * fly}px, ${(1010 - ic.cy) * fly}px) scale(${(0.4 + 0.6 * s) * (1 - fly)}) rotate(${wob}deg)`;
+    const b = ic.el.firstElementChild.nextElementSibling; if (b) b.style.transform = `scale(${overshoot(clamp01((t - ic.appear - 0.25) / 0.3))})`;
+  });
+}
+
 window.initPlay = function (timeline, mascotSvg) {
   TL = timeline;
   $('mascot').innerHTML = mascotSvg;
   $('mascot').firstElementChild.setAttribute('width', '380');
   $('mascot').firstElementChild.setAttribute('height', '380');
-  SC = { ballslide: ballScene, nonogram: nonogramScene, topics: topicScene }[TL.kind](TL.data);
+  SC = sceneMap()[TL.kind](TL.data);
+  if (TL.data && TL.data.wall) buildWall();
+  $('endPill').textContent = TL.endText || 'Download on the App Store';
   // the glow behind the finished picture (nonogram only)
   if (TL.kind === 'nonogram') $('glow').style.background = `radial-gradient(circle at 540px 930px, ${TL.data.accent}55 0%, ${TL.data.accent}00 46%)`;
   render(0);
@@ -349,6 +2173,7 @@ window.render = function (t) {
   ph.style.transform = `translateY(${(1 - pin) * 60}px)`;
   ph.style.display = fe >= 1 ? 'none' : 'block';
   $('pg').innerHTML = SC.html(Math.max(0, t - T.phoneIn));
+  if (wallIcons.length) wallRender(t);
   // caption: the item whose time range holds t, faded in and out
   let cap = null;
   for (const c of TL.caps) if (t >= c.from && t < c.to) cap = c;

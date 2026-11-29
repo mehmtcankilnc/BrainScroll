@@ -3,7 +3,7 @@
 usage: synth.py spec.json outdir
 spec: {"sounds": [{"name": "n60", "kind": "pluck", "midi": 60, "dur": 0.5, "vol": 0.5}, ...],
        "music": {"name": "music", "seconds": 30, "bpm": 96, "root": 57, "mode": "major", "seed": 1, "vol": 0.5}}
-kinds: pluck (marimba-like), chime (bell), whoosh (noise sweep), tick, boop (falling), chord (three chimes), sweep (rising shimmer)
+kinds: pluck (marimba-like), chime (bell), whoosh (noise sweep), tick, boop (falling), chord (three chimes), sweep (rising shimmer), confetti (party popper + paper shower)
 """
 import json
 import sys
@@ -39,6 +39,8 @@ def chime(midi, dur):
     f = hz(midi)
     y = np.zeros_like(t)
     for ratio, amp, dec in [(1, 1, 3.5), (2.76, 0.45, 5.5), (5.4, 0.22, 9), (8.9, 0.1, 14)]:
+        if f * ratio > 12000:                              # above what a phone speaker plays cleanly it only folds back as hiss (aliasing)
+            continue
         y += amp * np.sin(2 * np.pi * f * ratio * t) * np.exp(-dec * t)
     return y * np.minimum(1, t / 0.002)
 
@@ -154,7 +156,40 @@ def sweep(midi, dur):
     return (np.sin(ph) + 0.4 * np.sin(2 * ph)) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 2 * 0.5
 
 
-KINDS = {"pluck": pluck, "chime": chime, "tick": tick, "boop": boop, "pop": pop, "pour": pour, "boom": boom, "boom_soft": boom_soft, "glide": glide, "thunk": thunk, "chord": chord, "sweep": sweep}
+def ping(midi, dur):
+    """A clean glitter note: a pure sine with a soft start and one quiet octave above it. No noise, so nothing hisses."""
+    t = t_axis(dur)
+    f = hz(midi)
+    y = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-8 * t)
+    return y * np.exp(-9 * t) * np.minimum(1, t / 0.004)
+
+
+def confetti(midi, dur):
+    """A party popper, kept clean: a round "pop" (a falling sine and a little soft air), then glitter, small pure notes scattered over a
+    short while and thinning out, with a few notes running up like sparkle. Everything is a smooth sine: no white noise, no clicks."""
+    t = t_axis(dur)
+    n = len(t)
+    y = np.zeros(n)
+    f = 260 * np.exp(-22 * t) + 110
+    y += np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-20 * t) * np.minimum(1, t / 0.004) * 0.9
+    y += lowpass_sweep(rng.standard_normal(n), 1800, 500) * np.exp(-70 * t) * np.minimum(1, t / 0.004) * 0.18   # soft air under the pop, nothing bright
+    scale = [0, 2, 4, 7, 9]                                # major pentatonic: any glitter note sounds right with the next
+    for _ in range(26):
+        st = 0.06 + dur * 0.7 * rng.random() ** 1.6
+        note = midi + 12 + scale[int(rng.integers(0, 5))] + 12 * int(rng.integers(0, 2))
+        p = ping(note, 0.4)
+        s0 = int(st * SR)
+        end = min(n, s0 + len(p))
+        y[s0:end] += p[:end - s0] * rng.uniform(0.10, 0.2) * np.exp(-1.4 * st)
+    for k, semis in enumerate([0, 4, 7, 12, 16]):          # a few notes running up
+        p = ping(midi + 12 + semis, 0.5)
+        s0 = int((0.07 + 0.07 * k) * SR)
+        end = min(n, s0 + len(p))
+        y[s0:end] += p[:end - s0] * 0.22 * np.exp(-0.4 * k)
+    return y
+
+
+KINDS = {"pluck": pluck, "chime": chime, "tick": tick, "boop": boop, "pop": pop, "pour": pour, "boom": boom, "boom_soft": boom_soft, "glide": glide, "thunk": thunk, "chord": chord, "sweep": sweep, "confetti": confetti}
 
 
 def make_sound(s):
