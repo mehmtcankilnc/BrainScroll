@@ -61,3 +61,5 @@ docs/store-assets/video-raw/
 
 tools/reels/.elevenlabs-key
 tools/reels/out/voice-cache/
+
+tools/reels-tracker/

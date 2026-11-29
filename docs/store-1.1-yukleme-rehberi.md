@@ -1,12 +1,12 @@
 # 1.1 mağaza yükleme rehberi
 
-**Durum: HAZIR, yalnız senin onayların ve iki elle deneme kaldı (29 Kasım 2026).** Kod tarafı bitti: tüm test paketi 2131 test, 0 hata; iOS metadata, Android, masaüstü derlemeleri başarılı. Görsel dosyaları hazır; metinler `docs/store-whats-new-1.1.md` içinde.
+**Durum: HAZIR (29 Kasım 2026).** 1.1 derlemesi TestFlight'ta, paylaşım menüsü iPhone'da denendi. Kod tarafı bitti: tüm test paketi 2131 test, 0 hata; iOS metadata, Android, masaüstü derlemeleri başarılı. Görsel dosyaları hazır; metinler `docs/store-whats-new-1.1.md` içinde.
 
 ## Göndermeden önce (kalanlar)
 
 - [x] Test paketi (29 Kasım): tam çalıştırmadaki toplu hatanın kökü `StoreScreenshotsTest`'in JVM dilini değiştirip geri koymamasıydı; üretici artık yalnız `GENERATE_STORE_SHOTS=1` ile çalışıyor. Son tam çalıştırma 2131 testten 1 hata (`ColorSeqUiTest`, eskiden beri rastgele: aynı ışık üst üste gelince örnekleme kaçırıyordu), test sağlamlaştırıldı, tek başına 6/6 geçti. Son tam çalıştırma da yapıldı (29 Kasım): 2131 test, 0 hata.
 - [ ] Kararımız: 1.1'de **iOS'ta uygulama simgesi yok** (Android'de var). Bu değişirse iOS sürüm notu ve "Yenilikler" güncellenir.
-- [ ] iOS paylaşım menüsü TestFlight'ta iPhone'da denenecek (iOS derlemesi yalnız GitHub Actions'ta).
+- [x] iOS paylaşım menüsü TestFlight'ta iPhone'da denendi, çalışıyor (29 Kasım). 1.1 derlemesi TestFlight'ta.
 - [x] Sürüm notu onaylandı (29 Kasım).
 - [x] iOS açıklama cümlesi 1.1'de gerekmiyor (iOS'ta simge yok). İOS simgesi yapılırken seçilecek; seçenekler konuşuldu (gerçek iOS mesajını tanıtan cümle ya da "Simgemi güncelle" düğmesiyle kullanıcının başlattığı akış).
 

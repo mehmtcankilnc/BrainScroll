@@ -6,6 +6,24 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8787", "--directory", "site"],
       "port": 8787
+    },
+    {
+      "name": "reels-tracker",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/reels-tracker/server.mjs"],
+      "port": 5177
+    },
+    {
+      "name": "reels-tracker-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "process.env.PORT='5179'; import('./tools/reels-tracker/server.mjs')"],
+      "port": 5179
+    },
+    {
+      "name": "voice-audition",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/reels/eleven-audition.mjs"],
+      "port": 5178
     }
   ]
 }
