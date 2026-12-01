@@ -3,7 +3,12 @@ package com.mehmtcan.brainscroll.ui.appicon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.mehmtcan.brainscroll.stats.StreakIcon
+import platform.Foundation.NSError
 import platform.UIKit.UIApplication
+// These three belong to a category of UIApplication, so Kotlin/Native offers them as extensions that must be imported one by one.
+import platform.UIKit.alternateIconName
+import platform.UIKit.setAlternateIconName
+import platform.UIKit.supportsAlternateIcons
 
 @Composable
 actual fun rememberPlatformAppIconSwitcher(): AppIconSwitcher? = remember { IosAppIconSwitcher() }.takeIf { it.supported }
@@ -34,7 +39,7 @@ class IosAppIconSwitcher : AppIconSwitcher {
     override fun set(icon: StreakIcon) {
         if (current() == icon) return
         requested = icon
-        UIApplication.sharedApplication.setAlternateIconName(nameOf(icon), { error ->
+        UIApplication.sharedApplication.setAlternateIconName(nameOf(icon), { error: NSError? ->
             // Done (or refused, for example when the player leaves the app at once): the system's answer counts from here on.
             requested = null
             if (error != null) println("App icon change failed: ${error.localizedDescription}")
