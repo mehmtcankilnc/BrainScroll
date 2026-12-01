@@ -31,7 +31,9 @@ class HomeUiTest {
 
         assertTrue(hasAnyText("Bugünün bulmacası", "Today's puzzle"))
         assertTrue(hasAnyText("Akışın", "Your feed"))
-        assertTrue(hasAnyText("Bugün en hızlılar", "Fastest today"))
+        // A player who is not signed in sees the invitation to sign in instead of the fastest of the day (SocialUiTest has the signed-in side).
+        assertEquals(1, onAllNodesWithTag("ranksGateCard").fetchSemanticsNodes().size)
+        assertFalse(hasAnyText("Bugün en hızlılar", "Fastest today"))
         assertTrue(hasAnyText("Akışa başla", "Start your feed"))
         // The game cards are gone: the feed is entered through its tab or the start button.
         assertFalse(hasAnyText("Hemen oyna", "Play now"))
