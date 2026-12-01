@@ -395,6 +395,11 @@ fun AppShell(
                     socialViewModel = socialViewModel,
                     onOpenDaily = { subPage = SubPage.Daily },
                     onOpenRanks = { subPage = SubPage.Ranks },
+                    signIn = RanksSignIn(
+                        canSignInWithApple = viewModel.canSignInWithApple,
+                        onSignInWithGoogle = viewModel::signInWithGoogle,
+                        onSignInWithApple = viewModel::signInWithApple,
+                    ),
                     onOpenFeedEditor = { subPage = SubPage.FeedEditor },
                     onStartFeed = {
                         viewModel.startNewFeed()

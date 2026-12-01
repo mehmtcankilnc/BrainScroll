@@ -39,6 +39,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import brainscroll.shared.generated.resources.tour_daily_text
 import brainscroll.shared.generated.resources.tour_daily_title
+import androidx.compose.ui.platform.LocalDensity
+import brainscroll.shared.generated.resources.tour_hint_text
+import brainscroll.shared.generated.resources.tour_hint_title
 import brainscroll.shared.generated.resources.tour_feed_text
 import brainscroll.shared.generated.resources.tour_feed_title
 import kotlinx.coroutines.delay
@@ -78,7 +81,14 @@ import brainscroll.shared.generated.resources.home_daily_title
 import brainscroll.shared.generated.resources.home_fastest_all
 import brainscroll.shared.generated.resources.home_fastest_empty
 import brainscroll.shared.generated.resources.home_fastest_failed
-import brainscroll.shared.generated.resources.home_fastest_sign_in
+import brainscroll.shared.generated.resources.home_ranks_gate_text
+import brainscroll.shared.generated.resources.home_ranks_gate_title
+import brainscroll.shared.generated.resources.sign_in_apple
+import brainscroll.shared.generated.resources.sign_in_google
+import com.mehmtcan.brainscroll.ui.components.AppleSignInButton
+import com.mehmtcan.brainscroll.ui.components.GoogleSignInButton
+import com.mehmtcan.brainscroll.ui.components.LineIcon
+import com.mehmtcan.brainscroll.ui.social.RanksSignIn
 import brainscroll.shared.generated.resources.home_fastest_title
 import brainscroll.shared.generated.resources.confirm_cancel
 import brainscroll.shared.generated.resources.home_continue_feed
@@ -131,6 +141,9 @@ import com.mehmtcan.brainscroll.ui.theme.Radius
 import com.mehmtcan.brainscroll.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
+/** How much of a card the tour lights: its title row. */
+private val TOUR_STRIP = 56.dp
+
 /** Number of players the "fastest today" preview shows. */
 private const val PREVIEW_ROWS = 3
 
@@ -151,6 +164,8 @@ fun HomeScreen(
     onStartFeed: () -> Unit,
     onContinueFeed: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The sign-in choices; a guest gets them in the card that takes the place of the tables. Null: no card. */
+    signIn: RanksSignIn? = null,
 ) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
@@ -238,7 +253,10 @@ fun HomeScreen(
         }
 
         // --- Fastest today ---
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        if (social.access == Access.Anonymous && signIn != null) {
+            // The tables are for signed-in players only: a guest sees no table at all, just the way in.
+            RanksGateCard(signIn)
+        } else Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 BasicText(
                     text = if (dailyGame.game == GameKind.Word) stringResource(Res.string.home_fastest_title) + " · " + wordLanguage.name
@@ -248,22 +266,19 @@ fun HomeScreen(
                 )
                 Chip(text = stringResource(Res.string.home_fastest_all), textColor = colors.textPrimary, onClick = onOpenRanks)
             }
-            // The call to sign in comes before the rows, high on the page, not as the last line against the tab bar.
-            if (social.access == Access.Anonymous) {
-                BasicText(
-                    text = stringResource(Res.string.home_fastest_sign_in),
-                    style = type.caption.copy(color = colors.textSoft),
-                )
-            }
             FastestPreview(preview.rows.take(PREVIEW_ROWS), preview.loading, preview.failed, dailyGame.game)
         }
         Spacer(Modifier.height(Spacing.xl))
     }
     tourStep?.let { step ->
-        val inBox = { b: Rect? -> b?.translate(-rootOrigin) }
+        // Only the title strip of a card is lit: the cards say what they are themselves, the tour says what they do not.
+        val strip = with(LocalDensity.current) { TOUR_STRIP.toPx() }
+        val inBox = { b: Rect? -> b?.translate(-rootOrigin)?.let { Rect(it.left, it.top, it.right, it.top + minOf(it.height, strip)) } }
         val stops = listOf(
             TourStop(inBox(dailyBounds), stringResource(Res.string.tour_daily_title), stringResource(Res.string.tour_daily_text)),
             TourStop(inBox(feedBounds), stringResource(Res.string.tour_feed_title), stringResource(Res.string.tour_feed_text)),
+            // The hint belongs to the puzzle pages, not to this one: nothing is lit.
+            TourStop(null, stringResource(Res.string.tour_hint_title), stringResource(Res.string.tour_hint_text)),
         )
         TourOverlay(stops, step, onNext = { tourStep = if (step < stops.lastIndex) step + 1 else null }, onSkip = { tourStep = null })
     }
@@ -517,6 +532,35 @@ private fun FeedCard(
 @Composable
 private fun FeedButton(text: String, onClick: () -> Unit, emphasized: Boolean, modifier: Modifier = Modifier) {
     if (emphasized) AppButton(text, onClick, modifier, primary = true) else AppOutlinedButton(text, onClick, modifier)
+}
+
+/** What a guest sees where the tables would be: a loud card that asks for the sign-in the tables need, with the buttons in it. */
+@Composable
+private fun RanksGateCard(signIn: RanksSignIn) {
+    val colors = BrainScrollTheme.colors
+    val type = BrainScrollTheme.typography
+    Column(
+        modifier = Modifier
+            .testTag("ranksGateCard")
+            .fillMaxWidth()
+            .background(lerp(colors.bgSurface, colors.accent, 0.14f), Radius.card)
+            .border(1.5.dp, colors.accent.copy(alpha = 0.6f), Radius.card)
+            .padding(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            LineIcon(LineIcon.Trophy, colors.accent, size = 32.dp)
+            BasicText(
+                text = stringResource(Res.string.home_ranks_gate_title),
+                style = type.title.copy(color = colors.textPrimary),
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+        }
+        BasicText(stringResource(Res.string.home_ranks_gate_text), style = type.body.copy(color = colors.textSoft))
+        // Apple first and filled, Google under it and a step quieter: the order and weight players know from other apps.
+        if (signIn.canSignInWithApple) AppleSignInButton(stringResource(Res.string.sign_in_apple), signIn.onSignInWithApple, Modifier.testTag("signInApple"))
+        GoogleSignInButton(stringResource(Res.string.sign_in_google), signIn.onSignInWithGoogle, Modifier.testTag("signInGoogle"))
+    }
 }
 
 /** The first few rows of today's speed table. No surface: the rows sit on the page, set apart by hairlines. */

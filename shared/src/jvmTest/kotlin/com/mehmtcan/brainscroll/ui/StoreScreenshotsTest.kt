@@ -74,6 +74,13 @@ import com.mehmtcan.brainscroll.ui.motion.LocalReduceMotion
 import com.mehmtcan.brainscroll.ui.theme.BrainScrollTheme
 import java.io.File
 import java.util.Locale
+import brainscroll.shared.generated.resources.Res
+import brainscroll.shared.generated.resources.back
+import brainscroll.shared.generated.resources.home_fastest_all
+import brainscroll.shared.generated.resources.tab_feed
+import brainscroll.shared.generated.resources.tab_home
+import brainscroll.shared.generated.resources.tab_profile
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image as SkiaImage
@@ -108,20 +115,29 @@ class StoreScreenshotsTest {
         cloud: TestCloud = TestCloud(),
         levelledGames: Set<GameKind> = emptySet(),
         history: Boolean = false,
+        dailyGame: (Long) -> GameKind = { GameKind.Word },
         prepare: ComposeUiTest.() -> Unit = {},
     ): ImageBitmap {
-        Locale.setDefault(Locale.forLanguageTag(language))
+        Locale.setDefault(Locale.forLanguageTag(if (language == "pt") "pt-BR" else language))
+        // The tabs and links have names of this language: the test helpers look for them too.
+        otherLanguageLabels = kotlinx.coroutines.runBlocking {
+            mapOf(
+                "Feed" to getString(Res.string.tab_feed), "Profile" to getString(Res.string.tab_profile), "Home" to getString(Res.string.tab_home),
+                "See all" to getString(Res.string.home_fastest_all), "Back" to getString(Res.string.back),
+            )
+        }
         System.setProperty("brainscroll.database", if (history) seededDatabase().path else ":memory:")
         var shot: ImageBitmap? = null
         try {
             runDesktopComposeUiTest(width * 3 + 100, height * 3 + 100) {
-                start(cloud, games = games, openFeed = false, levelledGames = levelledGames, screen = width to height, density = 3f, reduceMotion = true, topInset = statusBar)
+                start(cloud, games = games, openFeed = false, levelledGames = levelledGames, screen = width to height, density = 3f, reduceMotion = true, topInset = statusBar, dailyGame = dailyGame)
                 waitForIdle()
                 prepare()
                 waitForIdle()
                 shot = onRoot().captureToImage()
             }
         } finally {
+            otherLanguageLabels = emptyMap()
             System.clearProperty("brainscroll.database")
         }
         return shot!!
@@ -291,16 +307,31 @@ class StoreScreenshotsTest {
     }
 
     // Common names of the language of the picture; the third is the player.
-    private fun names(language: String) =
-        if (language == "tr") listOf("kaan", "elif", "mehmet", "arda", "zeynep", "emre", "ela")
-        else listOf("liam", "emma", "matt", "noah", "olivia", "james", "ava")
+    private fun names(language: String) = when (language) {
+        "tr" -> listOf("kaan", "elif", "mehmet", "arda", "zeynep", "emre", "ela")
+        "es" -> listOf("pablo", "lucia", "carlos", "sofia", "diego", "marta", "elena")
+        "fr" -> listOf("lucas", "emma", "hugo", "jade", "louis", "lea", "jules")
+        "pt" -> listOf("pedro", "julia", "lucas", "bia", "gabriel", "laura", "davi")
+        "de" -> listOf("lukas", "emma", "jonas", "mia", "leon", "anna", "finn")
+        "it" -> listOf("luca", "giulia", "marco", "sofia", "matteo", "chiara", "enzo")
+        else -> listOf("liam", "emma", "matt", "noah", "olivia", "james", "ava")
+    }
+
+    // The table of One Line, the daily puzzle: the number is the stars (3 at most) and the time.
+    private fun lineTableFor(language: String): List<DailyRow> {
+        val n = names(language)
+        return listOf(
+            DailyRow(1, n[0], 3, 41_200), DailyRow(2, n[1], 3, 48_700), DailyRow(3, n[2], 3, 55_900, isMe = true),
+            DailyRow(4, n[3], 2, 61_400), DailyRow(5, n[4], 2, 70_300),
+        )
+    }
 
     private fun memberCloud(language: String, withFriends: Boolean = false): TestCloud {
         val n = names(language)
         return TestCloud(
             account = FakeAccountService(AccountState.SignedIn("user-1", AccountState.SignedIn.Kind.Google, "${n[2]}@example.com")),
             social = FakeSocialApi(
-                member = true, username = n[2], speedToday = tableFor(language),
+                member = true, username = n[2], speedToday = tableFor(language), gameToday = lineTableFor(language),
                 streaksCurrent = listOf(StreakRow(1, n[1], 41), StreakRow(2, n[0], 28), StreakRow(3, n[2], 12)),
                 // The profile of the last picture shows the friends card with friends in it (five: four faces and "+1").
                 friendsState = if (withFriends) FriendsState(friends = listOf(n[0], n[1], n[3], n[4], n[5])) else FriendsState(),
@@ -339,6 +370,52 @@ class StoreScreenshotsTest {
             6 to "Arkadaşlarını geç,\nsıralamada yüksel.",
             7 to "Serini\ncanlı tut.",
         ),
+        // Written for each language, not translated word for word. The register is the one of the app's texts (tú, tu, du, você).
+        "es" to mapOf(
+            1 to "Menos doomscroll,\nmás brainscroll.",
+            2 to "37 juegos.\nUn feed sin fin.",
+            3 to "El mismo puzle.\n¿Quién es más rápido?",
+            4 to "¿Atascado? Una pista\nque explica el porqué.",
+            5 to "¿Fácil, medio o\nque derrite el cerebro?",
+            6 to "Gana a tus amigos.\nSube en la clasificación.",
+            7 to "Mantén viva\ntu racha.",
+        ),
+        "fr" to mapOf(
+            1 to "Moins de doomscroll,\nplus de brainscroll.",
+            2 to "37 jeux.\nUn feed sans fin.",
+            3 to "Même puzzle.\nQui est le plus rapide ?",
+            4 to "Bloqué ? Un indice\nqui explique pourquoi.",
+            5 to "Facile, moyen ou\ncerveau en fusion ?",
+            6 to "Bats tes amis.\nGrimpe au classement.",
+            7 to "Garde ta série\nen vie.",
+        ),
+        "pt" to mapOf(
+            1 to "Menos doomscroll,\nmais brainscroll.",
+            2 to "37 jogos.\nUm feed sem fim.",
+            3 to "O mesmo desafio.\nQuem é mais rápido?",
+            4 to "Travou? Uma dica\nque explica o porquê.",
+            5 to "Fácil, médio ou\nderrete-cérebro?",
+            6 to "Vença seus amigos.\nSuba na classificação.",
+            7 to "Mantenha sua\nsequência viva.",
+        ),
+        "de" to mapOf(
+            1 to "Weniger Doomscroll,\nmehr Brainscroll.",
+            2 to "37 Spiele.\nEin endloser Feed.",
+            3 to "Dasselbe Rätsel.\nWer ist am schnellsten?",
+            4 to "Festgefahren? Ein Tipp,\nder erklärt, warum.",
+            5 to "Leicht, mittel oder\nhirnschmelzend?",
+            6 to "Schlag deine Freunde.\nSteig in der Rangliste auf.",
+            7 to "Halte deine\nSerie am Leben.",
+        ),
+        "it" to mapOf(
+            1 to "Meno doomscroll,\npiù brainscroll.",
+            2 to "37 giochi.\nUn feed senza fine.",
+            3 to "Stesso puzzle.\nChi è il più veloce?",
+            4 to "Bloccato? Un indizio\nche spiega il perché.",
+            5 to "Facile, medio o\ncervello in tilt?",
+            6 to "Batti i tuoi amici.\nScala la classifica.",
+            7 to "Mantieni viva\nla tua serie.",
+        ),
     )
 
     private fun screenFor(language: String, n: Int, level: String = "Medium"): ImageBitmap = when (n) {
@@ -349,7 +426,7 @@ class StoreScreenshotsTest {
             waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("editorList").fetchSemanticsNodes().isNotEmpty() }
         }
         // The home page: today's puzzle, the streak and the fastest players of today.
-        3 -> appScreen(language, allGames, memberCloud(language), history = true) {
+        3 -> appScreen(language, allGames, memberCloud(language), history = true, dailyGame = { GameKind.Line }) {
             waitUntil(timeoutMillis = 10_000) { hasAnyText(names(language)[0]) }
         }
         // A hint on a sudoku: the ring and the reason.
@@ -358,7 +435,22 @@ class StoreScreenshotsTest {
             waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("sudokuCell").fetchSemanticsNodes().isNotEmpty() }
             onAllNodesWithTag("guideButton")[0].performClick()
             waitUntil(timeoutMillis = 60_000) { onAllNodesWithTag("guideBanner").fetchSemanticsNodes().isNotEmpty() }
-            mainClock.advanceTimeBy(500)
+            // Long sentences (Spanish, German, Portuguese, Italian) need the banner to finish growing before the picture is taken: wait until
+            // its height has stayed the same for a while (it grows with real time too, so only the test clock is not enough).
+            var previous = -1
+            var stable = 0
+            for (i in 0 until 80) {
+                mainClock.advanceTimeBy(100)
+                waitForIdle()
+                Thread.sleep(40)
+                val h = onNodeWithTag("guideBanner").fetchSemanticsNode().size.height
+                if (h == previous) {
+                    if (++stable >= 5) break
+                } else {
+                    stable = 0
+                    previous = h
+                }
+            }
         }
         // The second step of the editor: the level, set to the middle (the easy and hard mascots are added beside it in the picture).
         5 -> appScreen(language, allGames, levelledGames = LEVELLED_GAMES) {
@@ -416,4 +508,49 @@ class StoreScreenshotsTest {
     @Test fun tr5() = shot("tr", 5)
     @Test fun tr6() = shot("tr", 6)
     @Test fun tr7() = shot("tr", 7)
+    @Test fun esEasy() = levelShot("es", "Easy")
+    @Test fun esHard() = levelShot("es", "Hard")
+    @Test fun es1() = shot("es", 1)
+    @Test fun es2() = shot("es", 2)
+    @Test fun es3() = shot("es", 3)
+    @Test fun es4() = shot("es", 4)
+    @Test fun es5() = shot("es", 5)
+    @Test fun es6() = shot("es", 6)
+    @Test fun es7() = shot("es", 7)
+    @Test fun frEasy() = levelShot("fr", "Easy")
+    @Test fun frHard() = levelShot("fr", "Hard")
+    @Test fun fr1() = shot("fr", 1)
+    @Test fun fr2() = shot("fr", 2)
+    @Test fun fr3() = shot("fr", 3)
+    @Test fun fr4() = shot("fr", 4)
+    @Test fun fr5() = shot("fr", 5)
+    @Test fun fr6() = shot("fr", 6)
+    @Test fun fr7() = shot("fr", 7)
+    @Test fun ptEasy() = levelShot("pt", "Easy")
+    @Test fun ptHard() = levelShot("pt", "Hard")
+    @Test fun pt1() = shot("pt", 1)
+    @Test fun pt2() = shot("pt", 2)
+    @Test fun pt3() = shot("pt", 3)
+    @Test fun pt4() = shot("pt", 4)
+    @Test fun pt5() = shot("pt", 5)
+    @Test fun pt6() = shot("pt", 6)
+    @Test fun pt7() = shot("pt", 7)
+    @Test fun deEasy() = levelShot("de", "Easy")
+    @Test fun deHard() = levelShot("de", "Hard")
+    @Test fun de1() = shot("de", 1)
+    @Test fun de2() = shot("de", 2)
+    @Test fun de3() = shot("de", 3)
+    @Test fun de4() = shot("de", 4)
+    @Test fun de5() = shot("de", 5)
+    @Test fun de6() = shot("de", 6)
+    @Test fun de7() = shot("de", 7)
+    @Test fun itEasy() = levelShot("it", "Easy")
+    @Test fun itHard() = levelShot("it", "Hard")
+    @Test fun it1() = shot("it", 1)
+    @Test fun it2() = shot("it", 2)
+    @Test fun it3() = shot("it", 3)
+    @Test fun it4() = shot("it", 4)
+    @Test fun it5() = shot("it", 5)
+    @Test fun it6() = shot("it", 6)
+    @Test fun it7() = shot("it", 7)
 }

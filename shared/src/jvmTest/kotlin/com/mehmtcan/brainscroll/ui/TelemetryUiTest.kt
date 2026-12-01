@@ -87,7 +87,8 @@ class TelemetryUiTest {
         openProfilePage("Ayarlar", "Settings")
         onNodeWithTag("privacySwitch").performClick()
         waitForIdle()
-        openTab("Sıralama", "Ranks")
-        waitUntil(timeoutMillis = 15_000) { cloud.telemetry.events.any { it.props["tab"] == "ranks" } }
+        // (The ranks page is not for a guest, who is the player here: the daily page is counted instead.)
+        openTab("Günlük", "Daily")
+        waitUntil(timeoutMillis = 15_000) { cloud.telemetry.events.any { it.props["tab"] == "daily" } }
     }
 }

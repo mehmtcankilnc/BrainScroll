@@ -38,8 +38,8 @@ private val GoogleEdge = Color(0xFF8E918F)
 private val GoogleInk = Color(0xFFE3E3E3)
 
 /**
- * The drawn version of the Apple button, for the platforms that are not Apple's own. On iOS the app shows the button of the system
- * instead (see AppleSignInButton): Apple's guidelines ask for its own logo artwork, which a drawn mark is not.
+ * The drawn Apple button, used on every platform. iOS used to show the system's button, but its title follows the phone's language
+ * from app start, not the language chosen in the app (see AppleSignInButton.ios.kt).
  */
 @Composable
 internal fun DrawnAppleSignInButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

@@ -60,17 +60,17 @@ class SocialUiTest {
     )
 
     @Test
-    fun anAnonymousPlayerSeesTheTableAndAnInvitationToSignIn() = runComposeUiTest {
+    fun anAnonymousPlayerSeesNoTableOnlyALoudInvitationToSignIn() = runComposeUiTest {
         val cloud = cloud(member = false) { speedToday = table.map { it.copy(isMe = false) } }
-        openRanks(cloud)
-        waitForText("alice")
+        start(cloud)
+        goHome()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranksGateCard").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("ranksGateCard").performScrollTo()
         snap("20_ranks_anonymous")
 
-        assertTrue(hasAnyText("alice") && hasAnyText("bob"))
-        assertTrue(hasAnyText("2 tahmin", "2 guesses"), "the guesses are shown")
-        assertTrue(hasAnyText("00:30"), "and the time")
+        assertFalse(hasAnyText("alice") || hasAnyText("bob"), "a guest sees no table")
+        assertFalse(hasAnyText("Tümü", "See all"), "and there is no way into the ranks page")
         assertTrue(hasAnyText("Google ile devam et", "Continue with Google"))
-        assertFalse(hasAnyText("Herkes", "Everyone"), "no everyone/friends filter for anonymous players")
     }
 
     @Test
@@ -235,7 +235,7 @@ class SocialUiTest {
 
     @Test
     fun offlineShowsAMessageAndARetryButton() = runComposeUiTest {
-        val cloud = cloud(member = false) { failure = SocialException.Offline() }
+        val cloud = cloud(member = true, username = "carol") { failure = SocialException.Offline() }
         openRanks(cloud)
         waitForText("Tablo yüklenemedi", "The table can't be loaded")
         snap("26_ranks_offline")

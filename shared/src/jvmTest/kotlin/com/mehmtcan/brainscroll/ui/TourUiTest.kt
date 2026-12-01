@@ -16,18 +16,23 @@ class TourUiTest {
     private fun androidx.compose.ui.test.ComposeUiTest.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     @Test
-    fun aFirstStartShowsTheOpeningThenATwoStopTour() = runComposeUiTest {
+    fun aFirstStartShowsTheOpeningThenAThreeStopTour() = runComposeUiTest {
         start(openFeed = false, intro = true)
         assertTrue(has("splash"), "the opening animation covers the app first")
         waitUntil(timeoutMillis = 10_000) { !has("splash") }
         waitUntil(timeoutMillis = 10_000) { has("tour") }
-        assertTrue(hasAnyText("Günün bulmacası", "Today's puzzle"))
+        assertTrue(hasAnyText("Her gün uğra", "Come back every day"))
         snap("14_tour_daily")
 
         onNodeWithTag("tourNext").performClick()
         waitForIdle()
-        assertTrue(hasAnyText("Senin akışın", "Your feed"))
+        assertTrue(hasAnyText("Yukarı kaydır, devam et", "Swipe up, play on"))
         snap("14_tour_feed")
+
+        onNodeWithTag("tourNext").performClick()
+        waitForIdle()
+        assertTrue(hasAnyText("Takıldın mı? Ampule bak", "Stuck? Find the light bulb"))
+        snap("14_tour_hint")
         // The last stop has no skip: it is the end.
         assertEquals(false, has("tourSkip"))
         onNodeWithTag("tourNext").performClick()

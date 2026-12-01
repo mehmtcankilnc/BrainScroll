@@ -67,7 +67,7 @@ fun TourOverlay(stops: List<TourStop>, step: Int, onNext: () -> Unit, onSkip: ()
         val height = with(density) { maxHeight.toPx() }
         val target = stop.target
         Canvas(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
-            drawRect(Color.Black.copy(alpha = 0.74f))
+            drawRect(Color.Black.copy(alpha = 0.66f))
             if (target != null) {
                 val pad = 6.dp.toPx()
                 val topLeft = Offset(target.left - pad, target.top - pad)
@@ -91,17 +91,17 @@ fun TourOverlay(stops: List<TourStop>, step: Int, onNext: () -> Unit, onSkip: ()
             .fillMaxWidth()
             .background(colors.bgSurface, Radius.card)
             .border(1.dp, colors.borderStrong, Radius.card)
-            .padding(Spacing.lg)
-        Column(card, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md)
+        Column(card, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                BasicText(stop.title, style = type.title.copy(color = colors.textPrimary), modifier = Modifier.weight(1f))
+                BasicText(stop.title, style = type.heading.copy(color = colors.textPrimary), modifier = Modifier.weight(1f))
                 BasicText(stringResource(Res.string.tour_step, step + 1, stops.size), style = type.caption.copy(color = colors.textSoft), maxLines = 1)
             }
             BasicText(stop.text, style = type.body.copy(color = colors.textSecondary))
-            Row(Modifier.fillMaxWidth().padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (!last) AppTextButton(stringResource(Res.string.tour_skip), onSkip, Modifier.testTag("tourSkip"))
                 Spacer(Modifier.weight(1f))
-                AppButton(stringResource(if (last) Res.string.tour_done else Res.string.tour_next), onNext, Modifier.width(140.dp).testTag("tourNext"), primary = true)
+                AppButton(stringResource(if (last) Res.string.tour_done else Res.string.tour_next), onNext, Modifier.width(120.dp).testTag("tourNext"), primary = true)
             }
         }
     }

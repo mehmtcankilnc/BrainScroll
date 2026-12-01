@@ -213,6 +213,14 @@ internal fun ComposeUiTest.switchToEnglish() {
     }
 }
 
+/**
+ * The same texts in another language, by their English text ("Home" -> "Inicio"). Empty in a normal run: the tests look for Turkish and
+ * English texts. The store picture generator fills it for the language it draws, so the helpers below find tabs and links there too.
+ */
+internal var otherLanguageLabels: Map<String, String> = emptyMap()
+
+private fun withOtherLanguage(texts: List<String>): List<String> = texts + texts.mapNotNull { otherLanguageLabels[it] }
+
 /** Opens a bottom tab. The label follows the device language, so the Turkish and English names are both given. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.openTab(turkish: String, english: String) {
@@ -230,8 +238,9 @@ internal fun ComposeUiTest.openTab(turkish: String, english: String) {
         }
     }
     // The feed and the pages have no tab bar: first go back to where it is.
-    if (onAllNodesWithText(turkish).fetchSemanticsNodes().isEmpty() && onAllNodesWithText(english).fetchSemanticsNodes().isEmpty()) goHome()
-    val label = if (onAllNodesWithText(turkish).fetchSemanticsNodes().isNotEmpty()) turkish else english
+    val labels = withOtherLanguage(listOf(turkish, english))
+    if (labels.none { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }) goHome()
+    val label = labels.firstOrNull { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } ?: english
     // The profile page has a heading with the same word as its tab: the tab bar is the last of them.
     onAllNodesWithText(label).onLast().performClick()
 }
@@ -272,14 +281,14 @@ internal fun ComposeUiTest.expandStats(tag: String) {
 /** Back out of the feed or a page to a tab, then to the home tab. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.goHome() {
-    for (description in listOf("Geri", "Back", "Ana Sayfa", "Home")) {
+    for (description in withOtherLanguage(listOf("Geri", "Back", "Ana Sayfa", "Home"))) {
         if (onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()) {
             onAllNodesWithContentDescription(description)[0].performClick()
             waitForIdle()
             break
         }
     }
-    for (label in listOf("Ana Sayfa", "Home")) {
+    for (label in withOtherLanguage(listOf("Ana Sayfa", "Home"))) {
         if (onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()) {
             onAllNodesWithText(label)[0].performClick()
             waitForIdle()
@@ -301,7 +310,7 @@ internal fun ComposeUiTest.hasAnyText(vararg texts: String) = texts.any {
 /** Clicks the first of the texts that is on screen (exact match). */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.clickAny(vararg texts: String) {
-    val text = texts.first { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+    val text = withOtherLanguage(texts.toList()).first { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
     onNodeWithText(text).performClick()
 }
 

@@ -380,6 +380,14 @@ fun ProfileScreen(
     val named = (account as? AccountState.SignedIn)?.let { it.kind != AccountState.SignedIn.Kind.Anonymous } == true
     // Signing in worked: the sheet has done its job.
     LaunchedEffect(named) { if (named) signInSheet = false }
+    val askSignIn = {
+        when {
+            // Where Apple is offered too (iOS) there is a choice to make: the sheet. Where only Google is, go straight to it.
+            signIn == null -> onOpen(ProfileTarget.Settings)
+            signIn.canSignInWithApple -> signInSheet = true
+            else -> signIn.onSignInWithGoogle()
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -396,14 +404,7 @@ fun ProfileScreen(
                 StoreButton()
             }
             ProfileHeader(account, username, onPro)
-            if (!named) SignInCard(offline = account !is AccountState.SignedIn) {
-                when {
-                    // Where Apple is offered too (iOS) there is a choice to make: the sheet. Where only Google is, go straight to it.
-                    signIn == null -> onOpen(ProfileTarget.Settings)
-                    signIn.canSignInWithApple -> signInSheet = true
-                    else -> signIn.onSignInWithGoogle()
-                }
-            } else {
+            if (!named) SignInCard(offline = account !is AccountState.SignedIn, onSignIn = askSignIn) else {
                 // A guest has one card (above) for both: keeping the games and playing with friends need the same sign-in.
                 FriendsCard(friends, inviteCode, onOpenFriends = { onOpen(ProfileTarget.Friends) })
             }
@@ -449,7 +450,10 @@ fun ProfileScreen(
                     stringResource(Res.string.profile_favorites_hint),
                     value = profile.favorites.size.takeIf { it > 0 }?.toString(),
                 ) { onOpen(ProfileTarget.Favorites) }
-                ProfileRow(LineIcon.Trophy, stringResource(Res.string.tab_ranks), stringResource(Res.string.profile_ranks_hint), last = true) { onOpen(ProfileTarget.Ranks) }
+                ProfileRow(LineIcon.Trophy, stringResource(Res.string.tab_ranks), stringResource(Res.string.profile_ranks_hint), last = true) {
+                    // The tables are for signed-in players: a guest is asked to sign in instead of seeing them.
+                    if (named || account !is AccountState.SignedIn) onOpen(ProfileTarget.Ranks) else askSignIn()
+                }
             }
             ProfileGroup(stringResource(Res.string.profile_section_social)) {
                 if (showAppIcon) {
