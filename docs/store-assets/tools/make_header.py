@@ -18,7 +18,15 @@ FONT = os.path.join(ROOT, 'shared', 'src', 'commonMain', 'composeResources', 'fo
 OUTD = os.path.join(STORE, 'header')
 os.makedirs(OUTD, exist_ok=True)
 INK = (20, 17, 10, 255)
-LINES = {'en': ('Less doomscroll,', 'more brainscroll.'), 'tr': ('Daha az doomscroll,', 'daha çok brainscroll.')}[LANG]
+LINES = {
+    'en': ('Less doomscroll,', 'more brainscroll.'),
+    'tr': ('Daha az doomscroll,', 'daha çok brainscroll.'),
+    'es': ('Menos doomscroll,', 'más brainscroll.'),
+    'fr': ('Moins de doomscroll,', 'plus de brainscroll.'),
+    'pt': ('Menos doomscroll,', 'mais brainscroll.'),
+    'de': ('Weniger Doomscroll,', 'mehr Brainscroll.'),
+    'it': ('Meno doomscroll,', 'più brainscroll.'),
+}[LANG]
 
 # the pictures of nine games (the same ones as in the feed editor, drawn big by StoreThumbsExportTest)
 GAMES = ['tubes', 'blockout', 'colorflow', 'codebreaker', 'rectangles', 'cubefold', 'fruitmath', 'word_' + LANG, 'memory']

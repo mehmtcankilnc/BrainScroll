@@ -88,6 +88,26 @@ Play görselleri ve YouTube banner'ı: `python docs/store-assets/tools/make_play
 
 **7. görsel (profil)** 1.1'de arkadaş kartıyla çizilir (5 arkadaş: dört yüz ve "+1", "+ Ekle"); büyütülen kutu seri kutuları (`make_screenshots_popout.py`, `7_streak.png` satırı). Yalnız 1. ve 7. görseller ile iki video ve header yenilendi; diğer görseller aynı.
 
+## Yeni diller: ES, FR, PT, DE, IT (2026-12-01)
+
+Ekran görüntüleri (7'şer), header (iki boyut) ve Play feature graphic beş dil için üretildi; videolar için ham kayıtlar bekleniyor (iPhone'dan, bkz. `video-raw/CEKIM-REHBERI.md`). Başlıkların hepsi o dil için yazıldı (çeviri değil, uygulamanın "sen" biçimine ve terimlerine uyumlu).
+
+```
+$env:GENERATE_STORE_SHOTS=1
+./gradlew :shared:jvmTest --tests "*StoreScreenshotsTest.es*"   # fr, pt, de, it aynı biçimde; Gradle filtresi yalnız * destekler
+python docs/store-assets/tools/make_screenshots_popout.py es fr pt de it   # argümansız çalışırsa yalnız en ve tr
+$env:GENERATE_STORE_THUMBS=1; ./gradlew :shared:jvmTest --tests "*StoreThumbsExportTest*"   # tools/thumbs/thumb_word_<dil>.png için
+python docs/store-assets/tools/make_header.py es                  # header, her dil için ayrı
+python docs/store-assets/tools/make_play_assets.py es             # feature graphic (+ YouTube banner ve simge; banner istenmeyebilir)
+python docs/store-assets/tools/build_video.py es                  # ham kayıtlar `video-raw/es/` içindeyken
+```
+
+- Üretici test dile göre yerel adlar ve sekme adlarıyla çizer (`otherLanguageLabels`, `names()`); başlıklar `headlines` içinde, header başlığı `make_header.py` `LINES`, video başlıkları `build_video.py` `HEAD`.
+- **3. görsel** günün bulmacasını Tek Çizgi olarak çizer (günlük kart yıldızlı tabloyla); eskiden test varsayılanı olarak kelime bulmacası görünüyordu, EN ve TR yeniden üretilerek düzeltildi (2026-12-01). EN 4. görsel de bayat Türkçe cümleyi taşıyordu, yenilendi.
+- **4. görsel** (ipucu): üç satırlık cümleler için büyütülmüş kartın kutusu uzatıldı (`make_screenshots_popout.py`, `en` ve `tr` dışında 1138'e kadar). Test, kutu boyunu bekleyen bir döngü içerir ama çok testli koşuda kartın kırpılması popout kutusundan gelir, test zamanlamasından değil.
+- Rastgele tahtalar ve saat geri sayımı (1., 2., 5., 6. görsel) her üretimde değişir; yalnız gerçekten değişmesi gereken görselleri yeniden üret ve ötekileri git'te bırak.
+- **Videolar:** `build_video.py` yeni diller için kesim noktalarını ham kaydın süresinden kendisi çıkarır (her sahne İngilizce sürümün süresine hızlandırılır, feed ve günlük sahnenin son saniyeleri normal hızda kalır); toplam 29 sn civarı. Deneme için `BS_RAW` (ham kayıt klasörü) ve `BS_OUT` (çıktı klasörü) ortam değişkenleri kullanılabilir, mağaza klasörlerine dokunmaz. Düzen, Almanca başlıklarla İngilizce kayıtlar üzerinden denendi: başlıklar sığıyor.
+
 ## Bilinen küçük noktalar
 
 - Sıralama sahnesinde kayıttaki hesabın adı ve diğer oyuncu adları görünür (ekran görüntülerindeki gibi değiştirilmedi).

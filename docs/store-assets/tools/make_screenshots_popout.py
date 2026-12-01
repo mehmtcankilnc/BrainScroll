@@ -46,13 +46,19 @@ def pop(img, src, box, s, centre):
     return base.convert('RGB')
 
 
-for lang in ('en', 'tr'):
+import sys
+
+# python make_screenshots_popout.py [lang ...]   (no language: en and tr; the other languages are named on purpose)
+for lang in (sys.argv[1:] or ('en', 'tr')):
     out = os.path.join(DST, lang)
     os.makedirs(out, exist_ok=True)
     for name, pops in POPS.items():
         img = Image.open(os.path.join(SRC, lang, name)).convert('RGB')
         assert img.size == (1320, 2868), img.size
         for srcname, box, sc, c in pops:
+            if srcname == '4_hint.png' and lang not in ('en', 'tr'):
+                # the hint sentence of the other languages is longer: three lines, not two
+                box = (box[0], box[1], box[2], 1138)
             src = Image.open(os.path.join(SRC, lang, srcname)).convert('RGB')
             img = pop(img, src, box, sc, c)
         res = img.resize((1206, 2622), Image.LANCZOS)

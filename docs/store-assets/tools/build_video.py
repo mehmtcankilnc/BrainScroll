@@ -19,12 +19,13 @@ LANG = sys.argv[1] if len(sys.argv) > 1 else 'en'
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(STORE))
-RAW = os.path.join(STORE, 'video-raw', LANG)
+RAW = os.environ.get('BS_RAW') or os.path.join(STORE, 'video-raw', LANG)
 MASCOT = os.path.join(HERE, 'mascot')
 FONT = os.path.join(ROOT, 'shared', 'src', 'commonMain', 'composeResources', 'font', 'nunito_bold.ttf')
-OUT_ROUGH = os.path.join(STORE, 'video', 'alt', f'brainscroll_rough-cut_{LANG}.mp4')
-OUT_PREVIEW = os.path.join(STORE, 'video', 'app-preview', f'brainscroll_app-preview_{LANG}_886x1920.mp4')
-OUT_CARD = os.path.join(STORE, 'video', 'search-card', f'brainscroll_search-card_{LANG}_1920x1280.mp4')
+OUTBASE = os.environ.get('BS_OUT') or os.path.join(STORE, 'video')
+OUT_ROUGH = os.path.join(OUTBASE, 'alt', f'brainscroll_rough-cut_{LANG}.mp4')
+OUT_PREVIEW = os.path.join(OUTBASE, 'app-preview', f'brainscroll_app-preview_{LANG}_886x1920.mp4')
+OUT_CARD = os.path.join(OUTBASE, 'search-card', f'brainscroll_search-card_{LANG}_1920x1280.mp4')
 WORK = tempfile.mkdtemp(prefix='bs-video-')
 for p in (OUT_ROUGH, OUT_PREVIEW, OUT_CARD):
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -33,7 +34,7 @@ FPS, XF = 30, 0.3
 INK = (20, 17, 10, 255)
 
 # The six scenes: feed, feed editor, daily puzzle, hint, difficulty, ranks. Each is a list of (start, end, speed) of the recording.
-SCENES = {
+SCENE_TABLE = {
     'en': [
         [(0.0, 8.7, 2.5), (8.7, 10.2, 1.0), (10.2, 11.5, 1.0)],
         [(0.3, 9.2, 2.0)],
@@ -50,14 +51,51 @@ SCENES = {
         [(0.0, 4.9, 1.4)],
         [(0.0, 6.5, 1.8)],
     ],
-}[LANG]
+}
 CLIPS = ['01_feed', '02_games', '03_daily', '04_hint', '05_level', '06_ranks']
+
+# What each scene lasts in the video (seconds): the lengths of the hand-cut English version.
+TARGET = [6.3, 4.4, 6.5, 5.4, 3.6, 4.2]
+# The end of the feed scene and of the daily puzzle scene (the result card) stays at normal speed.
+TAIL = {0: 1.5, 2: 2.0}
+
+
+def clip_seconds(name):
+    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(RAW, name + '.mp4')],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+
+def auto_scenes():
+    """Cuts every recording from 0.3 s to 0.2 s before its end and speeds it up to the length of the same scene of the English video."""
+    scenes = []
+    for k, name in enumerate(CLIPS):
+        a, b = 0.3, clip_seconds(name) - 0.2
+        tail = TAIL.get(k, 0.0)
+        if tail:
+            scenes.append([(a, round(b - tail, 2), max(1.0, round((b - a - tail) / (TARGET[k] - tail), 2))), (round(b - tail, 2), round(b, 2), 1.0)])
+        else:
+            scenes.append([(a, round(b, 2), max(1.0, round((b - a) / TARGET[k], 2)))])
+    return scenes
+
+
+SCENES = SCENE_TABLE.get(LANG) or auto_scenes()
 
 HEAD = {
     'en': ['Less doomscroll,\nmore brainscroll.', '37 games.\nOne endless feed.', "Same puzzle.\nWho's fastest?", 'Stuck? Get a hint\nthat explains.',
            'Easy, medium or\nbrain-melting?', 'Beat your friends.\nKeep your streak.'],
     'tr': ['Daha az doomscroll,\ndaha çok brainscroll.', '37 oyun.\nTek bitmeyen akış.', 'Aynı bulmaca.\nEn hızlı kim?', 'Takıldın mı? İpucu\nnedenini de anlatır.',
            'Kolay mı, orta mı,\nbeyin eriten mi?', 'Arkadaşlarını geç.\nSerini koru.'],
+    'es': ['Menos doomscroll,\nmás brainscroll.', '37 juegos.\nUn feed sin fin.', 'El mismo puzle.\n¿Quién es más rápido?', '¿Atascado? Una pista\nque explica el porqué.',
+           '¿Fácil, medio o\nque derrite el cerebro?', 'Gana a tus amigos.\nMantén tu racha.'],
+    'fr': ['Moins de doomscroll,\nplus de brainscroll.', '37 jeux.\nUn feed sans fin.', 'Même puzzle.\nQui est le plus rapide ?', 'Bloqué ? Un indice\nqui explique pourquoi.',
+           'Facile, moyen ou\ncerveau en fusion ?', 'Bats tes amis.\nGarde ta série.'],
+    'pt': ['Menos doomscroll,\nmais brainscroll.', '37 jogos.\nUm feed sem fim.', 'O mesmo desafio.\nQuem é mais rápido?', 'Travou? Uma dica\nque explica o porquê.',
+           'Fácil, médio ou\nderrete-cérebro?', 'Vença seus amigos.\nMantenha a sequência.'],
+    'de': ['Weniger Doomscroll,\nmehr Brainscroll.', '37 Spiele.\nEin endloser Feed.', 'Dasselbe Rätsel.\nWer ist am schnellsten?', 'Festgefahren? Ein Tipp,\nder erklärt, warum.',
+           'Leicht, mittel oder\nhirnschmelzend?', 'Schlag deine Freunde.\nHalte deine Serie.'],
+    'it': ['Meno doomscroll,\npiù brainscroll.', '37 giochi.\nUn feed senza fine.', 'Stesso puzzle.\nChi è il più veloce?', 'Bloccato? Un indizio\nche spiega il perché.',
+           'Facile, medio o\ncervello in tilt?', 'Batti i tuoi amici.\nMantieni la serie.'],
 }[LANG]
 COLORS = [
     ((255, 210, 63), (255, 159, 28)), ((132, 245, 200), (31, 191, 143)), ((185, 160, 255), (123, 77, 255)),
