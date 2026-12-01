@@ -113,7 +113,7 @@ Faz 8'den çıkarıldı (2026-10-07), vakti gelince ayrı faz olarak ele alını
 - [ ] Google Play (29 Kasım 2026 durumu):
   - [x] Ürünler (Pro, 2 ipucu paketi), dahili test kanalı, "Uygulama içeriği" formları (gizlilik, reklam yok, derecelendirme, hedef kitle 13+, veri güvenliği, finans/sağlık hayır, tacirlik evet), imzalı AAB (1.1, versionCode 3), Play görselleri (`docs/store-assets/play/`: 512 simge, 1024x500 feature graphic) hazır.
   - [x] **Kapalı test** sürümü incelemeye gönderildi. İnceleme bekleniyor.
-  - Play'e çıkacak 1.1 notu (Android sürüm notu, TR/EN), `versionCode 3`, güncellenecek ekran görüntüleri (1 ve 7): `decisions.md` "BrainScroll 1.1: kararlar", "Google Play 1.1" maddesi. Eski 1.1 yükleme rehberi silindi.
+  - Play'e çıkacak sürüm artık **1.2** (`versionCode 4`, 2026-12-01). Android sürüm notu (1.1 metni + yeni diller), güncellenecek ekran görüntüleri (1 ve 7): `decisions.md` "BrainScroll 1.1: kararlar", "Google Play" maddesi. Eski 1.1 yükleme rehberi silindi.
   - [ ] Kapalı test yayına çıkınca: **12 test kullanıcısı** bul, davet et (Play hesabı e-postaları ya da Google grubu), hepsi kabul etsin; testi **kesintisiz en az 14 gün** sürdür (kullanıcı sayısı 12'nin altına düşmemeli). Henüz bir girişimde bulunulmadı.
   - [ ] 14 gün dolunca Play Console'dan **üretime başvur** (test geri bildirimi soruları cevaplanır), onay sonrası üretim sürümü yayınla.
   - [ ] Yayından sonra: ana sayfadaki "Yakında Google Play'de" rozetini gerçek bağlantıya çevir, Reels evre 2 (bkz. `oyun-reelleri-plan.md`).
