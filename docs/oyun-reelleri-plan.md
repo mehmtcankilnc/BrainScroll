@@ -43,7 +43,7 @@
 |---|---|---|---|
 | ~~0. Yayın öncesi~~ | **İptal (2026-11-27, kullanıcı kararı):** onay tarihi belli değil, "Coming soon" videosu yok. Videolar App Store onayından sonra yayınlanır. | - | - |
 | **1. Yayında** | App Store onayından itibaren | App Store sayfasının üstü (ikon, ad, "Get" düğmesi, gerçek ekran görüntüsü) ve "Download on the App Store", sayı yazılmaz | sabitlenmiş yorum: "App Store'da BrainScroll", bio'da link |
-| **2. Google Play** | Kapalı testten çıktıktan sonra (en az 2 hafta) | App Store + Google Play birlikte | güncellenir |
+| **2. Google Play** | Üretim (production) yayınından sonra. Kapalı test 2026-11-29'da incelemeye gönderildi; 12 test kullanıcısıyla en az 14 gün sürecek, ardından üretime başvurulur (başvurunun incelemesi de ek süre alır) | App Store + Google Play birlikte | güncellenir |
 
 Kurallar: **Google Play hiçbir kartta, yorumda ve bio'da geçmez** (evre 2'ye kadar). Videonun içindeki CTA bölmez: küçük bir "BrainScroll" imi + oyun adı ekranda kalıcı (Nicholas'ın "egzersiz adı" yöntemi), kapanış 2-3 sn. Videonun bir yerinde "link in bio" demek zorunda değiliz, yorum ve bio yeterli.
 
@@ -111,7 +111,7 @@ Notlar: (a) "Only for ..." ve "K" kancaları yanıltıcı iddia taşımaz, kimli
 
 ## 6. Yayın, test ve ölçüm
 
-**Hesap:** Instagram profesyonel (Creator) hesap + TikTok hesabı (kişi başı bir hesap, çoklu hesap yok). Instagram'da 200 takipçiyi organik kazanana kadar **günde 1-2 normal reel**. Trial Reels açılınca günde 2-3 trial + 1 TikTok.
+**Hesap:** Instagram profesyonel (Creator) hesap + TikTok hesabı + YouTube kanalı (üçü de açıldı, 2026-11-29; kişi başı bir hesap, çoklu hesap yok). YouTube kanal açıklaması ve banner'ı hazır (`docs/store-assets/youtube/`). Instagram'da 200 takipçiyi organik kazanana kadar **günde 1-2 normal reel**. Trial Reels açılınca günde 2-3 trial + 1 TikTok.
 
 **Başlangıç ritmi (2 hafta):** 1 oyun = 1 gün. O gün aynı oyunun 3 hook'u şu şekilde dağıtılır: Instagram trial (hook 1), Instagram trial (hook 2), TikTok (hook 3, TikTok için kısa kesim). Aynı oyunun varyantları **aynı gün arka arkaya** gitmez (araya başka bir oyun). Turlar halinde:
 - Tur 1: her oyunun hook 1'i (38 gün, günde 1 video), Tur 2: hook 2, Tur 3: hook 3. Her video hem Instagram'a hem TikTok'a gider (Instagram uzun, TikTok kısa kesim). Takip aracındaki takvim bu sıradadır; veri geldikçe turların sırası ve hook'lar elle değiştirilir.
@@ -180,7 +180,8 @@ Oyun başına işler sırası değişmedi: çözücü + tahta seçimi, gerçek e
 - `topicgroups_result` = "%1$d mistakes": 1 yanlışta "1 mistakes" çıkıyor. Uygulamada tekil/çoğul ayrımı eklenebilir (reel etkilenmez).
 
 ## 11. Kararlar (2026-11-27, kullanıcı)
+- **Güncelleme (2026-11-29):** Instagram, TikTok ve **YouTube** hesapları açıldı (YouTube sonradan eklendi). YouTube'a hangi kesimin gideceği (TikTok'un kısa kesimi Shorts olarak mı) henüz karara bağlanmadı. Aşağıdaki "henüz yok" cümlesi eski karardır.
 - Instagram ve TikTok hesapları henüz yok, **ikisi birlikte açılacak**. Instagram profesyonel (Creator) hesap olmalı. Trial Reels için 200 takipçi gerekiyor: açılana kadar Instagram'da "normal reel" paylaşılır (takip aracında ayar var).
-- **"Coming soon" yok.** App Store onayı belirsiz (inceleme 2026-11-26'da gönderildi), Play Store için kapalı test başlamadı ve en az 2 hafta sürer. Tüm videolar App Store onayından sonra yayınlanır, Play Store hiç görünmez.
+- **"Coming soon" yok.** App Store onayı belirsiz (inceleme 2026-11-26'da gönderildi), Play Store için kapalı test başlamadı ve en az 2 hafta sürer. Tüm videolar App Store onayından sonra yayınlanır, Play Store hiç görünmez. (2026-11-29: App Store 1.0 yayında. Play kapalı testi incelemeye gönderildi, test kullanıcıları henüz alınmadı; Play yine görünmez, evre 2 üretim yayınından sonra.)
 - Her oyun için **3 hook varyantı** (toplam 38 x 3 = 114 video).
 - **Takip aracı:** `tools/reels-tracker/` (yerel web arayüzü, `baslat.bat` ile açılır) ve Excel dışa aktarımı. Tarihler "başlangıç gününe" göre hesaplanır, onay günü belli olunca tek yerden girilir.

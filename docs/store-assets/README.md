@@ -25,6 +25,8 @@ store-assets/
   video-raw/
     en/ ve tr/                                  telefondan alınmış ekran kayıtları, sahne sırasıyla:
                                                 01_feed, 02_games, 03_daily, 04_hint, 05_level, 06_ranks
+  play/                                         Google Play: app-icon_512x512.png (profile-photo-1024.png'den), feature-graphic_<dil>_1024x500.png (header ile aynı tasarım)
+  youtube/                                      YouTube kanal banner'ı youtube-banner_<dil>_2048x1152.png (görünen güvenli şerit ortada 1235 x 338, içerik onun içinde)
   product-icons/                                brainscroll_pro, brainscroll_hints_20, brainscroll_hints_75 (1024 x 1024, alfasız)
   tools/                                        yeniden üretme betikleri (aşağıda) ve maskot resimleri
 ```
@@ -75,6 +77,8 @@ python docs/store-assets/tools/build_video.py tr
 Betik her dil için önce kaba kurguyu (kayıt kapsülü yerine temiz 9:41 durum çubuğu, hızlandırma, solma), sonra app preview'u ve 3:2 kartı üretir. Sahnelerin kesim noktaları ve hızları `SCENES` içinde, başlıklar `HEAD` içinde. Maskot resimleri `tools/mascot/` (kaynak: `StoreVideoArtTest.kt`).
 
 Header görselleri: `python docs/store-assets/tools/make_header.py en` (ve `tr`). Oyun resimleri `tools/thumbs/` (960 x 768; kaynak: `StoreThumbsExportTest`, `GENERATE_STORE_THUMBS=1` ile çalışır).
+
+Play görselleri ve YouTube banner'ı: `python docs/store-assets/tools/make_play_assets.py en` (ve `tr`); `play/` ve `youtube/` klasörlerine yazar. YouTube bannerı yalnız ortadaki 1235 x 338 şeritte garanti görünür, o yüzden maskot ve slogan yan yana o şeride sığdırılır.
 
 Ürün simgeleri: `StoreIconExportTest` (çıktı `shared/build/store-icons/`), alfa kaldırılarak kopyalanır.
 
