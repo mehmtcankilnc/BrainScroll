@@ -20,6 +20,11 @@ on:
       - "gradle.properties"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      icon_test_panel:
+        description: "Turn on the hidden app icon test panel (a test build only, never for the store)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -137,6 +142,7 @@ jobs:
           CODE_SIGNING_REQUIRED=NO
           DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
           CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+          ICON_TEST_PANEL="${{ github.event_name == 'workflow_dispatch' && inputs.icon_test_panel && 'YES' || 'NO' }}"
 
       # An unsigned archive carries no entitlements, so the export step has nothing to keep and Sign in with
       # Apple fails with error 1000. Xcode forbids ad hoc signing for iOS builds, but plain codesign allows it:

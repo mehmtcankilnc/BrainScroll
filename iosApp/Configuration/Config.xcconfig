@@ -5,3 +5,7 @@ PRODUCT_BUNDLE_IDENTIFIER=com.mehmtcan.brainscroll
 
 CURRENT_PROJECT_VERSION=3
 MARKETING_VERSION=1.2
+
+// The hidden test panel of the app icon (Profile > Settings, bottom). Always NO here: only a TestFlight build started by hand with the
+// "icon_test_panel" box ticked (.github/workflows/ios.yml) turns it on, so the version of the store never has it.
+ICON_TEST_PANEL=NO
