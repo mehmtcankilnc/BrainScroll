@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Standard</string>
     <string name="app_icon_excited">Aufgeregt</string>
     <string name="app_icon_motivated">Motiviert</string>
+    <string name="app_icon_auto_ios">Mein Symbol folgt meiner Serie</string>
+    <string name="app_icon_auto_hint_ios">Das Symbol auf deinem Home-Bildschirm feuert dich an: Das Maskottchen wird aufgeregter, je länger deine Serie wird. iOS zeigt bei jedem Wechsel kurz einen Hinweis.</string>
     <string name="app_icon_strong">Stark</string>
     <string name="app_icon_at_risk">In Gefahr</string>
     <string name="app_icon_broken">Serie verloren</string>

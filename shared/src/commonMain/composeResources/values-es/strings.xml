@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Normal</string>
     <string name="app_icon_excited">Emocionado</string>
     <string name="app_icon_motivated">Motivado</string>
+    <string name="app_icon_auto_ios">Que mi icono siga mi racha</string>
+    <string name="app_icon_auto_hint_ios">El icono de tu pantalla de inicio te anima: la mascota se emociona más a medida que crece tu racha. iOS muestra un breve aviso cada vez que el icono cambia.</string>
     <string name="app_icon_strong">Fuerte</string>
     <string name="app_icon_at_risk">En peligro</string>
     <string name="app_icon_broken">Racha perdida</string>

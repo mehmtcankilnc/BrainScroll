@@ -16,6 +16,12 @@ interface AppIconSwitcher {
 
     /** True on iOS: the system box follows every change, so the first change is explained in a sheet first. */
     val showsSystemNotice: Boolean get() = false
+
+    /**
+     * Whether the icon follows the streak from the first start. False on iOS: every change shows a system box, so the change starts only
+     * when the player turns it on (Settings > App icon), after reading what it is.
+     */
+    val autoByDefault: Boolean get() = true
 }
 
 /** What the controller keeps between runs (the settings table of the app). */

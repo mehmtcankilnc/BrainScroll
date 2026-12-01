@@ -381,7 +381,7 @@ fun AppShell(
                             )
                             SubPage.AppIcon -> appIcon?.let { controller ->
                                 val icon by controller.state.collectAsStateWithLifecycle()
-                                AppIconPage(AppIconUi(active = icon.active, auto = icon.auto, chosen = icon.chosen, best = icon.best, onAuto = controller::setAuto, onChoose = controller::choose))
+                                AppIconPage(AppIconUi(active = icon.active, auto = icon.auto, chosen = icon.chosen, best = icon.best, onAuto = controller::setAuto, onChoose = controller::choose, ios = controller.showsSystemNotice))
                             }
                             null -> Unit
                         }

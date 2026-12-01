@@ -16,9 +16,9 @@ expect fun rememberPlatformAppIconSwitcher(): AppIconSwitcher?
 val LocalAppIcon = compositionLocalOf<AppIconController?> { null }
 
 /** The app icon choices of the player, kept in the settings table of the app. */
-fun GameRepository.appIconStore(): AppIconStore = object : AppIconStore {
+fun GameRepository.appIconStore(autoByDefault: Boolean = true): AppIconStore = object : AppIconStore {
     override var auto: Boolean
-        get() = appIconAuto()
+        get() = appIconAuto(autoByDefault)
         set(value) = setAppIconAuto(value)
 
     override var chosen: StreakIcon?

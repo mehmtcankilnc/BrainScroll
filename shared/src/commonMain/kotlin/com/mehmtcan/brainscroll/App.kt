@@ -157,7 +157,7 @@ fun App(cloudServices: CloudServicesFactory = ::supabaseServices, haptics: Hapti
         // The icon of the home screen follows the streak where the device allows it (Android); a test may provide its own controller.
         val iconSwitcher = rememberPlatformAppIconSwitcher()
         val builtIcon = remember(iconSwitcher) {
-            iconSwitcher?.let { AppIconController(feedViewModel.repository.appIconStore(), it, nowMillis = { Clock.System.now().toEpochMilliseconds() }) }
+            iconSwitcher?.let { AppIconController(feedViewModel.repository.appIconStore(it.autoByDefault), it, nowMillis = { Clock.System.now().toEpochMilliseconds() }) }
         }
         val appIcon = LocalAppIcon.current ?: builtIcon
         CompositionLocalProvider(LocalSoundEffects provides sounds, LocalPro provides feedViewModel.pro, LocalIntro provides intro, LocalShareText provides share, LocalAppIcon provides appIcon,

@@ -324,8 +324,8 @@ class GameRepository(database: BrainScrollDatabase) : FeedStore, ProCache, HintC
 
     // --- App icon (the streak icon, see ui/appicon): a choice of the device, so it stays when the account is deleted ---
 
-    /** Whether the app icon follows the streak by itself. On until the player turns it off. */
-    fun appIconAuto(): Boolean = settings.get(SETTING_ICON_AUTO).executeAsOneOrNull() != "0"
+    /** Whether the app icon follows the streak by itself. [default] is what counts until the player has chosen (on, except on iOS). */
+    fun appIconAuto(default: Boolean = true): Boolean = settings.get(SETTING_ICON_AUTO).executeAsOneOrNull()?.let { it != "0" } ?: default
 
     fun setAppIconAuto(on: Boolean) {
         settings.put(SETTING_ICON_AUTO, if (on) "1" else "0")

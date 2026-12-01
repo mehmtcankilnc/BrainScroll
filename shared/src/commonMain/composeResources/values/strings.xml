@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Default</string>
     <string name="app_icon_excited">Excited</string>
     <string name="app_icon_motivated">Motivated</string>
+    <string name="app_icon_auto_ios">Change my icon with my streak</string>
+    <string name="app_icon_auto_hint_ios">Your home screen icon cheers you on: the mascot gets more excited as your streak grows. iOS shows a short notice each time the icon changes.</string>
     <string name="app_icon_strong">Strong</string>
     <string name="app_icon_at_risk">In danger</string>
     <string name="app_icon_broken">Streak lost</string>

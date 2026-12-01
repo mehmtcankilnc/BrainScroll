@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Predefinita</string>
     <string name="app_icon_excited">Entusiasta</string>
     <string name="app_icon_motivated">Motivato</string>
+    <string name="app_icon_auto_ios">La mia icona segue la mia serie</string>
+    <string name="app_icon_auto_hint_ios">L’icona della tua Home ti incoraggia: la mascotte si entusiasma man mano che la tua serie cresce. iOS mostra un breve avviso a ogni cambio di icona.</string>
     <string name="app_icon_strong">Forte</string>
     <string name="app_icon_at_risk">In pericolo</string>
     <string name="app_icon_broken">Serie persa</string>

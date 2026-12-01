@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Par défaut</string>
     <string name="app_icon_excited">Enthousiaste</string>
     <string name="app_icon_motivated">Motivé</string>
+    <string name="app_icon_auto_ios">Que mon icône suive ma série</string>
+    <string name="app_icon_auto_hint_ios">L’icône de ton écran d’accueil t’encourage : la mascotte s’enthousiasme à mesure que ta série grandit. iOS affiche un court message à chaque changement d’icône.</string>
     <string name="app_icon_strong">Fort</string>
     <string name="app_icon_at_risk">En danger</string>
     <string name="app_icon_broken">Série perdue</string>

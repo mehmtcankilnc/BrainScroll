@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Normal</string>
     <string name="app_icon_excited">Heyecanlı</string>
     <string name="app_icon_motivated">Motivasyonlu</string>
+    <string name="app_icon_auto_ios">Simgem serime göre değişsin</string>
+    <string name="app_icon_auto_hint_ios">Ana ekrandaki simge seni destekler: serin uzadıkça maskot heyecanlanır. Simge her değiştiğinde iOS kısa bir bilgi kutusu gösterir.</string>
     <string name="app_icon_strong">Güçlü</string>
     <string name="app_icon_at_risk">Tehlikede</string>
     <string name="app_icon_broken">Seri bozuldu</string>

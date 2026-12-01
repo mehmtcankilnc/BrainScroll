@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import brainscroll.shared.generated.resources.Res
 import brainscroll.shared.generated.resources.app_icon_auto
 import brainscroll.shared.generated.resources.app_icon_auto_hint
+import brainscroll.shared.generated.resources.app_icon_auto_hint_ios
+import brainscroll.shared.generated.resources.app_icon_auto_ios
 import brainscroll.shared.generated.resources.app_icon_hint_default
 import brainscroll.shared.generated.resources.app_icon_hint_excited
 import brainscroll.shared.generated.resources.app_icon_hint_motivated
@@ -58,6 +60,8 @@ class AppIconUi(
     val best: Int,
     val onAuto: (Boolean) -> Unit,
     val onChoose: (StreakIcon) -> Unit,
+    /** iOS: the change is the player's choice (off at first) and its text says that the system shows a short notice at every change. */
+    val ios: Boolean = false,
 )
 
 /** The icons a player can pick by hand, in the order of the list, with the streak that unlocks each. */
@@ -91,10 +95,10 @@ fun AppIconPage(ui: AppIconUi, modifier: Modifier = Modifier) {
                 ) {
                     AppIconThumb(ui.active, 44.dp, Modifier.testTag("appIconActive"))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        BasicText(stringResource(Res.string.app_icon_auto), style = type.heading.copy(color = colors.textPrimary))
-                        BasicText(stringResource(Res.string.app_icon_auto_hint), style = type.caption.copy(color = colors.textSoft))
+                        BasicText(stringResource(if (ui.ios) Res.string.app_icon_auto_ios else Res.string.app_icon_auto), style = type.heading.copy(color = colors.textPrimary))
+                        BasicText(stringResource(if (ui.ios) Res.string.app_icon_auto_hint_ios else Res.string.app_icon_auto_hint), style = type.caption.copy(color = colors.textSoft))
                     }
-                    AppSwitch(ui.auto, ui.onAuto, stringResource(Res.string.app_icon_auto), Modifier.testTag("appIconAuto"))
+                    AppSwitch(ui.auto, ui.onAuto, stringResource(if (ui.ios) Res.string.app_icon_auto_ios else Res.string.app_icon_auto), Modifier.testTag("appIconAuto"))
                 }
             }
         }

@@ -1454,6 +1454,8 @@
     <string name="app_icon_default">Padrão</string>
     <string name="app_icon_excited">Animado</string>
     <string name="app_icon_motivated">Motivado</string>
+    <string name="app_icon_auto_ios">Meu ícone segue minha sequência</string>
+    <string name="app_icon_auto_hint_ios">O ícone da sua tela inicial torce por você: o mascote fica mais animado conforme sua sequência cresce. O iOS mostra um aviso rápido a cada troca de ícone.</string>
     <string name="app_icon_strong">Forte</string>
     <string name="app_icon_at_risk">Em perigo</string>
     <string name="app_icon_broken">Sequência perdida</string>

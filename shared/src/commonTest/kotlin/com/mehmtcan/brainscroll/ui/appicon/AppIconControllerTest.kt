@@ -24,6 +24,20 @@ class AppIconControllerTest {
     private fun run(length: Int, lastDay: Long = day - 1) = (lastDay - length + 1..lastDay).toList()
 
     @Test
+    fun onIosNothingChangesUntilThePlayerTurnsTheSwitchOn() {
+        // iOS starts with the automatic change off (the system box follows every change), so no sheet is needed either.
+        val store = Store(auto = false); val switcher = Switcher(); val c = controller(store, switcher)
+        c.refresh(run(6), isPro = false)
+        assertEquals(emptyList(), switcher.sets)
+        assertNull(c.state.value.pending)
+
+        c.setAuto(true)
+        assertEquals(listOf(StreakIcon.Excited), switcher.sets)
+        assertNull(c.state.value.pending, "turning the switch on is the player's own act: no sheet")
+        assertEquals(true, store.auto)
+    }
+
+    @Test
     fun theFirstAutomaticChangeWaitsForTheSheetAndOkLetsItGo() {
         val store = Store(); val switcher = Switcher(); val c = controller(store, switcher)
         c.refresh(run(6), isPro = false)
