@@ -84,7 +84,8 @@ await owner(`update public.game_result set day_index = ${today - 3} where user_i
 check('today leaves out earlier days', (await board(alice, 'mines', 'TODAY')).rows.length === 1)
 check('all time keeps them', (await board(alice, 'mines', 'ALL_TIME')).rows.length === 2)
 check('friends only: alone, only me', (await board(alice, 'mines', 'ALL_TIME', true)).rows.length === 1)
-check('the word puzzle is not a table of this kind', (await codeOf(alice, `select public.get_daily_game_leaderboard('word','TODAY',false)`)) === '22023')
+// Since migration 20261121090000 every game has a table; the word puzzle keeps its own (get_daily_leaderboard), so this one is empty.
+check('the word puzzle has no game table here', (await board(alice, 'word', 'TODAY')).rows.length === 0)
 
 // ---- One Line (migration 20261014090000_line_daily.sql) ----
 // The number sent as moves is a score code: 1 + undos + 100 * hints. The table is ordered by stars, then time, and a row's

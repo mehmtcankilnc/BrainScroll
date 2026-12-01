@@ -41,7 +41,7 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 
 /**
- * Drafts of the streak app icons (docs/plan-1.1.md, section F): the mascot with another face and a few small extras, 1024 x 1024 on the
+ * Drafts of the streak app icons (docs/decisions.md, "BrainScroll 1.1" F): the mascot with another face and a few small extras, 1024 x 1024 on the
  * dark icon background, written to `shared/build/app-icon-drafts/`. Nothing here is wired into the app: a draft becomes an icon only
  * once the owner has approved it. Run one draft at a time with `--tests "*AppIconDraftsTest.excited*"`.
  */

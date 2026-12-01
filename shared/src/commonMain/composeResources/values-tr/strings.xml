@@ -478,7 +478,7 @@
     <string name="editor_difficulty_label">Akış zorluğu</string>
     <string name="editor_subtitle">Oynamak istediğin oyunları seç.</string>
     <string name="editor_selected">%1$d oyun seçili</string>
-    <string name="a11y_word_language">Kelime oyunu dili: %1$s. %2$s diline geç.</string>
+    <string name="a11y_word_language_menu">Kelime oyunu dili: %1$s. Dil listesini aç.</string>
     <string name="difficulty_easy">Kolay</string>
     <string name="difficulty_medium">Orta</string>
     <string name="difficulty_hard">Zor</string>
@@ -981,7 +981,7 @@
     <string name="accent_yellow">Sarı</string>
     <string name="streak_daily_3_pro">Üst üste her 7 günde bir seri dondurma hakkı kazanırsın (Pro). Kaçırdığın günü kendiliğinden kapatır. En fazla 3 tane tutulur.</string>
     <string name="streak_pro_hint">BrainScroll Pro ile: haftada 1 hak, 3'e kadar saklama.</string>
-    <string name="streak_pro_button">BrainScroll Pro'ya bak</string>
+    <string name="streak_pro_button">BrainScroll Pro'yu incele</string>
     <string name="a11y_matchsticks_next">Sonraki yer</string>
     <string name="a11y_matchsticks_prev">Önceki yer</string>
     <string name="a11y_matchsticks_touch">Bu yerdeki çöpü al ya da koy</string>

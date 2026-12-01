@@ -289,6 +289,10 @@ class TopicGroupsUiTest {
         assertTrue(nodesOf("topicFoundTile").all { it.text().isEmpty() })
     }
 
+    /** The flag of the page that is on the screen (the pages above and below have one too, out of view). */
+    private fun ComposeUiTest.onScreenFlag() =
+        nodesOf("languageFlag").first { it.fetchSemanticsNode().boundsInRoot.let { b -> b.width > 0f && b.top >= 0f && b.bottom <= 740f } }
+
     @Test
     fun theLanguageFlagMakesTheBoardAgainInTheOtherLanguage() = runComposeUiTest {
         openTopics()
@@ -298,8 +302,10 @@ class TopicGroupsUiTest {
         }
         val before = languageOfBoard()
         val other = Language.entries.first { it != before }
-        // The flag of the page on screen (the page above has one too).
-        nodesOf("languageFlag").maxBy { it.fetchSemanticsNode().boundsInRoot.top }.performClick()
+        // The flag of the page on screen (the page above has one too) opens the menu of languages.
+        onScreenFlag().performClick()
+        settle()
+        onNodeWithTag("languageOption_${other.name}").performClick()
         settle()
         snap("335_topicgroups_language")
         assertEquals(other, languageOfBoard())
@@ -410,7 +416,16 @@ class TopicGroupsUiTest {
         for (round in 0 until 2) {
             val name = if (round == 0) "tr" else "en"
             if (round == 1) {
-                nodesOf("languageFlag").maxBy { it.fetchSemanticsNode().boundsInRoot.top }.performClick()
+                // The card of the first round has finished closing before the flag is reachable.
+                mainClock.advanceTimeBy(1_500)
+                waitForIdle()
+                onScreenFlag().performClick()
+                if (onAllNodesWithTag("languageMenu").fetchSemanticsNodes().isEmpty()) {
+                    // The first tap after the card only gives the page its focus back.
+                    onScreenFlag().performClick()
+                    settle()
+                }
+                onNodeWithTag("languageOption_EN").performClick()
                 settle()
             }
             nodesOf("howToButton").maxBy { it.fetchSemanticsNode().boundsInRoot.top.coerceAtLeast(-1f) }.performClick()

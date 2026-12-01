@@ -133,6 +133,8 @@ import brainscroll.shared.generated.resources.profile_settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -1329,12 +1331,15 @@ private fun FavoriteCard(round: FinishedRound, record: Boolean, onReplay: () -> 
     ) {
         GameThumbnail(round.game, round.language, Modifier.size(64.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                BasicText(
-                    text = favoriteTag(round),
-                    style = type.heading.copy(color = colors.textPrimary),
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+            // A flow: the pills sit beside the name when there is room, and drop under it when the name is long (German, Spanish),
+            // so the name never gets squeezed into a column of broken words.
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(text = favoriteTag(round), style = type.heading.copy(color = colors.textPrimary))
                 if (round.difficulty != Difficulty.Medium) Pill(difficultyName(round.difficulty))
                 if (round.mode == Mode.DAILY) Pill(stringResource(Res.string.favorites_pill_daily))
             }

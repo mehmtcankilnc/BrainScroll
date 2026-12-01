@@ -103,7 +103,8 @@ fun GamePage(item: PageSnapshot, index: Int, actions: FeedActions, favoriteIds: 
                 onEnter = { actions.submit(index) },
                 isFavorite = item.id in favoriteIds,
                 onToggleFavorite = { actions.toggleFavorite(item.id) },
-                languageSwitch = languageSwitch,
+                languageSwitch = languageSwitch?.forPage(item.language, started = item.started || item.isFinished),
+                growIn = languageSwitch?.renewIndex == index,
             )
             is MemorySnapshot -> MemoryPage(
                 page = item,
@@ -344,7 +345,8 @@ fun GamePage(item: PageSnapshot, index: Int, actions: FeedActions, favoriteIds: 
                 onClear = { actions.clearTopicSelection(index) },
                 isFavorite = item.id in favoriteIds,
                 onToggleFavorite = { actions.toggleFavorite(item.id) },
-                languageSwitch = languageSwitch,
+                languageSwitch = languageSwitch?.forPage(item.language, started = item.started || item.isFinished),
+                growIn = languageSwitch?.renewIndex == index,
             )
             is NonogramSnapshot -> NonogramPage(
                 page = item,

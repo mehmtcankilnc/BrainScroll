@@ -49,8 +49,22 @@ import com.mehmtcan.brainscroll.ui.motion.rememberSettledStatus
 import com.mehmtcan.brainscroll.ui.motion.bounceIn
 import org.jetbrains.compose.resources.stringResource
 
-/** The flag of a word puzzle: the language it shows, what a screen reader says, and what a tap does. */
-class LanguageSwitch(val language: Language, val description: String, val onSwitch: () -> Unit)
+/**
+ * The flag of a word puzzle: the language it shows, what a screen reader says, the languages of its menu and what choosing one does.
+ * [renewIndex] is the page that was just made again by a choice (-1: none): that page grows in when it appears.
+ */
+class LanguageSwitch(
+    val language: Language,
+    val description: String,
+    val languages: List<Language>,
+    val onSelect: (Language) -> Unit,
+    val renewIndex: Int = -1,
+    /** True when the puzzle on this page was started: its flag shows its language but the menu does not open. */
+    val locked: Boolean = false,
+) {
+    /** The same switch for one page: the language that page is really in, locked when it was started or is over. */
+    fun forPage(pageLanguage: Language, started: Boolean) = LanguageSwitch(pageLanguage, description, languages, onSelect, renewIndex, locked = started)
+}
 
 /** Height reserved for the keyboard (3 keys of 48 dp plus gaps), reused by the result card so the grid does not jump. */
 private val BottomAreaHeight = 152.dp
@@ -67,6 +81,8 @@ fun WordlePage(
     modifier: Modifier = Modifier,
     /** The language flag in the top right corner; null when the page has none. */
     languageSwitch: LanguageSwitch? = null,
+    /** The page was made again by a language choice and has just appeared: it grows in. */
+    growIn: Boolean = false,
 ) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
@@ -78,8 +94,12 @@ fun WordlePage(
 
     // When the language is switched on this page, the puzzle is made again: it shrinks away and the new one grows in.
     val reduce = LocalReduceMotion.current
-    val renew = remember { Animatable(1f) }
+    // The page that is built in the background is a new composition (a skeleton stood in its place), so it comes in with [growIn].
+    val renew = remember { Animatable(if (growIn) 0f else 1f) }
     var shownId by remember { mutableStateOf(round.id) }
+    LaunchedEffect(Unit) {
+        if (growIn) renew.animateTo(1f, if (reduce) tween(Motion.FAST) else tween(Motion.SLOW, easing = Motion.Overshoot))
+    }
     LaunchedEffect(round.id) {
         if (shownId == round.id) return@LaunchedEffect
         shownId = round.id
@@ -97,7 +117,7 @@ fun WordlePage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.CenterEnd) {
-            if (languageSwitch != null) LanguageFlagButton(languageSwitch.language, languageSwitch.description, languageSwitch.onSwitch)
+            if (languageSwitch != null) LanguageFlagButton(languageSwitch.language, languageSwitch.description, languageSwitch.languages, languageSwitch.onSelect, locked = languageSwitch.locked)
         }
 
         val renewing = renew.value

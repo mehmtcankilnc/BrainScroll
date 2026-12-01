@@ -62,7 +62,7 @@ data class AppIconState(
 }
 
 /**
- * Decides which icon is on the home screen and changes it (docs/plan-1.1.md, section F). Automatic (the default): the icon of
+ * Decides which icon is on the home screen and changes it (docs/decisions.md, "BrainScroll 1.1" F). Automatic (the default): the icon of
  * [StreakIcon.forPlayer]. Manual: the icon the player picked, if the best streak has unlocked it. The first automatic change is held
  * back until the player has answered the explaining sheet (OK: it goes on; Turn off: the automatic change is off and nothing changes).
  * The pick of the player is a tap of their own, so it changes the icon at once and needs no sheet.

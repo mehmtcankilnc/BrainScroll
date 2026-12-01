@@ -96,7 +96,7 @@ class TopicGroupsDataTest {
 
     @Test
     fun textThatIsNotABoardIsRefused() {
-        for (bad in listOf("", "x", "en:1.2.3:5", "en:1.1.2.3:5", "en:1.2.3.99:5", "fr:1.2.3.4:5", "en:1.2.3.4:x", "en:a.b.c.d:1", "en:1.2.3.4")) {
+        for (bad in listOf("", "x", "en:1.2.3:5", "en:1.1.2.3:5", "en:1.2.3.99:5", "xx:1.2.3.4:5", "en:1.2.3.4:x", "en:a.b.c.d:1", "en:1.2.3.4")) {
             assertNull(TopicGroupsPuzzle.decode(bad), bad)
         }
     }

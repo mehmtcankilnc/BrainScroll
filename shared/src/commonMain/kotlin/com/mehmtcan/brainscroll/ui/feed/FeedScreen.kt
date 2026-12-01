@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import brainscroll.shared.generated.resources.Res
-import brainscroll.shared.generated.resources.a11y_word_language
+import brainscroll.shared.generated.resources.a11y_word_language_menu
 import brainscroll.shared.generated.resources.notice_hard_mode
 import com.mehmtcan.brainscroll.game.wordle.Language
 import com.mehmtcan.brainscroll.ui.home.nativeName
@@ -139,12 +139,23 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
     fun show(text: StringResource) {
         notice = Notice(text, noticeCounter++)
     }
-    // The flag of the word puzzles: the language they come in. A tap switches to the other language.
+    // The flag of the word puzzles: the language they come in. A tap opens a menu of every language.
     val wordLanguage = feed.wordLanguages.first()
-    val otherLanguage = Language.entries.first { it != wordLanguage }
-    val flagDescription = stringResource(Res.string.a11y_word_language, wordLanguage.nativeName(), otherLanguage.nativeName())
-    val languageSwitch = remember(wordLanguage, flagDescription) {
-        LanguageSwitch(wordLanguage, flagDescription) { viewModel.setWordLanguage(otherLanguage) }
+    val flagDescription = stringResource(Res.string.a11y_word_language_menu, wordLanguage.nativeName())
+    // The page that a choice made again: it grows in when its new board appears (the board is built in the background, so the page
+    // that shows it is a new one and cannot tell by itself). Forgotten after a while.
+    var renewIndex by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(renewIndex) {
+        if (renewIndex >= 0) {
+            kotlinx.coroutines.delay(4_000)
+            renewIndex = -1
+        }
+    }
+    val languageSwitch = remember(wordLanguage, flagDescription, renewIndex) {
+        LanguageSwitch(wordLanguage, flagDescription, Language.entries, { chosen ->
+            renewIndex = pagerState.currentPage
+            viewModel.setWordLanguage(chosen)
+        }, renewIndex)
     }
 
     // The clock of the page that is on show runs while the feed is on the screen and the app is in front.

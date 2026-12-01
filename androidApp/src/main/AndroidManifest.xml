@@ -59,7 +59,7 @@
             </intent-filter>
         </activity>
 
-        <!-- The app icon changes with the player's streak (docs/plan-1.1.md, section F). One alias of MainActivity for each icon, each
+        <!-- The app icon changes with the player's streak (docs/decisions.md, "BrainScroll 1.1" F). One alias of MainActivity for each icon, each
              with its own picture and the launcher entry; exactly one is enabled at a time (AppIconSwitcher.android.kt turns them on and
              off, without stopping the app). The names are the ones the code builds from StreakIcon: "Icon" + the icon's name. -->
         <activity-alias

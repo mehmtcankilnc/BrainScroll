@@ -1,0 +1,106 @@
+# Brazilian Portuguese answer pool (5 letters, accents removed). Chosen by hand: everyday words only (nouns, adjectives, verb forms
+# people really say), no proper names, no vulgar words, no rare, regional or technical words. Every entry must be in pt_valid.txt
+# (the script that builds the app file checks it and drops what is missing).
+abaixo abafar abril abrir absurdo acaso aceso achar acido acima acordo acusar adiar adeus afeto afora agora agudo aguia ainda ajuda
+ajudar alado alamo album alcool aldeia alegre alerta alheio alibi alivio alma almas altar altas alto alugar alvo amada amado amar
+amara ambos amigo amiga amplo andar anelar anexo anglo angulo animo anjos anual anzol apelo apito apoio aposta apuro arame areia
+arena arido armar aroma arroz arte artes asilo aspas assar asseio astro atlas atomo atrai atrio atraso atuar audio aurea autor
+avaro aviao aviso avisar azedo azul azuis
+bacia baile bairro baixa baixo bala balao balde banca banco banda bando banho barba barca barco barra barro basta bater bebe
+bebes beber beijo beira belas belos bem bencao bicho bicos bispo bloco bobos boca bocas bodas bolas bolo bolsa bomba bonde bonus
+borda borra bosta bote botao braco brado brasa bravo breve briga brigar brilho brisa broca bronze bruma bruto bucho bulbo buraco
+burro busca buscar bruxa
+caber cabra cabos cacar cacau cacho cada caibo caixa calar calca calma calmo calor camas campo canal canoa canto capaz capim capuz
+careca carga cargo carne carpa carro carta casal casar casas casca casco caso casos causa cavar cedro cegar cego celas cenas cento
+cerca cerco certo cesta cesto chama chamar chato chave chefe cheia cheio cheiro chuva chuvas cifra cinco cinto cinza circo cisne
+civil clara claro classe clima clube coado cobra cobre coche coco cofre coisa colar colo comer comum conta conto copa copas copia
+copos coral corar corda corpo corte coser costa cozer cravo creme crer crime crise crosta cruel cruz cubo cueca cuida cuidar culpa
+culto cunha curar curso curto curva custo cupom
+dados damas danca dancar datas dedos deixa deixar delas deles dente dentes depois derme desce descer deste deus dever dia dica
+digno dizer doce doces doido dolar dolor domar donas donos dores dorso dossie dotar drama droga ducha duelo dueto duna dupla duplo
+durar duras duros duvida
+ecos edema elite email emite enfim enjoo ensino entao entre envio epoca erros erva ervas escada escola esfera espaco espera esposa
+espelho estar estas este estes etapa etica exame exato exito exodo extra
+faca facas faixa falar falha falso falta fase fatia fato fatos favor fazer feliz feira feito feixe ferro festa fiapo ficar fichas
+fiel fila filas filho filme final fino fios firma firme fisco flama flora flor fluxo fobia focar fogao fogo foice folga folha fome
+fonte forca forma forno forro forte forum fosco fossa fraco frase freio frente fresco frio frios fruta fruto fuga fugir fumar fumo
+funda fundo furar furia furo futuro
+gabar gado gaita gaiola galho galo ganho garra garfo garoa gasto gelar gelo gemer genro gente gesto girar giz globo golpe gosto
+gozar grama grampo grande grao grato grave greve grito grupo guarda guerra guiar guia gula
+habil habito hein hoje homem honra horas horto hotel humor
+ideal ideia idoso igual ilha ilhas imagem imune indio infra inicio irmao irmas isca itens
+jarro jaula jeito jejum jogar jogo jogos joias jovem juiz julho junho junto juros justo
+kilos
+laco lacos lado lados lagoa lagos laje lamba lampada lance lanca lanche lapis largo lasca lavar laudo lavra leito leite lembra lenda
+lenha lento leoes lepra lesao leste letra levar leve lidar lider limao limpa limpo linda lindo linha lirio liso lista livre livro
+lixo lobos local logo loja longe lotar louco loura louro lucro lugar lula lume lunar luta lutar luva luxo luzes
+macio macho maior mais mal mala malha malho mamae manga manha manso mapa marca marco mares marfim marido massa mata matar mate
+matriz meios mel melao melhor menos mente mesa mesas meses meta metal metro mexer micro miolo mirar missa mito mocho moda modo
+moeda moido molde molho monge monte morar morno morro morte mosca motor mover mudar muito mundo muros musa museu
+nacao nada nadar naipe namoro nariz natal navio neblina negar nenhum nervo neve nevoa nicho ninho nobre noite noiva noivo norte
+nossa nosso notas novas novos nuca nulo nuvem
+oasis obra obras oceano odiar oeste oitavo olhar olhos ombro onda ondas ontem opaco optar ordem orgao orla osso ostra otimo ouro
+outra outro ouvir ouvido ovais ovelha ovos oxala
+pacto padre pagar pagina pais paiol palco palha palma pano panos papel par parar parca parte parto passo pasta pasto pata pato
+patio paz pecas pedir pedra pegar peito peixe pelos pena penal pente pente perda perna perto pesar pesca peso pilha pinta pinto
+pista piada plano planta plena pleno poder poema poeta polo pomar ponta ponte porca porco porta porto posse posto pouco pouso povo
+praca prado praia prata prato prazo prece preco preto prima primo prova pulga pulo pulso punho pura puro
+quadro qualquer quanto quase quatro queda queijo quente quero quilo quina quota
+rabo racha radar radio raio raiva rainha raios raiz ralar ramo rampa rancho rapaz raro rasgo raso ratos razao reais recem rede
+redes regra reino rel relva remar remo renda rente resto retas reta rever rezar rico rima rios risco riso ritmo rocha roda rodar
+rolos romper rosa rosas rosto rota roto roubo rouco roupa ruas rubro rugir ruido ruim rumo rural
+sabao sabio sabor sabre saco sacos safra sagaz saida sair sala salas saldo salmo salsa salto salvo samba sangue santo sapo saque
+sarar satira saude seca seco sede sedes segue seita seiva selo selos sem sempre senha senso sente serio serra serie sexta sexto
+sigla sino sinal sitio sobra sobre socar sofa sogra sogro soldo solto sombra somar sonho sono sopro sorte sorvo suave subir suco
+sujar sujo sul sulco super surdo surto susto
+tabua tacos tampa tanto tapar tapete tarde tarefa taxas tecer tecla tedio tela telas telha tema temer tempo tenda tenro tensa
+tenso tentar terco terra terno teste texto tigre tinta tinto tipo tiros tirar titulo toalha tocar todas todos tolo tomar tomate
+tonto topo torta torto touro tosse traco trama trapo trato trave trazer treino trela trem treze trigo trilha trinca troca troco
+tromba tropa trovao trufa tubo tumba turma turno tutor
+ultimo unhas unico unidade urgia urso urubu usar usina uso util uvas
+vaca vagao vagas vagem vaidade valer valor valsa vamos vapor vara varas varal vasto vazio veia veio velha velho velas veloz vence
+vento ventre ver verao verbo verde verme verso vespa veste vestir vezes viaja viagem vida vidas vidro vigor vila vilao vinho vinte
+viola virar visao visto vital viuva vivas vivaz viver vivo vizinho voar volta voltar vossa vosso votar voto vulto
+xadrez xampu zangar zelo zero zeros zinco zona zonas zumbi
+abalo abano abate abuso acesa acesso acabo aceno achei acena adega adora aedes afago afiar afins agito aguas ainda ajuda alaga
+alerta algas algum alisa almoco alude amaro amena amiga amplo anca andei andor anima anoes ansia antes antro aorta apara aperto
+apoia areas arcos arder ardor arfar arpao arvore asa asas asno aspro astuto atado atear ateu atiro ato atroz aulas aurora autos
+avado aveia avida avido axila azeda
+bacon badal baixa balao banal bando barao barro basco batom baton bedel beata beber belga bemol benta berco besta bicha bingo
+bisca bizarro blusa bocal bogos boiar bolso borbo bossa botas bovino brava braco brejo brinde brita bruto bufar bugre bule
+cabal cabana cabra cabos cacto cafe caixa calda calvo camel canil cansa cante carga caros carta cavalo cecas cedo celta cepa
+ceras cetro chao chapa chora chuta cidra cifra cinta ciume civis claus clero cobra coiro colar colmo coluna comum cones conde
+conta copos corso cotas couve crato creme cria crias criar crime cruza cubos cunho curta
+dama danar dardo debil decor defeso dengo denso desde dever dieta digna dirao dobra doces domar donde dopar dorme dosar dotes
+dreno dubio duque duros
+ecoar edema efeito elmo elogio embora emissa emoji enfim ensaio entao envio erguer errar esmola espia estao etico exigir
+fabula facil fadas faina faixa falho fanta farol farsa fatal faxina febre fecha fedor feixe feras ferir ferro fetos fibra ficha
+figos filha finco finge fitar fixar flash flauta flora fofos fogos folga fonte fores fosse fraca frota fugaz fundo furto fusao
+gabo galos ganso garra gases gaveta gemas genio germe girar glosa gordo gorro gosta graca graus grelha gripe grude guaxo
+haste hiena hino hobby holofote honra horda horta
+icone idade idola imaum impar impor inato index infra irado isola itens
+jabuti jacare jaula jazer jegue jeito joelho jorro josta judeu jurar
+kiwis
+laico lamas lamba lapso larga lasso latas laudo lavas lazer leais legal leigo leilao lemas lente leque letal levar liame libra
+licao ligar lima limbo lince lindo litro lixas lobos lodos logro loira lombo longa lotes lousa lucas lupas lutas
+macaco macas madre magia magro malas manto marca maria marte matos medir meiga meigo melos menta mente meras mesmo metas milho
+mimar mimos minas minha miopia mistico mitos mocas modos molas monta moral morto motos mover mudos multa mundo mural murro
+nabos nacar nadas nasce natas naval navios nenem nessa nesse neste niveis nodos nomes norma notar noves nunca
+obeso obtem ocaso odios ofego oferta oleos olhar onibus opera orbes orgia osseo otica ousar ouvia ovario
+paco padrao paiol palmo panos papai papel parar parco pardo pares parir parva pasma pateta pauta pavao pavio pazes pedal pegou
+pelos penas pente peras perna perus pesos pesca picos pilar pires pisar pisca pista piton pivot plaga plano plebe plumas pneus
+podar polen polvo pombo pompa porao porre poste potes pouca praga prazo preta prima proas pronto prosa pudor pugna pulos punir
+quadra queda quedo quimica quina quite
+rabos racao rachar radar rafia rampa rapto rasto ratos reaja rebuco recua refem regio rejei relva reler remos renas renda reino
+repor resto retro reves rezar rifas rigor rimas rinha riscos ritos roble rocas rodas rogar roido rolar romã ronca rosca rufar
+rugas rumos russo
+sabia sabre sadio safar sagas sagrado sais salao salva sanar sapos sarna saldo sebo seiva seios sendo senil sente serem seria
+serpe serve sesta sibila signo silo sinos sinto sirio soar sobra socio sodio solar solda solos somos sonda sonsa sopas sotao
+suado suava sueca sujos sumir suor surra sutil
+tabus tacha tafuo talao talco talha tango tanga tapas tarda taxar teias tenaz tenis terco terei tesao tetos tetra tigre tilar
+tiras tomos tonel tonga topar torre tosco total traje trela trena treta tribo trino triplo tripla troca trono trote truco tubos
+tufao tulipa turba turvo
+ufano ungir unica unira untar urina urnas usual uteis uvaia
+vagar vaiar valas valia valse vaso veado velar venda venta venus verba verde vexar viado vicio vigas vilas vimos vinda vinha
+viral visar vivaz vogal voga volei voraz vovos vulgo
+zebra zelar zunir

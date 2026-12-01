@@ -43,6 +43,7 @@ import com.mehmtcan.brainscroll.account.FakeAccountMergeApi
 import com.mehmtcan.brainscroll.account.FakeAccountService
 import com.mehmtcan.brainscroll.cloud.CloudServices
 import com.mehmtcan.brainscroll.game.GameKind
+import com.mehmtcan.brainscroll.game.wordle.Language
 import com.mehmtcan.brainscroll.daily.FakeDailyApi
 import com.mehmtcan.brainscroll.cloud.CloudServicesFactory
 import com.mehmtcan.brainscroll.social.FakeSocialApi
@@ -202,9 +203,14 @@ internal fun ComposeUiTest.switchToEnglish() {
     onNodeWithTag("startFeed").performClick()
     waitForIdle()
     // The flag in the corner of the word puzzle switches the language; its description names the language that is on.
+    // The flag opens a menu of every language; English is in it.
     val description = onAllNodesWithTag("languageFlag")[0].fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.firstOrNull().orEmpty()
-    if (": Türkçe" in description) onAllNodesWithTag("languageFlag")[0].performClick()
-    waitForIdle()
+    if (": English" !in description) {
+        onAllNodesWithTag("languageFlag")[0].performClick()
+        waitForIdle()
+        onNodeWithTag("languageOption_EN").performClick()
+        waitForIdle()
+    }
 }
 
 /** Opens a bottom tab. The label follows the device language, so the Turkish and English names are both given. */

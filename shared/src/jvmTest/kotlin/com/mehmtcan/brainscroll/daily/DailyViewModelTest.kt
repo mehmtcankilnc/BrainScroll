@@ -45,6 +45,11 @@ class DailyViewModelTest {
     private val lists = mapOf(
         Language.EN to WordList(Language.EN, 5, listOf("crane", "slate", "ghost", "pound", "apple", "brick"), listOf("crane")),
         Language.TR to WordList(Language.TR, 5, listOf("kitap", "kırık", "çiçek"), listOf("kitap")),
+        Language.ES to WordList(Language.ES, 5, listOf("libro", "casas", "niños"), listOf("libro")),
+        Language.FR to WordList(Language.FR, 5, listOf("livre", "table"), listOf("livre")),
+        Language.PT to WordList(Language.PT, 5, listOf("livro", "carro"), listOf("livro")),
+        Language.DE to WordList(Language.DE, 5, listOf("licht", "tisch"), listOf("licht")),
+        Language.IT to WordList(Language.IT, 5, listOf("mondo", "tempo"), listOf("mondo")),
     )
 
     @BeforeTest

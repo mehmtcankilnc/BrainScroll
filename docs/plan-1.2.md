@@ -1,6 +1,13 @@
 # BrainScroll 1.2 planı
 
-Yazıldı: 26 Kasım 2026. 1.1'den ayrıldı ([plan-1.1.md](plan-1.1.md)): 1.1 küçük özellikler (kullanıcı adı, arkadaş kartı, seri penceresi, seriye göre simge), 1.2 **çok dillilik**. Her dil kendi başına çıkabilir (ilk İspanyolca, sonra Almanca ...): bir dil bitince yayınlanır, diğerlerini beklemez.
+Yazıldı: 26 Kasım 2026. 1.1'den ayrıldı (1.1 kararları artık `docs/decisions.md` içinde, "BrainScroll 1.1: kararlar"): 1.1 küçük özellikler (kullanıcı adı, arkadaş kartı, seri penceresi, seriye göre simge), 1.2 **çok dillilik**. Her dil kendi başına çıkabilir: bir dil bitince yayınlanır, diğerlerini beklemez.
+
+## Durum (1 Aralık 2026)
+Beş dil de **kodda ve testlerde bitti** (ES, FR, PT, DE, IT): arayüz yazıları, dil seçimi alt sayfası, kelime oyunu listeleri ve klavyeleri, bayraklar, "nasıl oynanır" demoları, küçük resimler, Konu Grupları (41 konu her dilde), sunucu migration'ları (canlıda uygulandı, sıralamalar açılıyor), `Info.plist` dil listesi, lisans bildirimleri. Kararların özeti ve sayılar: `decisions.md` "BrainScroll 1.2: diller". Tüm test paketi geçiyor.
+- [ ] **Cihazda gözden geçirme:** özellikle Almanca ve İtalyanca cevap kelimeleri, Konu Grupları içeriği ve yazıların doğallığı. Almanca geçerli liste küçük (3.216), nadir kelime reddedilirse büyütülür.
+- [ ] **Geri çeviri belgeleri** (`docs/ceviri/<dil>.md`) ve çeviri sözlüğü: yapılmadı, kullanıcı çeviriyi cihazda gezerek gözden geçiriyor. Gerekirse yazılır.
+- [ ] **E) Çok dilli mağaza girişi** (aşağıda) yapılmadı.
+- [ ] **iOS uygulama simgesi** (1.1'in F bölümünden kalan iş, diller bittikten sonra): kararı kullanıcı verir (öneri: "Simgemi güncelle" düğmesiyle kullanıcının başlattığı akış, sistem kutusu kullanıcının dokunuşunun ardından gelir). Yapılacaklar: `Info.plist` / varlık kataloğunda alternatif simgeler (onaylı simge dosyaları `docs/app-icons/approved/`), `AppIconSwitcher` iOS gerçeklemesi (`UIApplication.setAlternateIconName`), debug "Simge deneme" paneli iOS'ta, açıklama sayfası metni (iOS cümlesi), cihaz denemesi (TestFlight). Android tarafı bitti ve denendi. Eski ayrıntılı tasarım ve elle test listesi (bölüm F) silinen `plan-1.1.md` içindeydi, git geçmişinde durur: `git show 2b40e40:docs/plan-1.1.md`.
 
 **Alınan kararlar**
 - Diller, sırayla: **İspanyolca, Almanca, Fransızca, Brezilya Portekizcesi, İtalyanca**. Japonca ve Korece 1.2'den sonra.

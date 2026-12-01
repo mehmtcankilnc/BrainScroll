@@ -20,6 +20,8 @@ data class TopicGroupsSnapshot(
     val durationMs: Long,
     /** The language of the words. */
     val language: Language,
+    /** True once the player did anything on the board or used a hint: from then on the language of the page cannot be changed. */
+    val started: Boolean = false,
 ) : PageSnapshot {
     /** The same board with no time on it, to tell whether a page is still as it was (the time of a page that is on show never stops). */
     override fun withoutClock(): PageSnapshot = copy(durationMs = 0L)
@@ -105,7 +107,7 @@ class TopicGroupsRound(
     /** The time so far: what was counted before, and the time since the page came to the screen if it is on show now. */
     private fun total(): Long = elapsedMs + (shownSince?.let { (now() - it).coerceAtLeast(0) } ?: 0L)
 
-    override fun snapshot() = TopicGroupsSnapshot(id, index, game.state, total(), language)
+    override fun snapshot() = TopicGroupsSnapshot(id, index, game.state, total(), language, started = !isUntouched || assisted)
 
     override fun toStored() = StoredRound(
         id = id,

@@ -1,12 +1,5 @@
 package com.mehmtcan.brainscroll.ui.profile
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,8 +30,8 @@ import brainscroll.shared.generated.resources.app_language_text
 import brainscroll.shared.generated.resources.app_language_title
 import com.mehmtcan.brainscroll.ui.components.ForwardChevron
 import com.mehmtcan.brainscroll.ui.components.LineIcon
+import com.mehmtcan.brainscroll.ui.components.ModalSheet
 import com.mehmtcan.brainscroll.ui.i18n.AppLanguage
-import com.mehmtcan.brainscroll.ui.motion.Motion
 import com.mehmtcan.brainscroll.ui.theme.BrainScrollTheme
 import com.mehmtcan.brainscroll.ui.theme.Spacing
 import com.mehmtcan.brainscroll.ui.theme.textSoft
@@ -47,8 +42,9 @@ data class LanguageUi(val selected: AppLanguage?, val onSelect: (AppLanguage?) -
 
 /**
  * The app language as a line of the preferences card: a globe, the name with a few words under it and, at the right, the current
- * choice with an arrow. Tapping the line slides the list of "Device language" and every language of [AppLanguage] out under it
- * while the arrow turns. A new language shows up here by itself.
+ * choice with an arrow. Tapping the line opens a sheet with "Device language" and every language of [AppLanguage], each in its
+ * own name. With seven choices a list inside the card would push the rest of the settings far down, so it is a sheet.
+ * A new language shows up here by itself.
  */
 @Composable
 fun LanguageRow(language: LanguageUi, modifier: Modifier = Modifier) {
@@ -59,43 +55,45 @@ fun LanguageRow(language: LanguageUi, modifier: Modifier = Modifier) {
     val options: List<Pair<AppLanguage?, String>> =
         listOf<Pair<AppLanguage?, String>>(null to device) + AppLanguage.entries.map { it to it.nativeName }
     val current = options.first { it.first == language.selected }.second
-    val arrow by animateFloatAsState(if (open) -90f else 90f, tween(Motion.BASE, easing = Motion.Standard))
 
-    Column(modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .testTag("appLanguageField")
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.DropdownList) { open = !open }
-                .padding(horizontal = Spacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            LineIcon(LineIcon.Globe, colors.textPrimary, size = 24.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                BasicText(stringResource(Res.string.app_language_title), style = type.heading.copy(color = colors.textPrimary))
-                BasicText(stringResource(Res.string.app_language_text), style = type.caption.copy(color = colors.textSoft))
-            }
-            BasicText(current, style = type.label.copy(color = colors.textSoft))
-            ForwardChevron(colors.textSoft, Modifier.rotate(arrow))
+    Row(
+        modifier = modifier
+            .testTag("appLanguageField")
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { open = true }
+            .padding(horizontal = Spacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        LineIcon(LineIcon.Globe, colors.textPrimary, size = 24.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            BasicText(stringResource(Res.string.app_language_title), style = type.heading.copy(color = colors.textPrimary))
+            BasicText(stringResource(Res.string.app_language_text), style = type.caption.copy(color = colors.textSoft))
         }
-        AnimatedVisibility(
-            visible = open,
-            enter = expandVertically(tween(Motion.BASE, easing = Motion.Standard)) + fadeIn(tween(Motion.BASE)),
-            exit = shrinkVertically(tween(Motion.BASE, easing = Motion.Standard)) + fadeOut(tween(Motion.FAST)),
-        ) {
-            Column(Modifier.padding(start = Spacing.lg + 24.dp + Spacing.md, end = Spacing.lg, bottom = Spacing.sm)) {
+        BasicText(current, style = type.label.copy(color = colors.textSoft))
+        ForwardChevron(colors.textSoft)
+    }
+
+    if (open) {
+        ModalSheet(onDismiss = { open = false }, tag = "appLanguageSheet") { close ->
+            BasicText(
+                stringResource(Res.string.app_language_title),
+                style = type.title.copy(color = colors.textPrimary),
+                modifier = Modifier.semantics { heading() },
+            )
+            // The list scrolls inside the sheet when the text is large; the title stays.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 options.forEach { (option, name) ->
                     val chosen = option == language.selected
                     Row(
                         modifier = Modifier
                             .testTag("appLanguage_" + (option?.name ?: "DEVICE"))
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = 52.dp)
                             .semantics { selected = chosen }
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton) {
-                                open = false
+                                close()
                                 if (!chosen) language.onSelect(option)
                             },
                         verticalAlignment = Alignment.CenterVertically,

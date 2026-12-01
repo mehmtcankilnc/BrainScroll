@@ -469,12 +469,13 @@ private fun FeedCard(
             BasicText(stringResource(Res.string.home_feed_title), style = type.title.copy(color = colors.textPrimary), modifier = Modifier.weight(1f))
             AppTextButton(stringResource(Res.string.home_feed_edit), onEdit, Modifier.testTag("editFeedLink"))
         }
+        // Names may take two lines (long ones in Spanish or German); every slot reserves both so the pictures keep their size.
         // Four equal slots: the pictures of the first games, then a tile for the rest. Empty slots keep the pictures their size.
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
             shown.forEach { game ->
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     GameThumbnail(game, wordLanguage, Modifier.fillMaxWidth().aspectRatio(1f).testTag("feedThumbnail"))
-                    BasicText(text = game.displayName(), style = type.caption.copy(color = colors.textSoft, textAlign = TextAlign.Center), maxLines = 1, modifier = Modifier.fillMaxWidth())
+                    BasicText(text = game.displayName(), style = type.caption.copy(color = colors.textSoft, textAlign = TextAlign.Center), minLines = 2, maxLines = 2, modifier = Modifier.fillMaxWidth())
                 }
             }
             if (tileText != null) {
@@ -497,7 +498,7 @@ private fun FeedCard(
                             maxLines = 1,
                         )
                     }
-                    BasicText(text = " ", style = type.caption.copy(color = Color.Transparent), maxLines = 1)
+                    BasicText(text = " ", style = type.caption.copy(color = Color.Transparent), minLines = 2, maxLines = 2)
                 }
             }
             repeat(FEED_PREVIEW + 1 - shown.size - if (tileText != null) 1 else 0) { Spacer(Modifier.weight(1f)) }

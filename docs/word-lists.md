@@ -67,3 +67,17 @@ Türkçe tarafı İngilizceden çok daha belirsiz.
 - [x] SCOWL'den 5 harfli alt kümeleri üreten betik: `tools/wordlists/build_en.py` (Faz 2). Geçerli tahmin: boyut ≤80 (8813 kelime). Cevap havuzu: boyut ≤35, çekim/romen rakamı/engel listesi ayıklanmış (1986 kelime). Elle engel listesi: `tools/wordlists/blocklist_en.txt`.
 - [x] hunspell-tr'yi açan betik ve 5 harf süzgeci: `tools/wordlists/build_tr.py` (Faz 2). Her son ek bayrağı tek bir ekle eşleştiği için yalnızca 5 harfli biçimler üretilir: 25.160 kelime. Bu liste hunspell-tr'den türetildiği için MPL-2.0 olarak kalır, `THIRD_PARTY_NOTICES.md`'de belirtildi. Not: sözlük gürültülü (ör. `ojcik`), bu bilinçli kabul edilen riskin parçası.
 - [x] Türkçe cevap havuzu: 6 parçada okunan 10.663 aday kökten 1.102 kelime kaldı (2026-10-05: Mehmetcan tamamını 100'erli parçalarla gözden geçirdi, onaylandı; emir kipleri ve `depre` çıkarıldı. Kural: emir kipi cevap olmaz) (`tools/wordlists/tr_answers_curated.txt`). Sonradan itiraz çıkarsa kelime bu dosyadan silinip betik yeniden çalıştırılır.
+
+## Spanish, French, Portuguese (2026-11-30)
+
+Sources, all hunspell dictionaries used unmodified as the input of `tools/wordlists/build_hunspell.py`:
+- **Spanish:** RLA-ES es_ES 2.8 (npm `dictionary-es` 4.0.0). GPL-3 / LGPL-3 / MPL-1.1 to choose from: used under the MPL. Done:
+  `es_valid.txt` (8.774 forms), `es_answers.txt` (971 words, chosen by hand from 3.449 candidate stems: common words, no names, no vulgar words).
+- **French:** Dicollecte / Grammalecte 7.5 (npm `dictionary-fr` 3.0.0), MPL-2.0. Done (2026-12-01): `fr_valid.txt` (7.008 forms), `fr_answers.txt` (1.204 words, picked by hand).
+- **Portuguese (Brazil):** VERO pt_BR 3.2 (npm `dictionary-pt` 4.0.0), LGPL-3 and MPL: used under the MPL. Done (2026-12-01): `pt_valid.txt` (18.215 forms), `pt_answers.txt` (1.280 words, picked by hand).
+- **German:** igerman98 (hunspell de_DE) is GPL-2 or later or the OASIS terms, **not usable**. Done (2026-12-01): built from the Leipzig Corpora Collection (CC BY 4.0, news 2021 tagged + 2022) by `tools/wordlists/build_corpus_lists.py`: `de_valid.txt` (3.216 words), `de_answers.txt` (1.000 frequent base-form words without umlauts, drop list `de_answers_drop.txt`). The valid list is smaller than the other languages (news text only, no inflected rare words): a rare word may be refused. If players complain, add a bigger Leipzig corpus (the 1M news file is about 300 MB).
+- **Italian:** dict-it is GPL-3, **not usable**. Done (2026-12-01): `it_valid.txt` (4.887 forms) from Morph-it! 0.48 (CC BY-SA 2.0 / LGPL, used under the LGPL); `it_answers.txt` (1.300 most frequent nouns, adjectives and base forms of the Leipzig Italian news corpus, drop list `it_answers_drop.txt`).
+
+Letter rules: accents are removed in the lists and on the keyboard; Spanish keeps `ñ` as a letter (an extra key on the second row).
+The daily puzzle is One Line and has no words; the server's per-language checks (results, boards) know a language from migration `20261201090000_spanish.sql`
+(it rewrites every check and function that named `('EN', 'TR')`); French and Portuguese came with `20261201100000_french_portuguese.sql` (same rewrite, then `('EN', 'TR', 'ES')` gets FR and PT); German and Italian came with `20261201110000_german_italian.sql` (same rewrite, no answers inserted). The next language is the same kind of file. German is plain A-Z (ä ö ü become a o u, ß becomes ss); the keyboard is QWERTZ.

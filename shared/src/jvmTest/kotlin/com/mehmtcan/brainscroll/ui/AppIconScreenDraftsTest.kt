@@ -34,7 +34,7 @@ import kotlin.test.assertEquals
 
 /**
  * The two screens of the streak app icon, drawn from the real composables (not wired into the app yet), for the owner's approval
- * (docs/plan-1.1.md, section F): `shared/build/screenshots/iconscreen_*.png`. Also checks what the buttons of the sheet do.
+ * (docs/decisions.md, "BrainScroll 1.1" F): `shared/build/screenshots/iconscreen_*.png`. Also checks what the buttons of the sheet do.
  */
 @OptIn(ExperimentalTestApi::class)
 class AppIconScreenDraftsTest {

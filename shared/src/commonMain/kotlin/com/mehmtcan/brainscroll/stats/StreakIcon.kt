@@ -3,7 +3,7 @@ package com.mehmtcan.brainscroll.stats
 import com.mehmtcan.brainscroll.time.IstanbulDay
 
 /**
- * The app icon that goes with the day streak (docs/plan-1.1.md, section F). The default is the plain mascot; it gets more excited
+ * The app icon that goes with the day streak (docs/decisions.md, "BrainScroll 1.1" F). The default is the plain mascot; it gets more excited
  * as the streak grows, and worried or angry when the streak is in danger or just broke. The picture of each one is a separate
  * piece of work (every icon is approved by the owner before it is wired); this is only the rule that says which one is due.
  */

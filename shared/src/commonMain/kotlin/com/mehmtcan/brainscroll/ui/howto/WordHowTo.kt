@@ -49,6 +49,11 @@ private class DemoWords(val first: String, val firstResult: List<Int>, val answe
 private fun wordsOf(language: Language) = when (language) {
     Language.EN -> DemoWords("CRANE", listOf(0, 1, 2, 0, 2), "SHARE")
     Language.TR -> DemoWords("KİTAP", listOf(2, 0, 0, 1, 0), "KALEM")
+    Language.ES -> DemoWords("BRAZO", listOf(1, 1, 0, 0, 2), "LIBRO")
+    Language.FR -> DemoWords("BRAVE", listOf(0, 1, 0, 1, 2), "LIVRE")
+    Language.PT -> DemoWords("FARTO", listOf(0, 0, 1, 0, 2), "LIVRO")
+    Language.DE -> DemoWords("TISCH", listOf(1, 2, 0, 1, 1), "LICHT")
+    Language.IT -> DemoWords("TEMPO", listOf(0, 0, 1, 0, 2), "MONDO")
 }
 
 private const val FLIP = 0.07f

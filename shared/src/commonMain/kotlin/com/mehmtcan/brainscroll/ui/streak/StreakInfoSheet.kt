@@ -124,14 +124,17 @@ fun StreakInfoSheet(kind: StreakKind, current: Int?, best: Int, onClose: () -> U
             }
         }
         // The way to Pro from here is a button the player taps; the sheet never opens it by itself.
-        if (kind == StreakKind.Daily && pro.available && !isPro) {
+        // It is the main button then, and "Got it" sits under it as the quiet one; with no Pro button "Got it" is the main one.
+        val showPro = kind == StreakKind.Daily && pro.available && !isPro
+        if (showPro) {
             BasicText(stringResource(Res.string.streak_pro_hint), style = type.label.copy(color = colors.textSecondary))
             AppButton(
                 text = stringResource(Res.string.streak_pro_button),
                 onClick = { close(); openPaywall(PaywallSource.Streak) },
+                primary = true,
                 modifier = Modifier.testTag("streakPro"),
             )
         }
-        AppButton(text = stringResource(Res.string.howto_done), onClick = close, primary = true, modifier = Modifier.padding(top = Spacing.xs))
+        AppButton(text = stringResource(Res.string.howto_done), onClick = close, primary = !showPro, modifier = Modifier.padding(top = Spacing.xs))
     }
 }

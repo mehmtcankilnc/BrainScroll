@@ -156,6 +156,8 @@ fun TopicGroupsPage(
     modifier: Modifier = Modifier,
     /** The language flag in the top right corner; null when the page has none. */
     languageSwitch: LanguageSwitch? = null,
+    /** The page was made again by a language choice and has just appeared: it grows in. */
+    growIn: Boolean = false,
 ) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
@@ -171,7 +173,7 @@ fun TopicGroupsPage(
 
     // When the language is switched on this page the board is made again: it grows in. A page that is merely shown does not.
     val firstId = remember { page.id }
-    val renew = remember(page.id) { Animatable(if (page.id == firstId) 1f else if (reduceMotion) 0.3f else 0f) }
+    val renew = remember(page.id) { Animatable(if (page.id == firstId && !growIn) 1f else if (reduceMotion) 0.3f else 0f) }
     LaunchedEffect(page.id) {
         if (renew.value < 1f) renew.animateTo(1f, if (reduceMotion) tween(Motion.FAST) else tween(Motion.SLOW, easing = Motion.Overshoot))
     }
@@ -193,7 +195,7 @@ fun TopicGroupsPage(
                     description = stringResource(Res.string.a11y_topicgroups_mistakes, state.mistakes),
                 )
             }
-            if (languageSwitch != null) LanguageFlagButton(languageSwitch.language, languageSwitch.description, languageSwitch.onSwitch)
+            if (languageSwitch != null) LanguageFlagButton(languageSwitch.language, languageSwitch.description, languageSwitch.languages, languageSwitch.onSelect, locked = languageSwitch.locked)
         }
 
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

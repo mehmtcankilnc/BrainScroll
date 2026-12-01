@@ -1,0 +1,81 @@
+# French answer pool (5 letters, accents removed). Chosen by hand from the candidate stems of build_hunspell.py and from common
+# inflected forms: everyday words only, no proper names, no vulgar words, no rare or technical words, no slang. Every entry must be
+# in fr_valid.txt (the script that builds the app file checks it).
+abord achat acide acier actif adieu adore agent agile aider aigle aigre aimer ainsi album alors amant ambre amour ample ancre angle
+anime annee antre appel appui apres arbre arene arret armee armer arome asile assez atlas atome atout aucun audio audit autel autre
+avant avare avion avoir avril abime agite ajout aller allee alibi aspic astre aussi abuse accord(x) abats
+balai balle banal bande barbe baril baron barre bazar beige belge beton bible biche bidon biere bijou bilan bille bingo bison bisou
+blanc blond bocal boire boite bombe bonus borne bosse bouge boule bourg boxer boyau brave bravo brise bruit brule brume brute buche
+bulle buste butin banco banjo baton bleme blues bonde bonne belle bleue brune brume bruns bleus balles bagne bague bains bande
+cabas cable cacao cache cadet cadre canal canif canne canon carat carte casse cedre celle celui cerne chair champ chant chaos chaud
+chaux chene chere chien chips choix chose chute cible cidre civil clair clone clown coach cobra colle colon combe comme comte conte
+copie corde corps coude coupe cours court craie crabe creme crepe crise croix cruel cuire cuite culte cumin cycle cygne cabri calme
+carre cause chale chats cheri chiot clerc coeur comte coton cotes cuivre
+dalle danse darne datte debat debut decor degat delai delta dense dette deuil devis digne dinde diner disco divan doigt dogme donne
+douce doute douze drame droit drole duree durer duvet dents dites dirai doigts drapeau dormir
+eclat ecole ecran effet egard elite email encre enfer enfin engin ennui envie envoi epais epice epine epoux essai etage etang etape
+ether etude evade eveil exact exces exile extra etais etait elles elevee entre eleve
+fable faire faute faune fauve femme ferme fesse fibre fiche final finir fiole fleur flore foire folie fonds force forge forme forte
+forum fosse foule foyer frais franc frein frere fruit fugue fuite fumer futur faits fiers fines fleau flair flanc flash foret fraise
+gaffe gagne galop gamin garde garer gazon geant gelee geler genie genou genre geste givre glace gland globe gomme gorge grace grain
+grand grave grill guide guepe gamme gaine galet galon gifle gilet gosse gares grise grosse gants gares
+habit hache haine halte hamac haras herbe heros heure hibou hiver homme honte horde hotel houle huile humus hymne hyene haute
+ideal idiot image index ivres
+jadis jambe jaune jeter jeton jeudi jeune joint jouer jouet joyau juger juste jupon jaser jarre jauge jours joues jolie joyeux
+kebab koala kayak
+label laine lance large larme larve laser latex lecon legal leger lever libre ligne lilas linge litre livre local loger logis loupe
+lourd lueur lundi lutte lycee leste lieue longs longue lente lents lourde loups lacet lampe lapin lavez livres
+magie maire major malin maman manga marge marin masse match matin metal metre metro miche micro mieux mille mince minot mixte moche
+modem moine moins monde monte moral morue motel motif moule moyen mulet mural musee mythe maree marre mardi manie mamie mante malle
+mains mange mares mures mouche mouton masque mur(s) marche manche marin
+nager neige neveu niche niece noble noeud noire nomme norme notre nuage nuire nuque nylon naval nasal natal nette nuits noyau
+ocean odeur offre ombre opera orage ordre orgue ortie otage oubli ouest outil ovale oxyde ozone olive oncle ongle opale ouvre
+pacte paire palme panda panne papal parce parti passe patte pause payer peche peine perle peser petit phare phase photo piano piece
+piege pilot pince pinte piste pitie pivot pizza place plage plaie plain plait plume poche poeme poete poids point poire poker pomme
+pompe ponte porte poser poste pouce poule pouls prune prime prise proie prose proue puits punir purge pulpe panel paume pagne peste
+pente perdu pilon plomb pluie plier plein poing polar polir polka pardi paria parka patio patin pavot pelle perte pesto parle perds
+prend porcs pieds pates plats prier prive propre puces
+quand quart quasi queue quete quota
+radar radio radis rafle raide ranch rapin ratio rayon recit recul refus regal regle reine relai remix rendu rente repas repli repos
+reste rever revue rhume riche rider rival rivet robot roche roman ronce rouge route royal ruban rubis ruche rugby ruine rural russe
+rumba rampe ronde rends reves rires rideau rondes
+sable sabot sabre sacre saint salle salon salut sante satin sauce sauge saule sauna savon scene sceau seize selle selon semer senat
+serie serre seuil siege sigle singe sirop socle solde sonde songe sorte souci soude soupe sourd style stylo sucre sueur suite sujet
+super sushi salsa samba sapin serpe siens sorti sauve sages sacs soeur sport stage stade store sieste
+tabac table tache talon tango tante tapis tarte tasse teint temps tenir terme terre texte theme tibia tigre tilde titre toile tombe
+tonne torse total tract train trait trame treve tribu trois tronc truie tuile tulle tuyau tueur taupe tarif tapas tenue tiens trace
+tente tient tuent trone trous tours toute
+union usage usine utile unies
+vache vague valet valse valve vegan veine venin vente verbe verre veste video vigne villa ville viral virus vison vital vitre vivre
+vocal vodka voile volet votre vomir voter vouer vingt viole venue vends vient veste verts vieux vilain voler voici voila voyez vrais
+wagon xenon yacht zebre zeste zonal zones zero
+actes aides ailes aimes amies amuse agree bains bancs bases bleus calin camps cages cases clefs clous coins colis crier crime croit
+cumul debit demon dires echec ecrit elire entra epier errer essor evier farce faste fatal fente fiere filer filet fixer flots fluor
+fonte forts front frire gerbe gibet gober gouts grele gres greve guere guise hauts hurle icone idole inter jeans jetez juges laver
+lieux lisse liste lotus louer lunes magot manie marie mauve meche melee menus merci merle miens mites moite monts morts mots motos
+mugir nains navet nerfs niais noces notes nouer noyer oeufs ogres ondes outre pages paies pains panne parer parts pasta penne peres
+perce piles pions plans pneus poils ponts porto posee puces pures quels rages rames rangs raser regne rejet relie rimer rives robes
+roles roule roses sages salir sauts semis serez sexes skier sobre soins soirs solos sonne stand subit surfe taire talus tapes tarot
+taxer tenus terne tetes tiers tires tisse tonus tordu types urnes usant vaste veaux velos venus vents vices vides visas voies votes
+voeux vrais lions requin morse cerfs poney daims singe zebre chiot loups pigeon aigle merle fiers
+amere ample arche argot armes arret aveux avide avoue bagne baies baise banal barde bassin batir bavoir baume bille biner bises
+bluff bonde bonte boute bouts boxes brame bribe bride brins brise broie brume brule bruns bulbe caler cames carpe caser cause cavee
+cedex celer cense cerf chape chemin chene cheval chute cieux cinq cirer clerc clore cloue cobra coche codes coller combo conge cordon
+coude couler couple coups cousu crane crash credo crepu crier crochu cruel cuber curer dague dames datee debit deces defis degre
+degel delit denim depot derby desir devin diete digue divin dodue dopes dorer douer doyen dragon drive droite durci eaux echos
+edits egale eleve elles email eluder emouvoir enfant ensuite entre envol epave epee epier epuise equipe erige essai etain eteint
+etouffe ethnie evite excuse exige exode fades fagot faire faits fanal farci feeds fente ferie fiche filon fines fiole fleau flirt
+floue fluide foins fonds forer forts fouet foulee frais frele frere frime frite frond fuyez gages galop gants garde gazes genes
+givre glane glisse gluau gnome gommes gonde goret goutte grace grade grele grise gruau grues guets habit hamac hanter harpe hater
+hauts haute helas herse houle hurle ibere idees ilots imite immeuble impot inuit issue jabot jadis jaune jette jeune jeux jouet
+jures kilos kiosque laids lames lance lapin larme lasse latte lavis lente leurs levee liens lieue ligue lilas limer linge lisse
+livre lobes locaux logos loupe lueur luire lutin lycee macho madre maigre malin mamie manie marge maser matos mecha meler membre
+menti mepris merle metro miels mille mimer minet miser mixer moeur monde morne moteur motus moule muret muses myope nacre nager
+nappe natte navre nette neuve niche nitre noeud nomme nonne nopal noter nouba nuage nulle oasis obese objet obole odeur okapi
+olive ombre opter orbes ordre orner orteil osier ouate oubli ouvre ozone paire palme panda papou parka passe patte paume peche
+pieds pigne pilot pinte pique pitre pivot plaie plage plane plein plomb poche poele poete poing poire polie porte poser pouah
+prier prise proie prude pucer quasi raide rails ratio recul regle reins reine relax rendu renne repas repos reste revue riche
+rieur robot rouge ruche rural sages salon saute sauve scout sec(s) senti sepia serie serre sieur sigle sirop soeur sonde souci
+sport stade sucer suivi table tacle taper tasse taxis teinte tenue terme tiede tigre tirer titan toast tondu totem touch trace
+trame trier tripe trois tubes tutus uvule vache valse vases veine venin verbe verge vieux vigie viser vison vivre voile volee
+vouer vulve wagon yacht zebre zesty

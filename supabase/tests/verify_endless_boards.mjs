@@ -114,7 +114,7 @@ check('a daily game of another kind is refused here (line has its own table)', (
 check('a bad game id is refused', (await codeOf(alice, `select public.get_game_leaderboard('Not A Game','ALL_TIME',false,1,null)`)) === '22023')
 check('a bad scope is refused', (await codeOf(alice, `select public.get_game_leaderboard('sudoku','YESTERDAY',false,1,null)`)) === '22023')
 check('a bad level is refused', (await codeOf(alice, `select public.get_game_leaderboard('sudoku','ALL_TIME',false,3,null)`)) === '22023')
-check('a bad language is refused', (await codeOf(alice, `select public.get_game_leaderboard('word','ALL_TIME',false,1,'FR')`)) === '22023')
+check('a bad language is refused', (await codeOf(alice, `select public.get_game_leaderboard('word','ALL_TIME',false,1,'XX')`)) === '22023')
 
 console.log(failures ? `${failures} FAILED` : 'ALL PASSED')
 process.exit(failures ? 1 : 0)

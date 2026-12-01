@@ -97,6 +97,11 @@ import org.jetbrains.compose.resources.stringResource
 fun Language.nativeName(): String = when (this) {
     Language.TR -> "Türkçe"
     Language.EN -> "English"
+    Language.ES -> "Español"
+    Language.FR -> "Français"
+    Language.PT -> "Português"
+    Language.DE -> "Deutsch"
+    Language.IT -> "Italiano"
 }
 
 /**
@@ -148,16 +153,31 @@ fun FeedEditorScreen(feedViewModel: FeedViewModel, onBack: () -> Unit, onStartFe
                     onClick = { if (step == 1) step = 0 else onBack() },
                     touch = 48.dp,
                 )
-                BasicText(
-                    text = stringResource(if (step == 1) Res.string.editor_difficulty_title else Res.string.editor_title),
-                    style = type.title.copy(color = colors.textPrimary),
-                    modifier = Modifier.weight(1f),
-                )
-                if (step == 0) BasicText(
-                    text = stringResource(Res.string.editor_selected, enabled.size),
-                    style = type.label.copy(color = colors.accent),
-                    modifier = Modifier.padding(start = Spacing.sm).testTag("editorSelectedCount"),
-                )
+                // The count sits beside the title. When that makes the title wrap (a long title or a large font), the count moves
+                // under the title for good (until the title changes), so the title keeps the whole width.
+                val titleText = stringResource(if (step == 1) Res.string.editor_difficulty_title else Res.string.editor_title)
+                var countBelow by remember(titleText) { mutableStateOf(false) }
+                val count = stringResource(Res.string.editor_selected, enabled.size)
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BasicText(
+                            text = titleText,
+                            style = type.title.copy(color = colors.textPrimary),
+                            modifier = Modifier.weight(1f),
+                            onTextLayout = { if (it.lineCount > 1 && !countBelow) countBelow = true },
+                        )
+                        if (step == 0 && !countBelow) BasicText(
+                            text = count,
+                            style = type.label.copy(color = colors.accent),
+                            modifier = Modifier.padding(start = Spacing.sm).testTag("editorSelectedCount"),
+                        )
+                    }
+                    if (step == 0 && countBelow) BasicText(
+                        text = count,
+                        style = type.label.copy(color = colors.accent),
+                        modifier = Modifier.testTag("editorSelectedCount"),
+                    )
+                }
             }
             if (step == 1) BasicText(
                 text = stringResource(Res.string.editor_difficulty_subtitle),

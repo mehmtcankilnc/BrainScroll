@@ -16,6 +16,29 @@ enum class Language(val alphabet: String, private val upperPairs: Map<Char, Char
         alphabet = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",
         upperPairs = ('a'..'z').associateWith { it.uppercaseChar() } +
             mapOf('ç' to 'Ç', 'ğ' to 'Ğ', 'ı' to 'I', 'i' to 'İ', 'ö' to 'Ö', 'ş' to 'Ş', 'ü' to 'Ü'),
+    ),
+    // Spanish: `ñ` is a letter of its own. Accents are not typed (the keyboard has none): the word lists are stored without them.
+    ES(
+        alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ",
+        upperPairs = ('a'..'z').associateWith { it.uppercaseChar() } + mapOf('ñ' to 'Ñ'),
+    ),
+    // French and Brazilian Portuguese: plain A-Z. The accents are not typed (the keyboard has none): the word lists are stored without them.
+    FR(
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        upperPairs = ('a'..'z').associateWith { it.uppercaseChar() },
+    ),
+    PT(
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        upperPairs = ('a'..'z').associateWith { it.uppercaseChar() },
+    ),
+    // German and Italian: plain A-Z too. ä ö ü are typed as a o u and ß as ss: the word lists are stored that way.
+    DE(
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        upperPairs = ('a'..'z').associateWith { it.uppercaseChar() },
+    ),
+    IT(
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        upperPairs = ('a'..'z').associateWith { it.uppercaseChar() },
     );
 
     /** Uppercases [text] using this language's rules. Characters outside the map stay unchanged. */

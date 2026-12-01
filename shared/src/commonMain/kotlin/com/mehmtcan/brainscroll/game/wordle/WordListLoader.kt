@@ -12,6 +12,11 @@ suspend fun loadWordList(language: Language): WordList {
     val code = when (language) {
         Language.EN -> "en"
         Language.TR -> "tr"
+        Language.ES -> "es"
+        Language.FR -> "fr"
+        Language.PT -> "pt"
+        Language.DE -> "de"
+        Language.IT -> "it"
     }
     val valid = WordList.parseLines(Res.readBytes("files/words/${code}_valid.txt").decodeToString())
     val answers = WordList.parseLines(Res.readBytes("files/words/${code}_answers.txt").decodeToString())

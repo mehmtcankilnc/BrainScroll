@@ -54,8 +54,10 @@ import com.mehmtcan.brainscroll.ui.theme.Radius
  * Delete and Enter sit at the right end of the second and third row, one above the other.
  */
 internal fun keyboardRows(language: Language): List<String> = when (language) {
-    Language.EN -> listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
+    Language.EN, Language.FR, Language.PT, Language.IT -> listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
+    Language.DE -> listOf("QWERTZUIOP", "ASDFGHJKL", "YXCVBNM")
     Language.TR -> listOf("ERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZCVBNMÖÇ")
+    Language.ES -> listOf("QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM")
 }
 
 private val KeyHeight = 48.dp // minimum touch target, docs/design.md section 4

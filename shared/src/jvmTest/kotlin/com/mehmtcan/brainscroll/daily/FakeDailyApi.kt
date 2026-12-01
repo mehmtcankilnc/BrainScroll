@@ -12,7 +12,7 @@ import kotlinx.coroutines.CompletableDeferred
  * right word or the sixth guess; starting again changes nothing.
  */
 class FakeDailyApi(
-    private val answers: Map<Language, String> = mapOf(Language.EN to "CRANE", Language.TR to "KİTAP"),
+    private val answers: Map<Language, String> = mapOf(Language.EN to "CRANE", Language.TR to "KİTAP", Language.ES to "LIBRO", Language.FR to "LIVRE", Language.PT to "LIVRO", Language.DE to "LICHT", Language.IT to "MONDO"),
     var dayIndex: Long = 20_733,
     /** The "server clock". Tests move it to make attempts take time. */
     var clock: Long = 1_000_000L,

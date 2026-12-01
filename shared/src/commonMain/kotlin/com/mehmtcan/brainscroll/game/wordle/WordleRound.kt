@@ -28,9 +28,14 @@ data class RoundSnapshot(
     val letterStates: Map<Char, LetterResult>,
     /** A guess that was typed and sent but not answered yet (daily puzzle: the server colors it). Drawn as a row. */
     val pending: String? = null,
+    /** A hint was used on this puzzle. */
+    val assisted: Boolean = false,
 ) : PageSnapshot {
     override val isFinished: Boolean get() = status != WordleStatus.Playing
     override val isWon: Boolean get() = status == WordleStatus.Won
+
+    /** True once a letter was typed, a word was guessed or a hint was used: from then on the language of the page cannot be changed. */
+    val started: Boolean get() = input.isNotEmpty() || rows.isNotEmpty() || pending != null || assisted
     override val kind: GameKind get() = GameKind.Word
 }
 
@@ -139,6 +144,7 @@ class WordleRound(
             error = error,
             errorTick = errorTick,
             letterStates = keyStatesOf(state.rows),
+            assisted = assisted,
         )
     }
 

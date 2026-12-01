@@ -1,0 +1,15 @@
+# Words taken out of the Italian answer pool (build_corpus_lists.py). The corpus ranks by frequency, so function words, English words,
+# names of peoples, vulgar words and odd fragments come up and are removed here. They stay valid guesses.
+anche tutti tutto tutte tutta molto molti molte molta altri altre altro altra tanto tanti tante stato stati prima primo primi prime
+visto vista fatto fatti detto messo preso perso ormai forse circa oltre verso sotto sopra assai quasi fosse nulla volte volta
+sarei direi farlo farla farli farle farmi farti farci farvi farne dirlo dirla dirle dirmi dirti dirci dirvi dirsi darsi darle darci
+darmi darti darvi darne farsi porsi tolto tolta tolti rotto rotta rotte vinto vinta vinte sceso scesa scesi spesi speso steso parso
+match staff super derby shock blitz stock flirt relax under asset email extra rally stand spray mouse party poker stage model modem
+royal suite input jeans laser lobby macro micro round sushi house scoop snack scout break jolly lager major sound check hobby panel
+score promo elite piece coupe crack metal music night trash trust yacht timer pivot bluff humor joint kayak label money meter
+blues boxer flash dance trans ratio tapis verve crono lassu
+belga russo russa russe russi serbo serba sardo sarda sardi sarde turco turca greco greca greci umbro umbra arabo araba arabi ebrei
+curdo egizi azero cuneo foibe mafie
+sesso porno cazzo merda tizio bidet
+ictus minor under cargo gaffe
+umbri obesi scema ultra alcun lordo tutor onere

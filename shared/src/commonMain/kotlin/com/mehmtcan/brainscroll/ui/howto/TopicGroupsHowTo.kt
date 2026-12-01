@@ -53,6 +53,36 @@ internal fun groupsOf(language: Language): List<DemoGroup> = when (language) {
         DemoGroup("Gezegenler", listOf("MARS", "VENÜS", "SATÜRN", "MERKÜR")),
         DemoGroup("Sporlar", listOf("TENİS", "GOLF", "BOKS", "YÜZME")),
     )
+    Language.ES -> listOf(
+        DemoGroup("Frutas", listOf("MANZANA", "UVA", "LIMÓN", "FRESA")),
+        DemoGroup("Colores", listOf("ROJO", "AZUL", "ROSA", "GRIS")),
+        DemoGroup("Planetas", listOf("MARTE", "VENUS", "SATURNO", "MERCURIO")),
+        DemoGroup("Deportes", listOf("TENIS", "GOLF", "BOXEO", "RUGBI")),
+    )
+    Language.FR -> listOf(
+        DemoGroup("Fruits", listOf("POMME", "RAISIN", "CITRON", "FRAISE")),
+        DemoGroup("Couleurs", listOf("ROUGE", "BLEU", "ROSE", "GRIS")),
+        DemoGroup("Planètes", listOf("MARS", "VÉNUS", "SATURNE", "MERCURE")),
+        DemoGroup("Sports", listOf("TENNIS", "GOLF", "BOXE", "RUGBY")),
+    )
+    Language.PT -> listOf(
+        DemoGroup("Frutas", listOf("MAÇÃ", "UVA", "LIMÃO", "MORANGO")),
+        DemoGroup("Cores", listOf("VERMELHO", "AZUL", "ROSA", "CINZA")),
+        DemoGroup("Planetas", listOf("MARTE", "VÊNUS", "SATURNO", "MERCÚRIO")),
+        DemoGroup("Esportes", listOf("TÊNIS", "GOLFE", "BOXE", "RÚGBI")),
+    )
+    Language.DE -> listOf(
+        DemoGroup("Obst", listOf("APFEL", "TRAUBE", "ZITRONE", "ERDBEERE")),
+        DemoGroup("Farben", listOf("ROT", "BLAU", "ROSA", "BRAUN")),
+        DemoGroup("Planeten", listOf("MARS", "VENUS", "SATURN", "MERKUR")),
+        DemoGroup("Sport", listOf("TENNIS", "GOLF", "BOXEN", "HOCKEY")),
+    )
+    Language.IT -> listOf(
+        DemoGroup("Frutta", listOf("MELA", "UVA", "LIMONE", "FRAGOLA")),
+        DemoGroup("Colori", listOf("ROSSO", "BLU", "ROSA", "GIALLO")),
+        DemoGroup("Pianeti", listOf("MARTE", "VENERE", "SATURNO", "MERCURIO")),
+        DemoGroup("Sport", listOf("TENNIS", "GOLF", "BOXE", "RUGBY")),
+    )
 }
 
 /** How the sixteen words lie at the start: (group, word of the group), row by row. Group 0 is the one that gets found. */

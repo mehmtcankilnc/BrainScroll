@@ -1,4 +1,4 @@
-# Seriye göre uygulama simgeleri (BrainScroll 1.1, plan-1.1.md bölüm F)
+# Seriye göre uygulama simgeleri (BrainScroll 1.1, decisions.md "BrainScroll 1.1" F)
 
 `approved/`: kullanıcının onayladığı simgeler (1024 x 1024, koyu zemin). Onaylanmayan hiçbir simge koda bağlanmaz.
 `drafts/`: taslaklar. Taslaklar `AppIconDraftsTest` ile çizilir (`shared/build/app-icon-drafts/`).

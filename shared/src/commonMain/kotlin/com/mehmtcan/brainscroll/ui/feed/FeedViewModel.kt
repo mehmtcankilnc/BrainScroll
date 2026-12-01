@@ -443,7 +443,9 @@ class FeedViewModel(
                 _quota.value = readQuota()
                 f.markGuided(index)
                 publish()
-                _guide.value = GuideState(page, step).also { lastGuided = it }
+                // The page as it is now: the hint marks it (its language is locked from now on), and the guide counts only while the page looks as it did here.
+                val marked = f.snapshot().pages.getOrNull(index) ?: page
+                _guide.value = GuideState(marked, step).also { lastGuided = it }
             } finally {
                 guideSearching = false
             }

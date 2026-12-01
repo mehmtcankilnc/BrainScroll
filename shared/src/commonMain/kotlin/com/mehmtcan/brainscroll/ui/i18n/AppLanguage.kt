@@ -9,16 +9,31 @@ import com.mehmtcan.brainscroll.game.wordle.Language
  */
 enum class AppLanguage(val tag: String, val nativeName: String) {
     TR("tr", "Türkçe"),
-    EN("en", "English");
+    EN("en", "English"),
+    ES("es", "Español"),
+    DE("de", "Deutsch"),
+    FR("fr", "Français"),
+    PT("pt-BR", "Português"),
+    IT("it", "Italiano");
 
-    /** The word puzzle language that matches this app language. */
+    /**
+     * The word puzzle language that matches this app language. A language whose word lists are not in the app yet would play the
+     * word puzzle in English; the player can still switch it in the feed editor.
+     */
     val wordLanguage: Language get() = when (this) {
         TR -> Language.TR
+        ES -> Language.ES
+        FR -> Language.FR
+        PT -> Language.PT
+        DE -> Language.DE
+        IT -> Language.IT
         EN -> Language.EN
     }
 
     companion object {
-        fun fromTag(tag: String?): AppLanguage? = entries.firstOrNull { it.tag == tag }
+        /** Matches a saved tag exactly, or a device tag by its language part ("pt" and "pt-BR" both give Portuguese). */
+        fun fromTag(tag: String?): AppLanguage? =
+            entries.firstOrNull { it.tag == tag } ?: entries.firstOrNull { tag != null && it.tag.substringBefore('-') == tag.substringBefore('-') }
 
         /** The app language for a device language tag; English for anything the app has no texts for. */
         fun forDevice(tag: String): AppLanguage = fromTag(tag) ?: EN

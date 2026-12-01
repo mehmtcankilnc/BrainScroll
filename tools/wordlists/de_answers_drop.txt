@@ -1,0 +1,11 @@
+# Words taken out of the German answer pool (build_corpus_lists.py). The corpus ranks by frequency, so inflected forms, names, English
+# words, vulgar words and odd or old words come up and are removed here. They stay valid guesses.
+einen einer erste freie gelbe blaue bunte volle echte tolle kalte wilde innen links einst eigen letzt zweit dritt viert sechs
+bayer weber hagen horst meier jamal hesse russe serbe syrer brite ulmer erika ebner rutte lasse baker mazda shell kreml saudi polin
+mirja ecker ungar adria orion venus baier kurde inder hindu satan junta islam koran
+queen story coach match check biker truck tower trust joint swing alpha blues disco comic point guide break shirt train green smart
+share twist drink spray steak yacht ranch curry hobby lunch punch image level pixel label party super extra trash sauna pizza
+penis arsch nutte hoden kippe knast dreck raser
+zutun abtun obhut novum tegel credo ratio revue trapp juror riege kripo titan fonds
+agave biwak bantu lurch luger kassa haber bebop borja devon ethos fasel franc maggi aurum farin legat topos
+photo oldie rowdy graph scala selen arsen talon leger dusel drops finne mimen bazar fjord

@@ -60,6 +60,11 @@ import brainscroll.shared.generated.resources.thumb_tubes
 import brainscroll.shared.generated.resources.thumb_untangle
 import brainscroll.shared.generated.resources.thumb_word_tr
 import brainscroll.shared.generated.resources.thumb_word_en
+import brainscroll.shared.generated.resources.thumb_word_de
+import brainscroll.shared.generated.resources.thumb_word_es
+import brainscroll.shared.generated.resources.thumb_word_it
+import brainscroll.shared.generated.resources.thumb_word_fr
+import brainscroll.shared.generated.resources.thumb_word_pt
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -163,7 +168,15 @@ suspend fun warmUpThumbnailSamples() {
 @Composable
 fun GameThumbnailImage(kind: GameKind, wordLanguage: Language, modifier: Modifier = Modifier) {
     val resource = when (kind) {
-        GameKind.Word -> if (wordLanguage == Language.TR) Res.drawable.thumb_word_tr else Res.drawable.thumb_word_en
+        GameKind.Word -> when (wordLanguage) {
+            Language.TR -> Res.drawable.thumb_word_tr
+            Language.ES -> Res.drawable.thumb_word_es
+            Language.FR -> Res.drawable.thumb_word_fr
+            Language.PT -> Res.drawable.thumb_word_pt
+            Language.DE -> Res.drawable.thumb_word_de
+            Language.IT -> Res.drawable.thumb_word_it
+            Language.EN -> Res.drawable.thumb_word_en
+        }
         GameKind.Arrows -> Res.drawable.thumb_arrows
         GameKind.AxisSum -> Res.drawable.thumb_axissum
         GameKind.BallSlide -> Res.drawable.thumb_ballslide
@@ -312,6 +325,36 @@ private val WordTr = listOf(
     "SA" to listOf(TileState.Filled, TileState.Filled, TileState.Empty, TileState.Empty, TileState.Empty),
     "" to List(5) { TileState.Empty },
 )
+private val WordEs = listOf(
+    "BRAZO" to listOf(TileState.Pending, TileState.Pending, TileState.Absent, TileState.Absent, TileState.Correct),
+    "PLATO" to listOf(TileState.Absent, TileState.Pending, TileState.Absent, TileState.Absent, TileState.Correct),
+    "CA" to listOf(TileState.Filled, TileState.Filled, TileState.Empty, TileState.Empty, TileState.Empty),
+    "" to List(5) { TileState.Empty },
+)
+private val WordDe = listOf(
+    "TISCH" to listOf(TileState.Pending, TileState.Correct, TileState.Absent, TileState.Pending, TileState.Pending),
+    "LICHT" to listOf(TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct),
+    "KA" to listOf(TileState.Filled, TileState.Filled, TileState.Empty, TileState.Empty, TileState.Empty),
+    "" to List(5) { TileState.Empty },
+)
+private val WordIt = listOf(
+    "TEMPO" to listOf(TileState.Absent, TileState.Absent, TileState.Pending, TileState.Absent, TileState.Correct),
+    "MONDO" to listOf(TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct),
+    "CA" to listOf(TileState.Filled, TileState.Filled, TileState.Empty, TileState.Empty, TileState.Empty),
+    "" to List(5) { TileState.Empty },
+)
+private val WordFr = listOf(
+    "BRAVE" to listOf(TileState.Absent, TileState.Pending, TileState.Absent, TileState.Pending, TileState.Correct),
+    "LIVRE" to listOf(TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct),
+    "RO" to listOf(TileState.Filled, TileState.Filled, TileState.Empty, TileState.Empty, TileState.Empty),
+    "" to List(5) { TileState.Empty },
+)
+private val WordPt = listOf(
+    "FARTO" to listOf(TileState.Absent, TileState.Absent, TileState.Pending, TileState.Absent, TileState.Correct),
+    "LIVRO" to listOf(TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct, TileState.Correct),
+    "MA" to listOf(TileState.Filled, TileState.Filled, TileState.Empty, TileState.Empty, TileState.Empty),
+    "" to List(5) { TileState.Empty },
+)
 private val WordEn = listOf(
     "CRANE" to listOf(TileState.Absent, TileState.Pending, TileState.Absent, TileState.Absent, TileState.Correct),
     "PLATE" to listOf(TileState.Absent, TileState.Absent, TileState.Pending, TileState.Correct, TileState.Correct),
@@ -324,7 +367,15 @@ private fun WordThumb(side: Dp, language: Language) {
     val colors = BrainScrollTheme.colors
     val gap = side * 0.04f
     val cell = (side * 0.84f - gap * 4) / 5
-    val rows = if (language == Language.TR) WordTr else WordEn
+    val rows = when (language) {
+        Language.TR -> WordTr
+        Language.ES -> WordEs
+        Language.FR -> WordFr
+        Language.PT -> WordPt
+        Language.DE -> WordDe
+        Language.IT -> WordIt
+        Language.EN -> WordEn
+    }
     Grid(rows = 4, cols = 5, gap = gap) { r, c ->
         val (word, states) = rows[r]
         val state = states[c]

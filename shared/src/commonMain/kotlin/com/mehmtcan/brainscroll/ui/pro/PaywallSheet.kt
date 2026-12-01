@@ -8,6 +8,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -720,7 +722,13 @@ private fun Footer(ui: PaywallUi) {
             modifier = Modifier.fillMaxWidth().testTag("proMessage"),
         )
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+    // Each link keeps its own width and the row breaks between links when the screen is narrow, so no link wraps inside itself.
+    @OptIn(ExperimentalLayoutApi::class)
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         LinkText(stringResource(Res.string.pro_restore), ui.restore, Modifier.testTag("proRestore"))
         LinkText(stringResource(Res.string.pro_terms), ui.terms, Modifier.testTag("proTerms"))
         LinkText(stringResource(Res.string.pro_privacy), ui.privacy, Modifier.testTag("proPrivacy"))
