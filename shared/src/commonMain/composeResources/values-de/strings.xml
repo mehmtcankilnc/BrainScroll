@@ -1716,4 +1716,16 @@
     <string name="guide_whichcountry_answer">Die richtige Antwort ist %1$s.</string>
     <string name="howto_whichcountry_start">Beginne damit, die Länder zu streichen, deren Form du schon kennst. Meist bleibt eins übrig.</string>
     <string name="guide_next">Nächstes Stück zeigen</string>
+    <string name="game_findcapital">Finde die Hauptstadt</string>
+    <string name="stats_findcapital">Finde die Hauptstadt</string>
+    <string name="favorite_findcapital_tag">Finde die Hauptstadt</string>
+    <string name="favorite_findcapital_result">%1$d Punkte</string>
+    <string name="findcapital_go">Wähle die Hauptstadt dieses Landes</string>
+    <string name="a11y_findcapital_shape">Der Umriss eines Landes allein auf der Karte. Wähle seine Hauptstadt aus vier</string>
+    <string name="howto_card_findcapital_1">Ein Land wird allein gezeichnet, ohne etwas drumherum. Erkenne es an der Form und wähle seine Hauptstadt aus den vier Antworten darunter.</string>
+    <string name="howto_card_findcapital_2">Eine richtige Antwort gibt 100 Punkte und das Land wird grün.</string>
+    <string name="howto_card_findcapital_3">Eine falsche Antwort gibt nichts. Deine Wahl wird rot und die richtige Hauptstadt grün. Eine Runde hat fünf Länder, also sind 500 die Höchstpunktzahl.</string>
+    <string name="howto_findcapital_tech">Nenne zuerst das Land nach seiner Form, dann denke an seine Hauptstadt. Kennst du nur die Gegend, streiche die Hauptstädte, von denen du weißt, dass sie woanders liegen.</string>
+    <string name="howto_findcapital_start">Beginne mit dem Land: Benenne es und suche dann seine Hauptstadt unter den vieren. Streiche die, von denen du weißt, dass sie zu einem anderen Land gehören.</string>
+    <string name="guide_findcapital_country">Dieses Land ist %1$s.</string>
 </resources>

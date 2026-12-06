@@ -1716,4 +1716,16 @@
     <string name="guide_whichcountry_answer">La bonne réponse est %1$s.</string>
     <string name="howto_whichcountry_start">Commence par écarter les pays dont tu connais déjà la forme. Il n’en reste souvent qu’un.</string>
     <string name="guide_next">Montrer le tronçon suivant</string>
+    <string name="game_findcapital">Trouve la Capitale</string>
+    <string name="stats_findcapital">Trouve la Capitale</string>
+    <string name="favorite_findcapital_tag">Trouve la Capitale</string>
+    <string name="favorite_findcapital_result">%1$d points</string>
+    <string name="findcapital_go">Choisis la capitale de ce pays</string>
+    <string name="a11y_findcapital_shape">La silhouette d’un pays seul sur la carte. Choisis sa capitale parmi quatre</string>
+    <string name="howto_card_findcapital_1">Un pays est dessiné seul, sans rien autour. Reconnais-le à sa forme et choisis sa capitale parmi les quatre réponses en dessous.</string>
+    <string name="howto_card_findcapital_2">Une bonne réponse rapporte 100 points et le pays devient vert.</string>
+    <string name="howto_card_findcapital_3">Une mauvaise réponse ne rapporte rien. Ton choix devient rouge et la bonne capitale devient verte. Une série compte cinq pays, donc le meilleur score est 500.</string>
+    <string name="howto_findcapital_tech">Trouve d’abord le pays d’après sa forme, puis pense à sa capitale. Si tu ne connais que la région, écarte les capitales que tu sais être ailleurs.</string>
+    <string name="howto_findcapital_start">Commence par le pays : donne-lui un nom, puis cherche sa capitale parmi les quatre. Écarte celles que tu sais appartenir à un autre pays.</string>
+    <string name="guide_findcapital_country">Ce pays est %1$s.</string>
 </resources>

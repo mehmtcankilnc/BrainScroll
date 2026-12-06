@@ -17,6 +17,7 @@ Yazıldı: 5 Aralık 2026. Taslak, onay bekliyor (kod ya da video yazılmadı). 
 | 7 | Açı Tahmini | `anglesense` | puan | çizgiyle açı tahmini, gerçek açı açılır |
 | 8 | Doluluk | `fillratio` | puan | kaydırıcıyla yüzde tahmini (çubuk, bardak, pasta, 100 hücre) |
 | 9 | Kaç Tane? | `dotcount` | puan | kısa görünen noktaları sayma, sayı tuşları |
+| 10 | Başkenti Bul | `findcapital` | puan | tek başına şekil, dört başkent adı, doğru şık yeşile döner (2026-12-06 eklendi, hook sahnesi yazılmadı) |
 
 İş büyüklüğü: 9 oyun x 3 hook = **27 video konusu**. Her konu 4 çıktı demek (EN uzun, EN kısa, TR uzun, TR kısa) = **108 render**, 18 kapak (EN ve TR), tracker'a 27 satır.
 
@@ -36,6 +37,7 @@ Dökülecekler:
 | exitpath | 5 kutu: çubuklar, yol noktaları, doğru delik (hareket yolu hazır, JS yalnızca oynatır) |
 | findcountry | 5 soru: ülke adı (EN/TR), pencere, **ekrana yansıtılmış poligonlar** (ülkeler ve komşular), dokunulan nokta |
 | whichcountry | 5 soru: yansıtılmış tek ülke çizimi, dört ad, doğru şık, ipucu zinciri sırası |
+| findcapital | whichcountry ile aynı döküm, dört şık ülke adı yerine başkent adı (`WhichPuzzle.label`) |
 | letterswap | başlangıç ızgarası, çözüm takasları (par), hedef kelimeler |
 | wordladder | başlangıç, hedef, en kısa zincir |
 | wordhunt | ızgara, bulunacak kelimeler, her kelimenin yol hücreleri |

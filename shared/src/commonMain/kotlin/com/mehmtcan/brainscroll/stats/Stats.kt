@@ -469,11 +469,11 @@ fun computeFindStats(history: List<FinishedRound>): FindStats {
     return FindStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
 }
 
-/** Which country: the games played and the best score (100 a country named, so out of 500 for five). Null until one was finished. */
+/** Which country (and find the capital, the same run asking capitals): the games played and the best score (100 a country named, so out of 500 for five). Null until one was finished. */
 data class WhichStats(val played: Int, val bestScore: Int?)
 
-fun computeWhichStats(history: List<FinishedRound>): WhichStats {
-    val results = history.filter { it.game == GameKind.WhichCountry && it.mode == Mode.ENDLESS && !it.assisted }
+fun computeWhichStats(history: List<FinishedRound>, game: GameKind = GameKind.WhichCountry): WhichStats {
+    val results = history.filter { it.game == game && it.mode == Mode.ENDLESS && !it.assisted }
     return WhichStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
 }
 

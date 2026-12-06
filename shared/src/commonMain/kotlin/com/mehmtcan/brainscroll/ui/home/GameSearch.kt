@@ -40,6 +40,7 @@ internal val GameKeywords: Map<GameKind, String> = mapOf(
     GameKind.AngleSense to "açı tahmini açı derece geometri göz ölçüsü hafıza tahmin açı bul kaç derece perceptle angle sense angle guess degrees geometry estimate eyeball visual memory how many degrees",
     GameKind.WordHunt to "kelime avı kelime bul harf ızgara tema sürükle kelime yılanı strands kelime avcısı arama word hunt word search find words letter grid theme drag connections snake",
     GameKind.WhichCountry to "hangi ülke ülke şekli harita coğrafya dünya kıta siluet bayrak tahmin atlas ülke tanıma which country shape silhouette map geography world continent guess atlas name the country outline",
+    GameKind.FindCapital to "başkenti bul başkent şehir harita coğrafya dünya ülke şekli siluet kıta atlas tahmin başkent tanıma find the capital capital city map geography world country shape silhouette continent guess atlas which capital",
     GameKind.FindCountry to "ülkeyi bul ülke harita coğrafya dünya kıta sınır konum atlas komşu ülke bulma find the country map geography world continent location border atlas neighbour countries where is",
     GameKind.ExitPath to "nereye çıkacak top sek sekme duvar engel çıkış delik yol takip tahmin göz ölçüsü açı fizik perceptle where to exit exit path bounce ball wall obstacle bumper hole trace path predict guess angle physics",
     GameKind.FillRatio to "doluluk yüzde kaç dolu oran göz ölçüsü tahmin bardak çubuk daire pasta sayı yüzdelik fill ratio percent how full estimate guess glass bar pie chart proportion number sense",

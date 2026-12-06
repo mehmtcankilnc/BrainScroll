@@ -1716,4 +1716,16 @@
     <string name="guide_whichcountry_answer">The right choice is %1$s.</string>
     <string name="howto_whichcountry_start">Start by ruling out the countries whose shape you already know. Often only one is left.</string>
     <string name="guide_next">Show the next stretch</string>
+    <string name="game_findcapital">Find the Capital</string>
+    <string name="stats_findcapital">Find the Capital</string>
+    <string name="favorite_findcapital_tag">Find the Capital</string>
+    <string name="favorite_findcapital_result">%1$d points</string>
+    <string name="findcapital_go">Pick the capital of this country</string>
+    <string name="a11y_findcapital_shape">The outline of a country alone on the map. Pick its capital from four</string>
+    <string name="howto_card_findcapital_1">A country is drawn alone, with nothing around it. Recognise it from its shape and pick its capital from the four choices below.</string>
+    <string name="howto_card_findcapital_2">A right choice scores 100 and the country turns green.</string>
+    <string name="howto_card_findcapital_3">A wrong choice scores nothing. Your choice turns red and the right capital turns green. A run has five countries, so the best score is 500.</string>
+    <string name="howto_findcapital_tech">First name the country from its shape, then think of its capital. If you only know the region, rule out the capitals you know belong elsewhere.</string>
+    <string name="howto_findcapital_start">Start with the country: name it first, then look for its capital among the four. Capitals you know belong to another country are out.</string>
+    <string name="guide_findcapital_country">This country is %1$s.</string>
 </resources>

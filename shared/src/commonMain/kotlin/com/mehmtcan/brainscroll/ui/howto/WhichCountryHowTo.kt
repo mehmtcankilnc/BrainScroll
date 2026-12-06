@@ -18,6 +18,7 @@ import brainscroll.shared.generated.resources.howto_title_solve
 import brainscroll.shared.generated.resources.howto_title_spoiler
 import brainscroll.shared.generated.resources.howto_whichcountry_start
 import brainscroll.shared.generated.resources.howto_whichcountry_tech
+import com.mehmtcan.brainscroll.game.GameKind
 import com.mehmtcan.brainscroll.game.map.WorldMap
 import com.mehmtcan.brainscroll.game.map.WorldMapCache
 import com.mehmtcan.brainscroll.game.whichcountry.WhichPuzzle
@@ -40,10 +41,10 @@ internal val WhichCountryHowTo = HowToCardContent(
 )
 
 @Composable
-internal fun WhichCountryDemo(step: Int, t: Float) {
+internal fun WhichCountryDemo(step: Int, t: Float, countryId: String = "ITA", kind: GameKind = GameKind.WhichCountry) {
     val map: WorldMap? by produceState<WorldMap?>(null) { value = WorldMapCache.get() }
     val loaded = map ?: return
-    val italy = loaded["ITA"] ?: return
+    val italy = loaded[countryId] ?: return
     val question = WhichQuestion(italy, WhichPuzzle.optionsFor(loaded, italy, Random(1)), WhichPuzzle.windowFor(italy))
     val fade = demoFade(t)
     Box(Modifier.fillMaxSize().alpha(fade).padding(2.dp), contentAlignment = Alignment.Center) {
@@ -55,6 +56,7 @@ internal fun WhichCountryDemo(step: Int, t: Float) {
                 else -> null
             },
             modifier = Modifier.fillMaxSize(),
+            kind = kind,
         )
     }
 }

@@ -297,6 +297,7 @@ data class ProfileState(
     val exitPath: ExitStats = computeExitStats(emptyList()),
     val findCountry: FindStats = computeFindStats(emptyList()),
     val whichCountry: WhichStats = computeWhichStats(emptyList()),
+    val findCapital: WhichStats = computeWhichStats(emptyList(), GameKind.FindCapital),
     val crossSum: CrossStats = computeCrossStats(emptyList()),
     /** Tents, from the endless feed. */
     val tents: TentsStats = computeTentsStats(emptyList()),
@@ -326,7 +327,7 @@ class FeedViewModel(
     /** Platform and app version for the anonymous reports. */
     platformInfo: PlatformInfo = PlatformInfo("desktop", "dev"),
     /** The games of the feed, in the order they come (docs/decisions.md: one after the other). */
-    private val games: List<GameKind> = listOf(GameKind.Word, GameKind.Memory, GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry),
+    private val games: List<GameKind> = listOf(GameKind.Word, GameKind.Memory, GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry, GameKind.FindCapital),
     /** The games that offer a level choice. */
     val levelledGames: Set<GameKind> = LEVELLED_GAMES,
     /** The store behind Pro; null means free with nothing to buy (desktop, tests, no keys yet). */
@@ -729,7 +730,7 @@ class FeedViewModel(
                 GameKind.Word -> mapOf("outcome" to result.outcome.name, "guesses" to result.guesses.size.toString(), "language" to result.language.name)
                 // Memory has no language; its guesses are card flips, two to a move.
                 GameKind.Memory -> mapOf("outcome" to result.outcome.name, "moves" to result.moveCount.toString())
-                GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry, GameKind.Line -> mapOf("outcome" to result.outcome.name, "moves" to result.moveCount.toString())
+                GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry, GameKind.FindCapital, GameKind.Line -> mapOf("outcome" to result.outcome.name, "moves" to result.moveCount.toString())
             }
             // The time in seconds (anonymous, like the rest) is what lets the levels be balanced by how long boards really take.
             val seconds = result.durationMs?.let { mapOf("seconds" to (it / 1000).toString()) }.orEmpty()
@@ -1910,6 +1911,7 @@ class FeedViewModel(
             exitPath = computeExitStats(atLevel),
             findCountry = computeFindStats(atLevel),
             whichCountry = computeWhichStats(atLevel),
+            findCapital = computeWhichStats(atLevel, GameKind.FindCapital),
             crossSum = computeCrossStats(atLevel),
             nonogram = computeNonogramStats(atLevel),
             topicGroups = computeTopicGroupsStats(atLevel),

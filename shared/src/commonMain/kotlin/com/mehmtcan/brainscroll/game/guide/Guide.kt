@@ -211,6 +211,9 @@ enum class GuideReason {
 
     /** Which country: the right name. [GuideStep.cells] has its place among the four names, [GuideStep.text] the name. */
     WhichAnswer,
+
+    /** Find the capital: the country on the shape is named. [GuideStep.text] has its name; the page writes it over the shape. */
+    WhichCountryName,
 }
 
 /**

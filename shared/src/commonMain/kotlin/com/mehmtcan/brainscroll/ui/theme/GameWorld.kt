@@ -66,6 +66,7 @@ internal val GameKind.world: Color
         GameKind.ExitPath -> Color(0xFF8E8AF2)
         GameKind.FindCountry -> Color(0xFF3FB6A8)
         GameKind.WhichCountry -> Color(0xFFE0A33C)
+        GameKind.FindCapital -> Color(0xFFC77DDB)
         GameKind.CrossSum -> Color(0xFF9BD36A)
         GameKind.Line -> Color(0xFF4FB3F0)
     }

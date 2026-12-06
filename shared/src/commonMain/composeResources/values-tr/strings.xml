@@ -1716,4 +1716,16 @@
     <string name="guide_whichcountry_answer">Doğru şık %1$s.</string>
     <string name="howto_whichcountry_start">Şeklini zaten tanıdığın ülkeleri eleyerek başla. Geriye çoğu zaman bir ülke kalır.</string>
     <string name="guide_next">Sonraki parçayı göster</string>
+    <string name="game_findcapital">Başkenti Bul</string>
+    <string name="stats_findcapital">Başkenti Bul</string>
+    <string name="favorite_findcapital_tag">Başkenti Bul</string>
+    <string name="favorite_findcapital_result">%1$d puan</string>
+    <string name="findcapital_go">Bu ülkenin başkentini seç</string>
+    <string name="a11y_findcapital_shape">Haritada tek başına bir ülkenin şekli. Başkentini dört seçenekten seç</string>
+    <string name="howto_card_findcapital_1">Bir ülke tek başına, çevresinde hiçbir şey olmadan çizilir. Şeklinden ülkeyi tanı ve başkentini aşağıdaki dört şıktan seç.</string>
+    <string name="howto_card_findcapital_2">Doğru şık 100 puan verir ve ülke yeşile döner.</string>
+    <string name="howto_card_findcapital_3">Yanlış şık puan vermez. Seçtiğin şık kırmızıya, doğru başkent yeşile döner. Bir seri 5 ülkelik sorudan oluşur. En yüksek puan 500 olur.</string>
+    <string name="howto_findcapital_tech">Önce şekilden ülkeyi bul, sonra başkentini düşün. Ülkeyi tam bilmesen de başka bir yerin başkenti olduğunu bildiğin şıkları ele.</string>
+    <string name="howto_findcapital_start">Önce ülkenin adını düşün, sonra başkentini dört şık arasında ara. Başka bir ülkeye ait olduğunu bildiklerini ele.</string>
+    <string name="guide_findcapital_country">Bu ülke %1$s.</string>
 </resources>

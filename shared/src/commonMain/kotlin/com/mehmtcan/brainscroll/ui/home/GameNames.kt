@@ -17,6 +17,7 @@ import brainscroll.shared.generated.resources.game_dotcount
 import brainscroll.shared.generated.resources.game_exitpath
 import brainscroll.shared.generated.resources.game_findcountry
 import brainscroll.shared.generated.resources.game_whichcountry
+import brainscroll.shared.generated.resources.game_findcapital
 import brainscroll.shared.generated.resources.game_fillratio
 import brainscroll.shared.generated.resources.game_wordhunt
 import brainscroll.shared.generated.resources.game_wordladder
@@ -104,6 +105,7 @@ fun GameKind.displayName(): String = stringResource(
         GameKind.ExitPath -> Res.string.game_exitpath
         GameKind.FindCountry -> Res.string.game_findcountry
         GameKind.WhichCountry -> Res.string.game_whichcountry
+        GameKind.FindCapital -> Res.string.game_findcapital
         GameKind.WordHunt -> Res.string.game_wordhunt
         GameKind.CrossSum -> Res.string.game_crosssum
         GameKind.Line -> Res.string.game_line

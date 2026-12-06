@@ -82,6 +82,24 @@ class WhichCountryUiTest {
     }
 
     @Test
+    fun theCapitalGameAsksTheCapitalAndShowsCapitalNames() = runComposeUiTest {
+        openPage(listOf(GameKind.FindCapital))
+        pause(1_000)
+        snap("484_findcapital_start")
+        val ids = optionIds()
+        assertEquals(4, ids.size)
+        assertTrue(answer() in ids)
+        assertTrue(hasAnyText("Bu ülkenin başkentini seç", "Pick the capital of this country"))
+        val map = com.mehmtcan.brainscroll.game.findcountry.TestWorldMap
+        val capital = map[answer()]!!.let { listOf(it.capital(com.mehmtcan.brainscroll.game.wordle.Language.TR), it.capital(com.mehmtcan.brainscroll.game.wordle.Language.EN)) }
+        assertTrue(hasAnyText(*capital.filterNotNull().toTypedArray()), "the right capital is among the choices: $capital")
+        tapOption(answer())
+        pause(1_000)
+        snap("485_findcapital_right")
+        assertTrue(hasAnyText("Doğru! 100 puan", "Right! 100 points"))
+    }
+
+    @Test
     fun fiveAnswersEndTheRunWithAResultCard() = runComposeUiTest {
         openPage()
         repeat(5) { round ->

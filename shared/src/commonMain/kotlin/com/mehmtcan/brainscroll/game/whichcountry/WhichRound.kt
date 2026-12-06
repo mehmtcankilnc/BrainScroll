@@ -27,13 +27,15 @@ data class WhichSnapshot(
 
     override val isFinished: Boolean get() = state.status != WhichStatus.Playing
     override val isWon: Boolean get() = isFinished
-    override val kind: GameKind get() = GameKind.WhichCountry
+    override val kind: GameKind get() = if (state.puzzle.capital) GameKind.FindCapital else GameKind.WhichCountry
 }
 
 /**
  * One run of which country in the feed: a [WhichGame] plus the time the page is on show. The result is the points of the run (100 a
  * country found); there is no losing, a finished run is always a win. A run is saved as it was given (the `answer`) with the countries
  * tapped. The guide strikes out wrong names and then names the right one (saved as "h<question>:<hints>").
+ *
+ * With a capital puzzle ([WhichPuzzle.capital]) the same run is the find the capital game: its [kind] is [GameKind.FindCapital].
  *
  * The finished row keeps the points first (`guesses[0]`, what the table ranks) and then the country tapped for each question.
  *
@@ -51,7 +53,7 @@ class WhichRound(
     private var shownSince: Long? = null
     private var touched = false
 
-    override val kind: GameKind get() = GameKind.WhichCountry
+    override val kind: GameKind = if (puzzle.capital) GameKind.FindCapital else GameKind.WhichCountry
 
     override var assisted = false
         private set
@@ -62,19 +64,23 @@ class WhichRound(
 
     /**
      * The guide works on the four names: the first hint strikes out a wrong one, the second another, and the third says which one is
-     * right. Each hint is a step of its own ([guideAdvances]).
+     * right. In a capital run a hint before them names the country on the shape. Each hint is a step of its own ([guideAdvances]).
      */
     override fun guideTask(): GuideTask? {
         if (isFinished) return null
         val state = game.state
-        if (state.reveal != null || state.hints >= WhichState.MAX_HINTS) return null
+        if (state.reveal != null || state.hints >= state.maxHints) return null
         val question = state.question
         val language = language
-        return if (state.hints < WhichState.WRONG_TO_STRIKE) {
-            val wrong = question.options.filter { it.id != question.country.id }[state.hints]
-            { GuideStep(GuideReason.WhichEliminate, cells = listOf(question.options.indexOf(wrong)), text = wrong.name(language)) }
+        if (state.puzzle.capital && state.hints == 0) {
+            return { GuideStep(GuideReason.WhichCountryName, text = question.country.name(language)) }
+        }
+        val struck = state.hints - (if (state.puzzle.capital) 1 else 0)
+        return if (struck < WhichState.WRONG_TO_STRIKE) {
+            val wrong = question.options.filter { it.id != question.country.id }[struck]
+            { GuideStep(GuideReason.WhichEliminate, cells = listOf(question.options.indexOf(wrong)), text = state.puzzle.label(wrong, language)) }
         } else {
-            { GuideStep(GuideReason.WhichAnswer, cells = listOf(question.options.indexOf(question.country)), text = question.country.name(language)) }
+            { GuideStep(GuideReason.WhichAnswer, cells = listOf(question.options.indexOf(question.country)), text = state.puzzle.label(question.country, language)) }
         }
     }
 
@@ -121,7 +127,7 @@ class WhichRound(
         input = total().toString(),
         position = index,
         assisted = assisted,
-        game = GameKind.WhichCountry,
+        game = kind,
     )
 
     /** The history row. Its `guesses` is the points, then the country tapped for each question. */
@@ -137,14 +143,14 @@ class WhichRound(
             assisted = assisted,
             finishedAt = finishedAt,
             durationMs = total(),
-            game = GameKind.WhichCountry,
+            game = kind,
         )
     }
 
     companion object {
         /** Rebuilds a round from storage. Null if what was saved cannot be read: a new one is started then. */
         fun restore(index: Int, stored: StoredRound, map: WorldMap, now: () -> Long): WhichRound? {
-            val puzzle = WhichPuzzle.decode(stored.answer, map) ?: return null
+            val puzzle = WhichPuzzle.decode(stored.answer, map, capital = stored.game == GameKind.FindCapital) ?: return null
             val round = WhichRound(index, stored.id, puzzle, stored.language, now)
             val picks = ArrayList<String>()
             val hints = HashMap<Int, Int>()

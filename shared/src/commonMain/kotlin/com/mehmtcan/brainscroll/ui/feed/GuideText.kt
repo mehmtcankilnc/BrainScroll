@@ -80,6 +80,7 @@ import brainscroll.shared.generated.resources.guide_letterswap_both
 import brainscroll.shared.generated.resources.guide_letterswap_finish
 import brainscroll.shared.generated.resources.guide_letterswap_one
 import brainscroll.shared.generated.resources.guide_exitpath_bar
+import brainscroll.shared.generated.resources.guide_findcapital_country
 import brainscroll.shared.generated.resources.guide_whichcountry_answer
 import brainscroll.shared.generated.resources.guide_whichcountry_eliminate
 import brainscroll.shared.generated.resources.guide_exitpath_hole
@@ -250,6 +251,7 @@ fun guideText(step: GuideStep): String {
         }, step.numbers.first())
         GuideReason.WhichEliminate -> stringResource(Res.string.guide_whichcountry_eliminate, step.text)
         GuideReason.WhichAnswer -> stringResource(Res.string.guide_whichcountry_answer, step.text)
+        GuideReason.WhichCountryName -> stringResource(Res.string.guide_findcapital_country, step.text)
         GuideReason.WordHuntNext -> stringResource(Res.string.guide_wordhunt_next, step.numbers.first(), step.text)
         GuideReason.WordHuntStart -> stringResource(if (step.rule == 0) Res.string.guide_wordhunt_only else Res.string.guide_wordhunt_start, step.numbers.first(), step.text)
         GuideReason.MirrorEmpty -> stringResource(Res.string.guide_mirror_empty)

@@ -37,10 +37,19 @@ data class WhichState(
 ) {
     /** The wrong names the guide struck out for the question being asked: one more with each of the first two hints. */
     val eliminated: List<String>
-        get() = question.options.filter { it.id != question.country.id }.take(minOf(hints, WRONG_TO_STRIKE)).map { it.id }
+        get() = question.options.filter { it.id != question.country.id }.take(minOf(maxOf(hints - firstHintsBefore, 0), WRONG_TO_STRIKE)).map { it.id }
+
+    /** In a capital run the first hint says which country it is, so the hints that strike names come one later. */
+    private val firstHintsBefore: Int get() = if (puzzle.capital) 1 else 0
+
+    /** True once the guide has named the country on the shape (capital runs only: the first hint). */
+    val countryShown: Boolean get() = puzzle.capital && hints >= 1
+
+    /** The most hints a question of this run takes. */
+    val maxHints: Int get() = MAX_HINTS + firstHintsBefore
 
     /** True once the guide has said which name is right (the hint after the wrong names are down to one). */
-    val answerShown: Boolean get() = hints > WRONG_TO_STRIKE
+    val answerShown: Boolean get() = hints > WRONG_TO_STRIKE + firstHintsBefore
 
     /** How many of the questions done so far were answered right. */
     val correct: Int get() = picks.indices.count { picks[it] == puzzle.question(it).country.id }
@@ -89,7 +98,7 @@ class WhichGame(puzzleStart: WhichPuzzle) {
     fun giveHint(): Boolean {
         if (isFinished || reveal != null) return false
         val q = picks.size
-        if (hints[q] >= WhichState.MAX_HINTS) return false
+        if (hints[q] >= state.maxHints) return false
         hints[q]++
         return true
     }
@@ -129,7 +138,7 @@ class WhichGame(puzzleStart: WhichPuzzle) {
     fun restore(saved: List<String>, savedHints: Map<Int, Int> = emptyMap()): Boolean {
         if (saved.size >= puzzle.rounds) return false
         for ((i, id) in saved.withIndex()) if (puzzle.question(i).options.none { it.id == id }) return false
-        if (savedHints.any { (q, n) -> q !in 0 until puzzle.rounds || n !in 0..WhichState.MAX_HINTS }) return false
+        if (savedHints.any { (q, n) -> q !in 0 until puzzle.rounds || n !in 0..WhichState.MAX_HINTS + (if (puzzle.capital) 1 else 0) }) return false
         picks.clear()
         picks += saved
         hints = MutableList(puzzle.rounds) { savedHints[it] ?: 0 }
@@ -138,11 +147,11 @@ class WhichGame(puzzleStart: WhichPuzzle) {
     }
 
     /** New questions for a run that is started over: the same level, another seed. */
-    fun freshPuzzle(): WhichPuzzle = WhichPuzzle(puzzle.level, ((puzzle.seed.toLong() * 1_103_515_245L + 12_345L) and 0x7FFFFFFFL).toInt(), puzzle.map)
+    fun freshPuzzle(): WhichPuzzle = WhichPuzzle(puzzle.level, ((puzzle.seed.toLong() * 1_103_515_245L + 12_345L) and 0x7FFFFFFFL).toInt(), puzzle.map, puzzle.capital)
 }
 
 /** Makes the runs: only the seed is chosen at random, the level says which countries are asked. */
 object WhichGenerator {
-    fun generate(seed: Int, difficulty: Difficulty, map: WorldMap): WhichPuzzle =
-        WhichPuzzle(difficulty.ordinal + 1, Random(seed).nextInt(0, Int.MAX_VALUE), map)
+    fun generate(seed: Int, difficulty: Difficulty, map: WorldMap, capital: Boolean = false): WhichPuzzle =
+        WhichPuzzle(difficulty.ordinal + 1, Random(seed).nextInt(0, Int.MAX_VALUE), map, capital)
 }

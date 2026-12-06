@@ -284,7 +284,7 @@ class EndlessFeed(
                 GameKind.WordHunt -> WordHuntRound.restore(rounds.size, stored, now)
                 GameKind.ExitPath -> ExitRound.restore(rounds.size, stored, now)
                 GameKind.FindCountry -> FindRound.restore(rounds.size, stored, worldMap, now)
-                GameKind.WhichCountry -> WhichRound.restore(rounds.size, stored, worldMap, now)
+                GameKind.WhichCountry, GameKind.FindCapital -> WhichRound.restore(rounds.size, stored, worldMap, now)
                 GameKind.CrossSum -> CrossRound.restore(rounds.size, stored, now)
                 GameKind.Line -> LineRound.restore(rounds.size, stored, now)
             }
@@ -1436,6 +1436,7 @@ class EndlessFeed(
             GameKind.ExitPath -> ExitGenerator.generate(p.seed, level).let { ExitRound(index, p.id, it, language, now) }
             GameKind.FindCountry -> FindGenerator.generate(p.seed, level, worldMap).let { FindRound(index, p.id, it, language, now) }
             GameKind.WhichCountry -> WhichGenerator.generate(p.seed, level, worldMap).let { WhichRound(index, p.id, it, language, now) }
+            GameKind.FindCapital -> WhichGenerator.generate(p.seed, level, worldMap, capital = true).let { WhichRound(index, p.id, it, language, now) }
             GameKind.CrossSum -> CrossGenerator.generate(p.seed, level).let { CrossRound(index, p.id, it, language, now) }
             GameKind.GreaterLess -> GlGenerator.generate(p.seed, level).let { GlRound(index, p.id, it, language, now) }
             GameKind.Lamps -> LampGenerator.generate(p.seed, level).let { LampRound(index, p.id, it, language, now) }

@@ -43,11 +43,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import brainscroll.shared.generated.resources.Res
+import brainscroll.shared.generated.resources.a11y_findcapital_shape
 import brainscroll.shared.generated.resources.a11y_whichcountry_restart
 import brainscroll.shared.generated.resources.a11y_whichcountry_shape
 import brainscroll.shared.generated.resources.result_stat_points
 import brainscroll.shared.generated.resources.result_stat_right
 import brainscroll.shared.generated.resources.result_stat_time
+import brainscroll.shared.generated.resources.findcapital_go
 import brainscroll.shared.generated.resources.whichcountry_go
 import brainscroll.shared.generated.resources.whichcountry_next
 import brainscroll.shared.generated.resources.whichcountry_result
@@ -111,7 +113,7 @@ fun WhichCountryPage(
     val state = page.state
     val over = state.status != WhichStatus.Playing
     val reveal = state.reveal
-    val world = GameKind.WhichCountry.world
+    val world = page.kind.world
     // While an answer is shown the question is the one that was answered (the state already points at the next one).
     val question = reveal?.question ?: state.question
     val round = minOf(state.picks.size + if (reveal == null) 1 else 0, state.puzzle.rounds)
@@ -123,9 +125,9 @@ fun WhichCountryPage(
 
     val answering = reveal == null && !over
     val message = when {
-        reveal == null -> stringResource(Res.string.whichcountry_go)
+        reveal == null -> stringResource(if (state.puzzle.capital) Res.string.findcapital_go else Res.string.whichcountry_go)
         reveal.correct -> stringResource(Res.string.whichcountry_right)
-        else -> stringResource(Res.string.whichcountry_wrong, question.country.name(page.language))
+        else -> stringResource(Res.string.whichcountry_wrong, state.puzzle.label(question.country, page.language))
     }
     val messageColor = when {
         reveal == null -> colors.textSecondary
@@ -145,7 +147,7 @@ fun WhichCountryPage(
         Spacer(Modifier.height(Spacing.sm))
 
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            WhichShapeView(question = question, reveal = reveal?.correct, modifier = Modifier.fillMaxSize())
+            WhichShapeView(question = question, reveal = reveal?.correct, modifier = Modifier.fillMaxSize(), kind = page.kind, countryName = if (state.countryShown) question.country.name(page.language) else null)
         }
 
         Spacer(Modifier.height(Spacing.sm))
@@ -155,7 +157,7 @@ fun WhichCountryPage(
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     for (option in pair) {
                         OptionButton(
-                            name = option.name(page.language),
+                            name = state.puzzle.label(option, page.language),
                             tag = "whichOption_${option.id}",
                             fill = when {
                                 reveal != null && option.id == question.country.id -> colors.correctFill
@@ -236,11 +238,11 @@ private fun OptionButton(name: String, tag: String, fill: Color, textColor: Colo
  * country is in the colour of the game); after the answer it is green if the name was right, red if not.
  */
 @Composable
-internal fun WhichShapeView(question: WhichQuestion, reveal: Boolean?, modifier: Modifier = Modifier) {
+internal fun WhichShapeView(question: WhichQuestion, reveal: Boolean?, modifier: Modifier = Modifier, kind: GameKind = GameKind.WhichCountry, countryName: String? = null) {
     val colors = BrainScrollTheme.colors
-    val world = GameKind.WhichCountry.world
+    val world = kind.world
     val density = LocalDensity.current
-    val description = stringResource(Res.string.a11y_whichcountry_shape)
+    val description = stringResource(if (kind == GameKind.FindCapital) Res.string.a11y_findcapital_shape else Res.string.a11y_whichcountry_shape)
 
     BoxWithConstraints(modifier.clip(Radius.card).background(colors.bgSurface)) {
         val width = with(density) { maxWidth.toPx() }
@@ -281,6 +283,19 @@ internal fun WhichShapeView(question: WhichQuestion, reveal: Boolean?, modifier:
             drawPath(path, fill)
             drawPath(path, colors.bgPage, style = Stroke(width = 1.dp.toPx()))
         }
+        // The guide's first hint in a capital run: the name of the country, written over the shape.
+        if (countryName != null) {
+            BasicText(
+                text = countryName,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .testTag("whichCountryName")
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.bgPage.copy(alpha = 0.78f))
+                    .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                style = BrainScrollTheme.typography.title.copy(color = colors.textPrimary, textAlign = TextAlign.Center),
+            )
+        }
     }
 }
 
@@ -288,7 +303,7 @@ internal fun WhichShapeView(question: WhichQuestion, reveal: Boolean?, modifier:
 private fun WhichResultCard(page: WhichSnapshot, isFavorite: Boolean, onToggleFavorite: () -> Unit, modifier: Modifier = Modifier) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
-    val world = GameKind.WhichCountry.world
+    val world = page.kind.world
     val state = page.state
 
     Box(modifier = modifier.fillMaxWidth().testTag("whichResultCard").resultSurface(colors.bgSurface, world, Radius.card).padding(Spacing.lg)) {
@@ -321,9 +336,9 @@ private fun WhichResultCard(page: WhichSnapshot, isFavorite: Boolean, onToggleFa
 
 /** A small picture for the thumbnails: one outline alone, with four dots (the names) under it. */
 @Composable
-internal fun WhichCountryThumbArt(side: Dp) {
+internal fun WhichCountryThumbArt(side: Dp, capital: Boolean = false) {
     val colors = BrainScrollTheme.colors
-    val world = GameKind.WhichCountry.world
+    val world = (if (capital) GameKind.FindCapital else GameKind.WhichCountry).world
     Canvas(Modifier.size(side)) {
         val s = size.width
         val p = Path()
@@ -333,6 +348,11 @@ internal fun WhichCountryThumbArt(side: Dp) {
         p.close()
         drawPath(p, world)
         drawPath(p, colors.bgPage, style = Stroke(width = s * 0.015f))
+        // The capital game marks the capital: a dot with a ring on the outline.
+        if (capital) {
+            drawCircle(colors.bgPage, radius = s * 0.055f, center = androidx.compose.ui.geometry.Offset(s * 0.5f, s * 0.26f))
+            drawCircle(colors.correctFill, radius = s * 0.032f, center = androidx.compose.ui.geometry.Offset(s * 0.5f, s * 0.26f))
+        }
         val w = s * 0.38f
         val h = s * 0.12f
         for (row in 0..1) for (col in 0..1) {

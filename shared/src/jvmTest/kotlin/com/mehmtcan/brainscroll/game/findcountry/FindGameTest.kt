@@ -16,7 +16,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The map file lives in Compose resources; unit tests read it from the source tree (the test working folder is `shared/`). */
-internal val TestWorldMap: WorldMap by lazy { WorldMap.parse(File("src/commonMain/composeResources/files/map/world.txt").readText()) }
+internal val TestWorldMap: WorldMap by lazy { WorldMap.parse(File("src/commonMain/composeResources/files/map/world.txt").readText(), File("src/commonMain/composeResources/files/map/capitals.txt").readText()) }
 
 class FindGameTest {
     private val map = TestWorldMap

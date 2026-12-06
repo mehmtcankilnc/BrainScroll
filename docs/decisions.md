@@ -437,3 +437,12 @@ Plan 6 bölüm 9. Ad görünür, bir ülke adı yazılır, haritada ülkeye doku
 - Yanlış şıklar aynı kıtadan ve büyüklükçe en yakın 9 ülkeden rastgele 3 tane: büyüklük ipucu vermesin. Okyanusya'da yeterli ülke yok, eksik şıklar başka kıtalardan en yakın büyüklükle tamamlanır.
 - İpucu düğmesi yok (çıkarılacak bir şey yok, ülke bilinir ya da bilinmez). Pencere ülkenin projeksiyondaki sınır kutusundan hesaplanır (Rusya gibi dev ülkelerde derece tabanlı pencere ülkeyi kesiyordu).
 - Migration `20261206090000_country_boards.sql`: `findcountry` ve `whichcountry` sıralama `series` listesine eklendi (uygulanması gerekiyor).
+
+## Başkenti Bul (findcapital), 2026-12-06
+
+- Hangi Ülke'nin aynı turu, şıklar ülke adı yerine **başkent adı**: aynı tek başına şekil, aynı dört ülke, 5 soru, doğru 100 puan, `RankKind.Points`. Ayrı oyun kodu yok: `WhichPuzzle(capital = true)` ve `WhichRound` iki `GameKind` için çalışır (`WhichCountry`, `FindCapital`); kayıt ve geri yükleme `StoredRound.game` ile ayrılır.
+- **Veri:** Natural Earth ülke dosyasında başkent yok. `ne_50m_populated_places` (kamu malı) `tools/maps/build_capitals.py` ile `files/map/capitals.txt` (187 ülke, 7 dilde şehir adı, Wikidata CC0) olur. Natural Earth'ün "başkent" işareti eski kalmış (Tanzanya için Dar es Salaam, Benin için Cotonou), o yüzden hangi şehrin sayılacağı betikte elle düzeltildi: Dodoma, Porto-Novo, Juba; Astana (Nur-Sultan değil), Ngerulmud (Melekeok değil), Juba'nın Türkçe adı (dosyada Cuba yazıyordu).
+- **Sorulmayan ülkeler:** tek başkenti olmayan ya da resmi ile fiili başkent ayrı olanlar: Güney Afrika, Bolivya, Esvatini, Fildişi Sahili, Sri Lanka. Nauru'nun resmi başkenti yok. Sonuçta 171 ülke sorulabilir (Kolay 68, Orta 76, Zor 27).
+- Seviye = ülkenin büyüklüğü (Hangi Ülke ile aynı). Yanlış şıklar aynı kıtadan, büyüklükçe yakın üç ülkenin başkenti. Test, her dilde dört başkent adının farklı olduğunu ve iki ülkenin aynı başkenti paylaşmadığını doğrular.
+- İpucu (4 adım): 1) ülkenin adı şeklin üstüne yazılır (`GuideReason.WhichCountryName`), 2) yanlış şıklardan biri elenir, 3) öteki yanlış şık elenir, 4) doğru şık gösterilir. Hangi Ülke'de ilk iki adım yok sayılır: eleme, eleme, doğru şık. Metinler başkent adını söyler.
+- Migration `20261207090000_capital_board.sql`: `findcapital` sıralama `series` listesine eklendi (**uygulanması gerekiyor**).

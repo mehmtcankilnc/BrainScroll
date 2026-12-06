@@ -26,18 +26,23 @@ class MapCountry(
     val names: List<String>,
     val silhouette: Boolean,
     val polygons: List<MapPolygon>,
+    /** The capital in the seven languages (`files/map/capitals.txt`), or null for a country the capital game does not ask. */
+    val capitals: List<String>? = null,
 ) {
-    fun name(language: Language): String = names[
-        when (language) {
-            Language.EN -> 0
-            Language.TR -> 1
-            Language.ES -> 2
-            Language.FR -> 3
-            Language.PT -> 4
-            Language.DE -> 5
-            Language.IT -> 6
-        },
-    ]
+    private fun index(language: Language): Int = when (language) {
+        Language.EN -> 0
+        Language.TR -> 1
+        Language.ES -> 2
+        Language.FR -> 3
+        Language.PT -> 4
+        Language.DE -> 5
+        Language.IT -> 6
+    }
+
+    fun name(language: Language): String = names[index(language)]
+
+    /** The name of the capital in [language], or null if this country has none in the file. */
+    fun capital(language: Language): String? = capitals?.get(index(language))
 
     private val box: DoubleArray by lazy {
         var minLon = 1e9; var minLat = 1e9; var maxLon = -1e9; var maxLat = -1e9
@@ -88,8 +93,16 @@ class WorldMap(val countries: List<MapCountry>) {
     companion object {
         val Empty = WorldMap(emptyList())
 
-        /** Reads the text of `world.txt`. */
-        fun parse(text: String): WorldMap {
+        /**
+         * Reads the text of `world.txt`; [capitalsText] is `capitals.txt` (one line a country: `id|EN|TR|ES|FR|PT|DE|IT`), empty when the
+         * capitals are not needed.
+         */
+        fun parse(text: String, capitalsText: String = ""): WorldMap {
+            val capitalOf = HashMap<String, List<String>>()
+            for (line in capitalsText.lineSequence()) {
+                val parts = line.split('|')
+                if (parts.size == 8) capitalOf[parts[0]] = parts.subList(1, 8)
+            }
             val countries = ArrayList<MapCountry>()
             var head: List<String>? = null
             var polygons = ArrayList<MapPolygon>()
@@ -103,7 +116,7 @@ class WorldMap(val countries: List<MapCountry>) {
                 val h = head ?: return
                 countries += MapCountry(
                     id = h[1], continent = h[2], askable = h[3] == "P", areaKm2 = h[4].toInt(), names = h.subList(6, 13),
-                    silhouette = h[13] == "1", polygons = polygons,
+                    silhouette = h[13] == "1", polygons = polygons, capitals = capitalOf[h[1]],
                 )
                 polygons = ArrayList()
             }

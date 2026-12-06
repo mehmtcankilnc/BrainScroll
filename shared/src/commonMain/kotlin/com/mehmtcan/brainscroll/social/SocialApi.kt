@@ -47,6 +47,7 @@ fun com.mehmtcan.brainscroll.game.GameKind.rankKind(): RankKind = when (this) {
     com.mehmtcan.brainscroll.game.GameKind.ExitPath,
     com.mehmtcan.brainscroll.game.GameKind.FindCountry,
     com.mehmtcan.brainscroll.game.GameKind.WhichCountry,
+    com.mehmtcan.brainscroll.game.GameKind.FindCapital,
     -> RankKind.Points
     com.mehmtcan.brainscroll.game.GameKind.Word -> RankKind.Guesses
     com.mehmtcan.brainscroll.game.GameKind.Line -> RankKind.Stars

@@ -1,0 +1,187 @@
+AFG|Kabul|Kâbil|Kabul|Kaboul|Cabul|Kabul|Kabul
+AGO|Luanda|Luanda|Luanda|Luanda|Luanda|Luanda|Luanda
+ALB|Tirana|Tiran|Tirana|Tirana|Tirana|Tirana|Tirana
+AND|Andorra la Vella|Andorra la Vella|Andorra la Vieja|Andorre-la-Vieille|Andorra-a-Velha|Andorra la Vella|Andorra la Vella
+ARE|Abu Dhabi|Abu Dabi|Abu Dhabi|Abou Dabi|Abu Dhabi|Abu Dhabi|Abu Dhabi
+ARG|Buenos Aires|Buenos Aires|Buenos Aires|Buenos Aires|Buenos Aires|Buenos Aires|Buenos Aires
+ARM|Yerevan|Erivan|Ereván|Erevan|Erevan|Jerewan|Erevan
+ATG|Saint John's|St. John's|Saint John|Saint John's|Saint John's|Saint John’s|Saint John's
+AUS|Canberra|Canberra|Canberra|Canberra|Camberra|Canberra|Canberra
+AUT|Vienna|Viyana|Viena|Vienne|Viena|Wien|Vienna
+AZE|Baku|Bakü|Bakú|Bakou|Baku|Baku|Baku
+BDI|Bujumbura|Bujumbura|Buyumbura|Bujumbura|Bujumbura|Bujumbura|Bujumbura
+BEL|Brussels|Brüksel|Bruselas|Bruxelles|Bruxelas|Brüssel|Bruxelles
+BEN|Porto-Novo|Porto-Novo|Porto Novo|Porto-Novo|Porto-Novo|Porto-Novo|Porto-Novo
+BFA|Ouagadougou|Ouagadougou|Uagadugú|Ouagadougou|Ouagadougou|Ouagadougou|Ouagadougou
+BGD|Dhaka|Dakka|Dacca|Dacca|Daca|Dhaka|Dacca
+BGR|Sofia|Sofya|Sofía|Sofia|Sófia|Sofia|Sofia
+BHR|Manama|Manama|Manama|Manama|Manama|Manama|Manama
+BHS|Nassau|Nassau|Nasáu|Nassau|Nassau|Nassau|Nassau
+BIH|Sarajevo|Saraybosna|Sarajevo|Sarajevo|Sarajevo|Sarajevo|Sarajevo
+BLR|Minsk|Minsk|Minsk|Minsk|Minsk|Minsk|Minsk
+BLZ|Belmopan|Belmopán|Belmopán|Belmopan|Belmopan|Belmopan|Belmopan
+BRA|Brasília|Brasília|Brasilia|Brasilia|Brasília|Brasília|Brasilia
+BRB|Bridgetown|Bridgetown|Bridgetown|Bridgetown|Bridgetown|Bridgetown|Bridgetown
+BRN|Bandar Seri Begawan|Bandar Seri Begavan|Bandar Seri Begawan|Bandar Seri Begawan|Bandar Seri Begawan|Bandar Seri Begawan|Bandar Seri Begawan
+BTN|Thimphu|Thimphu|Timbu|Thimphou|Thimbu|Thimphu|Thimphu
+BWA|Gaborone|Gaborone|Gaborone|Gaborone|Gaborone|Gaborone|Gaborone
+CAF|Bangui|Bangui|Bangui|Bangui|Bangui|Bangui|Bangui
+CAN|Ottawa|Ottawa|Ottawa|Ottawa|Ottawa|Ottawa|Ottawa
+CHE|Bern|Bern|Berna|Berne|Berna|Bern|Berna
+CHL|Santiago|Santiago|Santiago de Chile|Santiago|Santiago|Santiago de Chile|Santiago del Cile
+CHN|Beijing|Pekin|Pekín|Pékin|Pequim|Peking|Pechino
+CMR|Yaoundé|Yaoundé|Yaundé|Yaoundé|Yaoundé|Yaoundé|Yaoundé
+COD|Kinshasa|Kinşasa|Kinsasa|Kinshasa|Kinshasa|Kinshasa|Kinshasa
+COG|Brazzaville|Brazzaville|Brazzaville|Brazzaville|Brazavile|Brazzaville|Brazzaville
+COL|Bogotá|Bogotá|Bogotá|Bogota|Bogotá|Bogotá|Bogotà
+COM|Moroni|Moroni|Moroni|Moroni|Moroni|Moroni|Moroni
+CPV|Praia|Praia|Praia|Praia|Praia|Praia|Praia
+CRI|San José|San José|San José|San José|San José|San José|San José
+CUB|Havana|Havana|La Habana|La Havane|Havana|Havanna|L'Avana
+CYP|Nicosia|Lefkoşa|Nicosia|Nicosie|Nicósia|Nikosia|Nicosia
+CZE|Prague|Prag|Praga|Prague|Praga|Prag|Praga
+DEU|Berlin|Berlin|Berlín|Berlin|Berlim|Berlin|Berlino
+DJI|Djibouti|Cibuti|Yibuti|Djibouti|Djibouti|Dschibuti|Gibuti
+DMA|Roseau|Roseau|Roseau|Roseau|Roseau|Roseau|Roseau
+DNK|Copenhagen|Kopenhag|Copenhague|Copenhague|Copenhaga|Kopenhagen|Copenaghen
+DOM|Santo Domingo|Santo Domingo|Santo Domingo|Saint-Domingue|Santo Domingo|Santo Domingo|Santo Domingo
+DZA|Algiers|Cezayir|Argel|Alger|Argel|Algier|Algeri
+ECU|Quito|Quito|Quito|Quito|Quito|Quito|Quito
+EGY|Cairo|Kahire|El Cairo|Le Caire|Cairo|Kairo|Il Cairo
+ERI|Asmara|Asmara|Asmara|Asmara|Asmara|Asmara|Asmara
+ESP|Madrid|Madrid|Madrid|Madrid|Madrid|Madrid|Madrid
+EST|Tallinn|Tallinn|Tallin|Tallinn|Tallinn|Tallinn|Tallinn
+ETH|Addis Ababa|Addis Ababa|Adís Abeba|Addis-Abeba|Adis Abeba|Addis Abeba|Addis Abeba
+FIN|Helsinki|Helsinki|Helsinki|Helsinki|Helsínquia|Helsinki|Helsinki
+FJI|Suva|Suva|Suva|Suva|Suva|Suva|Suva
+FRA|Paris|Paris|París|Paris|Paris|Paris|Parigi
+FSM|Palikir|Palikir|Palikir|Palikir|Palikir|Palikir|Palikir
+GAB|Libreville|Libreville|Libreville|Libreville|Libreville|Libreville|Libreville
+GBR|London|Londra|Londres|Londres|Londres|London|Londra
+GEO|Tbilisi|Tiflis|Tiflis|Tbilissi|Tiblíssi|Tiflis|Tbilisi
+GHA|Accra|Akra|Acra|Accra|Acra|Accra|Accra
+GIN|Conakry|Konakri|Conakri|Conakry|Conacri|Conakry|Conakry
+GMB|Banjul|Banjul|Banjul|Banjul|Banjul|Banjul|Banjul
+GNB|Bissau|Bissau|Bisáu|Bissau|Bissau|Bissau|Bissau
+GNQ|Malabo|Malabo|Malabo|Malabo|Malabo|Malabo|Malabo
+GRC|Athens|Atina|Atenas|Athènes|Atenas|Athen|Atene
+GRD|St. George's|Saint George's|Saint George|Saint-Georges|Saint George's|St. George’s|Saint George's
+GTM|Guatemala City|Guatemala|Ciudad de Guatemala|Guatemala-Ville|Cidade da Guatemala|Guatemala-Stadt|Città del Guatemala
+GUY|Georgetown|Georgetown|Georgetown|Georgetown|Georgetown|Georgetown|Georgetown
+HND|Tegucigalpa|Tegucigalpa|Tegucigalpa|Tegucigalpa|Tegucigalpa|Tegucigalpa|Tegucigalpa
+HRV|Zagreb|Zagreb|Zagreb|Zagreb|Zagreb|Zagreb|Zagabria
+HTI|Port-au-Prince|Port-au-Prince|Puerto Príncipe|Port-au-Prince|Porto Príncipe|Port-au-Prince|Port-au-Prince
+HUN|Budapest|Budapeşte|Budapest|Budapest|Budapeste|Budapest|Budapest
+IDN|Jakarta|Cakarta|Yakarta|Jakarta|Jacarta|Jakarta|Giacarta
+IND|New Delhi|Yeni Delhi|Nueva Delhi|New Delhi|Nova Deli|Neu-Delhi|Nuova Delhi
+IRL|Dublin|Dublin|Dublín|Dublin|Dublin|Dublin|Dublino
+IRN|Tehran|Tahran|Teherán|Téhéran|Teerão|Teheran|Teheran
+IRQ|Baghdad|Bağdat|Bagdad|Bagdad|Bagdade|Bagdad|Baghdad
+ISL|Reykjavík|Reykjavík|Reikiavik|Reykjavik|Reykjavík|Reykjavík|Reykjavík
+ITA|Rome|Roma|Roma|Rome|Roma|Rom|Roma
+JAM|Kingston|Kingston|Kingston|Kingston|Kingston|Kingston|Kingston
+JOR|Amman|Amman|Amán|Amman|Amã|Amman|Amman
+JPN|Tokyo|Tokyo|Tokio|Tokyo|Tóquio|Tokio|Tokyo
+KAZ|Astana|Astana|Astana|Astana|Astana|Astana|Astana
+KEN|Nairobi|Nairobi|Nairobi|Nairobi|Nairóbi|Nairobi|Nairobi
+KGZ|Bishkek|Bişkek|Biskek|Bichkek|Bisqueque|Bischkek|Biškek
+KHM|Phnom Penh|Phnom Penh|Nom Pen|Phnom Penh|Phnom Penh|Phnom Penh|Phnom Penh
+KIR|South Tarawa|Güney Tarava|Tarawa Sur|Tarawa-Sud|Tarawa do Sul|South Tarawa|Tarawa Sud
+KNA|Basseterre|Basseterre|Basseterre|Basseterre|Basseterre|Basseterre|Basseterre
+KOR|Seoul|Seul|Seúl|Séoul|Seul|Seoul|Seul
+KWT|Kuwait City|Kuveyt|Ciudad de Kuwait|Koweït|Kuwait|Kuwait|Al Kuwait
+LAO|Vientiane|Vientiane|Vientián|Vientiane|Vienciana|Vientiane|Vientiane
+LBN|Beirut|Beyrut|Beirut|Beyrouth|Beirute|Beirut|Beirut
+LBR|Monrovia|Monrovia|Monrovia|Monrovia|Monróvia|Monrovia|Monrovia
+LBY|Tripoli|Trablus|Trípoli|Tripoli|Trípoli|Tripolis|Tripoli
+LCA|Castries|Castries|Castries|Castries|Castries|Castries|Castries
+LIE|Vaduz|Vaduz|Vaduz|Vaduz|Vaduz|Vaduz|Vaduz
+LSO|Maseru|Maseru|Maseru|Maseru|Maseru|Maseru|Maseru
+LTU|Vilnius|Vilnius|Vilna|Vilnius|Vilnius|Vilnius|Vilnius
+LUX|Luxembourg|Lüksemburg|Luxemburgo|Luxembourg|Luxemburgo|Luxemburg|Lussemburgo
+LVA|Riga|Riga|Riga|Riga|Riga|Riga|Riga
+MAR|Rabat|Rabat|Rabat|Rabat|Rabat|Rabat|Rabat
+MCO|Monaco|Monako|Mónaco|Monaco|Mónaco|Monaco|Principato di Monaco
+MDA|Chișinău|Kişinev|Chisináu|Chișinău|Chișinău|Chișinău|Chișinău
+MDG|Antananarivo|Antananarivo|Antananarivo|Antananarivo|Antananarivo|Antananarivo|Antananarivo
+MDV|Malé|Malé|Malé|Malé|Malé|Malé|Male
+MEX|Mexico City|Meksiko|Ciudad de México|Mexico|Cidade do México|Mexiko-Stadt|Città del Messico
+MHL|Majuro|Majuro|Majuro|Majuro|Majuro|Majuro|Majuro
+MKD|Skopje|Üsküp|Skopie|Skopje|Skopje|Skopje|Skopje
+MLI|Bamako|Bamako|Bamako|Bamako|Bamako|Bamako|Bamako
+MLT|Valletta|Valletta|La Valeta|La Valette|Valeta|Valletta|La Valletta
+MMR|Naypyidaw|Naypyidaw|Naipyidó|Naypyidaw|Naypyidaw|Naypyidaw|Naypyidaw
+MNE|Podgorica|Podgorica|Podgorica|Podgorica|Podgorica|Podgorica|Podgorica
+MNG|Ulaanbaatar|Ulan Batur|Ulán Bator|Oulan-Bator|Ulan Bator|Ulaanbaatar|Ulan Bator
+MOZ|Maputo|Maputo|Maputo|Maputo|Maputo|Maputo|Maputo
+MRT|Nouakchott|Nuakşot|Nuakchot|Nouakchott|Nouakchott|Nouakchott|Nouakchott
+MUS|Port Louis|Port Louis|Port Louis|Port-Louis|Port Louis|Port Louis|Port Louis
+MWI|Lilongwe|Lilongwe|Lilongüe|Lilongwe|Lilongwe|Lilongwe|Lilongwe
+MYS|Kuala Lumpur|Kuala Lumpur|Kuala Lumpur|Kuala Lumpur|Kuala Lumpur|Kuala Lumpur|Kuala Lumpur
+NAM|Windhoek|Windhoek|Windhoek|Windhoek|Windhoek|Windhoek|Windhoek
+NER|Niamey|Niamey|Niamey|Niamey|Niamey|Niamey|Niamey
+NGA|Abuja|Abuja|Abuya|Abuja|Abuja|Abuja|Abuja
+NIC|Managua|Managua|Managua|Managua|Manágua|Managua|Managua
+NLD|Amsterdam|Amsterdam|Ámsterdam|Amsterdam|Amesterdão|Amsterdam|Amsterdam
+NOR|Oslo|Oslo|Oslo|Oslo|Oslo|Oslo|Oslo
+NPL|Kathmandu|Katmandu|Katmandú|Katmandou|Catmandu|Kathmandu|Katmandu
+NZL|Wellington|Wellington|Wellington|Wellington|Wellington|Wellington|Wellington
+OMN|Muscat|Maskat|Mascate|Mascate|Mascate|Maskat|Mascate
+PAK|Islamabad|İslamabad|Islamabad|Islamabad|Islamabad|Islamabad|Islamabad
+PAN|Panama City|Panama|Ciudad de Panamá|Panama|Cidade do Panamá|Panama-Stadt|Panama
+PER|Lima|Lima|Lima|Lima|Lima|Lima|Lima
+PHL|Manila|Manila|Manila|Manille|Manila|Manila|Manila
+PLW|Ngerulmud|Ngerulmud|Ngerulmud|Ngerulmud|Ngerulmud|Ngerulmud|Ngerulmud
+PNG|Port Moresby|Port Moresby|Puerto Moresby|Port Moresby|Port Moresby|Port Moresby|Port Moresby
+POL|Warsaw|Varşova|Varsovia|Varsovie|Varsóvia|Warschau|Varsavia
+PRK|Pyongyang|Pyongyang|Pionyang|Pyongyang|Pyongyang|Pjöngjang|Pyongyang
+PRT|Lisbon|Lizbon|Lisboa|Lisbonne|Lisboa|Lissabon|Lisbona
+PRY|Asunción|Asunción|Asunción|Asuncion|Assunção|Asunción|Asunción
+QAT|Doha|Doha|Doha|Doha|Doha|Doha|Doha
+ROU|Bucharest|Bükreș|Bucarest|Bucarest|Bucareste|Bukarest|Bucarest
+RUS|Moscow|Moskova|Moscú|Moscou|Moscovo|Moskau|Mosca
+RWA|Kigali|Kigali|Kigali|Kigali|Kigali|Kigali|Kigali
+SAU|Riyadh|Riyad|Riad|Riyad|Riade|Riad|Riad
+SDN|Khartoum|Hartum|Jartum|Khartoum|Cartum|Khartum|Khartum
+SDS|Juba|Juba|Yuba|Djouba|Juba|Juba|Giuba
+SEN|Dakar|Dakar|Dakar|Dakar|Dakar|Dakar|Dakar
+SGP|Singapore|Singapur|Singapur|Singapour|Singapura|Singapur|Singapore
+SLB|Honiara|Honiara|Honiara|Honiara|Honiara|Honiara|Honiara
+SLE|Freetown|Freetown|Freetown|Freetown|Freetown|Freetown|Freetown
+SLV|San Salvador|San Salvador|San Salvador|San Salvador|San Salvador|San Salvador|San Salvador
+SMR|San Marino|San Marino|San Marino|Saint-Marin|San Marino|San Marino|Città di San Marino
+SOM|Mogadishu|Mogadişu|Mogadiscio|Mogadiscio|Mogadíscio|Mogadischu|Mogadiscio
+SRB|Belgrade|Belgrad|Belgrado|Belgrade|Belgrado|Belgrad|Belgrado
+STP|São Tomé|São Tomé|Santo Tomé|São Tomé|São Tomé|São Tomé|São Tomé
+SUR|Paramaribo|Paramaribo|Paramaribo|Paramaribo|Paramaribo|Paramaribo|Paramaribo
+SVK|Bratislava|Bratislava|Bratislava|Bratislava|Bratislava|Bratislava|Bratislava
+SVN|Ljubljana|Ljubljana|Liubliana|Ljubljana|Liubliana|Ljubljana|Lubiana
+SWE|Stockholm|Stockholm|Estocolmo|Stockholm|Estocolmo|Stockholm|Stoccolma
+SYC|Victoria|Victoria|Victoria|Victoria|Victoria|Victoria|Victoria
+SYR|Damascus|Şam|Damasco|Damas|Damasco|Damaskus|Damasco
+TCD|N'Djamena|N'Djamena|Yamena|N'Djaména|Jamena|N’Djamena|N’Djamena
+TGO|Lomé|Lomé|Lomé|Lomé|Lomé|Lomé|Lomé
+THA|Bangkok|Bangkok|Bangkok|Bangkok|Banguecoque|Bangkok|Bangkok
+TJK|Dushanbe|Duşanbe|Dusambé|Douchanbé|Duchambe|Duschanbe|Dušanbe
+TKM|Ashgabat|Aşkabat|Asjabad|Achgabat|Asgabate|Aşgabat|Aşgabat
+TLS|Dili|Dili|Dili|Dili|Díli|Dili|Dili
+TON|Nuku'alofa|Nuku'alofa|Nukualofa|Nukuʻalofa|Nuku'alofa|Nukuʻalofa|Nukuʻalofa
+TTO|Port of Spain|Port of Spain|Puerto España|Port-d'Espagne|Port of Spain|Port of Spain|Port of Spain
+TUN|Tunis|Tunus|Túnez|Tunis|Tunes|Tunis|Tunisi
+TUR|Ankara|Ankara|Ankara|Ankara|Ancara|Ankara|Ankara
+TUV|Funafuti|Funafuti|Funafuti|Funafuti|Funafuti|Funafuti|Funafuti
+TZA|Dodoma|Dodoma|Dodoma|Dodoma|Dodoma|Dodoma|Dodoma
+UGA|Kampala|Kampala|Kampala|Kampala|Kampala|Kampala|Kampala
+UKR|Kyiv|Kiev|Kiev|Kiev|Kiev|Kiew|Kiev
+URY|Montevideo|Montevideo|Montevideo|Montevideo|Montevidéu|Montevideo|Montevideo
+USA|Washington|Washington|Washington D. C.|Washington|Washington|Washington|Washington
+UZB|Tashkent|Taşkent|Taskent|Tachkent|Tasquente|Taschkent|Tashkent
+VAT|Vatican City|Vatikan|Ciudad del Vaticano|Cité du Vatican|Vaticano|Vatikanstadt|Città del Vaticano
+VCT|Kingstown|Kingstown|Kingstown|Kingstown|Kingstown|Kingstown|Kingstown
+VEN|Caracas|Caracas|Caracas|Caracas|Caracas|Caracas|Caracas
+VNM|Hanoi|Hanoi|Hanói|Hanoï|Hanói|Hanoi|Hanoi
+VUT|Port Vila|Port Vila|Port Vila|Port-Vila|Port Vila|Port Vila|Port Vila
+WSM|Apia|Apia|Apia|Apia|Apia|Apia|Apia
+YEM|Sanaa|San'a|Saná|Sanaa|Sana|Sanaa|Sana'a
+ZMB|Lusaka|Lusaka|Lusaka|Lusaka|Lusaca|Lusaka|Lusaka
+ZWE|Harare|Harare|Harare|Harare|Harare|Harare|Harare

@@ -182,6 +182,7 @@ import brainscroll.shared.generated.resources.stats_dotcount
 import brainscroll.shared.generated.resources.stats_exitpath
 import brainscroll.shared.generated.resources.stats_findcountry
 import brainscroll.shared.generated.resources.stats_whichcountry
+import brainscroll.shared.generated.resources.stats_findcapital
 import brainscroll.shared.generated.resources.stats_fillratio
 import brainscroll.shared.generated.resources.stats_wordhunt
 import brainscroll.shared.generated.resources.favorite_wordhunt_result
@@ -218,6 +219,8 @@ import brainscroll.shared.generated.resources.favorite_findcountry_result
 import brainscroll.shared.generated.resources.favorite_findcountry_tag
 import brainscroll.shared.generated.resources.favorite_whichcountry_result
 import brainscroll.shared.generated.resources.favorite_whichcountry_tag
+import brainscroll.shared.generated.resources.favorite_findcapital_tag
+import brainscroll.shared.generated.resources.favorite_findcapital_result
 import brainscroll.shared.generated.resources.favorite_exitpath_tag
 import brainscroll.shared.generated.resources.favorite_fillratio_result
 import brainscroll.shared.generated.resources.favorite_fillratio_tag
@@ -958,6 +961,8 @@ fun StatsPage(
             (profile.findCountry.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
         entry(GameKind.WhichCountry, stringResource(Res.string.stats_whichcountry), "statsWhichCountry", profile.whichCountry.played,
             (profile.whichCountry.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
+        entry(GameKind.FindCapital, stringResource(Res.string.stats_findcapital), "statsFindCapital", profile.findCapital.played,
+            (profile.findCapital.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
         entry(GameKind.FillRatio, stringResource(Res.string.stats_fillratio), "statsFillRatio", profile.fillRatio.played,
             (profile.fillRatio.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
         entry(GameKind.OddOne, stringResource(Res.string.stats_oddone), "statsOddOne", profile.oddOne.played,
@@ -1270,6 +1275,7 @@ private fun holdsRecord(profile: ProfileState, round: FinishedRound): Boolean {
         GameKind.ExitPath -> null
         GameKind.FindCountry -> null
         GameKind.WhichCountry -> null
+        GameKind.FindCapital -> null
         GameKind.WordHunt -> profile.wordHunt.bestTimeMs
         GameKind.CrossSum -> profile.crossSum.bestTimeMs
         GameKind.Line -> profile.line.bestTimeMs
@@ -1471,6 +1477,7 @@ private fun favoriteResult(round: FinishedRound): String {
         round.game == GameKind.ExitPath -> stringResource(Res.string.favorite_exitpath_result, round.moveCount)
         round.game == GameKind.FindCountry -> stringResource(Res.string.favorite_findcountry_result, round.moveCount)
         round.game == GameKind.WhichCountry -> stringResource(Res.string.favorite_whichcountry_result, round.moveCount)
+        round.game == GameKind.FindCapital -> stringResource(Res.string.favorite_findcapital_result, round.moveCount)
         round.game == GameKind.WordHunt -> stringResource(Res.string.favorite_wordhunt_result, time)
         round.game == GameKind.CrossSum -> stringResource(Res.string.favorite_crosssum_result, time)
         round.game == GameKind.CodeBreaker -> stringResource(Res.string.favorite_codebreaker_result, round.moveCount, time)
@@ -1548,6 +1555,7 @@ private fun favoriteTag(round: FinishedRound): String = when (round.game) {
     GameKind.ExitPath -> stringResource(Res.string.favorite_exitpath_tag)
     GameKind.FindCountry -> stringResource(Res.string.favorite_findcountry_tag)
     GameKind.WhichCountry -> stringResource(Res.string.favorite_whichcountry_tag)
+    GameKind.FindCapital -> stringResource(Res.string.favorite_findcapital_tag)
     GameKind.WordHunt -> stringResource(Res.string.favorite_wordhunt_tag)
     GameKind.CrossSum -> stringResource(Res.string.favorite_crosssum_tag)
     GameKind.Line -> stringResource(Res.string.favorite_line_tag)

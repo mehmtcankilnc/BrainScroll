@@ -97,6 +97,7 @@ internal fun cardOf(kind: GameKind): HowToCardContent = when (kind) {
     GameKind.ExitPath -> ExitPathHowTo
     GameKind.FindCountry -> FindCountryHowTo
     GameKind.WhichCountry -> WhichCountryHowTo
+    GameKind.FindCapital -> FindCapitalHowTo
     GameKind.WordHunt -> WordHuntHowTo
     GameKind.CrossSum -> CrossSumHowTo
     GameKind.Line -> LineHowTo

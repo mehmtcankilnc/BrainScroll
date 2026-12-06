@@ -76,7 +76,7 @@ class HowToStepsUiTest {
     @Test
     fun theSearchGamesHaveFiveStepsAndTheLastOneIsTheSpoiler() = fiveSteps(
         GameKind.Lights, GameKind.Slide, GameKind.Hanoi, GameKind.BlockOut, GameKind.Tubes, GameKind.Target, GameKind.BallSlide,
-        GameKind.ColorFlow, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.Mirror, GameKind.OddOne, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry,
+        GameKind.ColorFlow, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.Mirror, GameKind.OddOne, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry, GameKind.FindCapital,
     )
 
     /** The last slice: the word games, memory and the rest (the daily one-line puzzle has no page in the feed; the content test below covers it). */

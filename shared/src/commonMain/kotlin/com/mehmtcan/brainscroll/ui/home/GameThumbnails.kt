@@ -40,6 +40,7 @@ import brainscroll.shared.generated.resources.thumb_dotcount
 import brainscroll.shared.generated.resources.thumb_exitpath
 import brainscroll.shared.generated.resources.thumb_findcountry
 import brainscroll.shared.generated.resources.thumb_whichcountry
+import brainscroll.shared.generated.resources.thumb_findcapital
 import brainscroll.shared.generated.resources.thumb_fillratio
 import brainscroll.shared.generated.resources.thumb_wordhunt
 import brainscroll.shared.generated.resources.thumb_wordladder
@@ -210,6 +211,7 @@ fun GameThumbnailImage(kind: GameKind, wordLanguage: Language, modifier: Modifie
         GameKind.ExitPath -> Res.drawable.thumb_exitpath
         GameKind.FindCountry -> Res.drawable.thumb_findcountry
         GameKind.WhichCountry -> Res.drawable.thumb_whichcountry
+        GameKind.FindCapital -> Res.drawable.thumb_findcapital
         GameKind.WordHunt -> Res.drawable.thumb_wordhunt
         GameKind.CrossSum -> Res.drawable.thumb_crosssum
         GameKind.FruitMath -> Res.drawable.thumb_fruitmath
@@ -295,6 +297,7 @@ fun GameThumbnail(kind: GameKind, wordLanguage: Language, modifier: Modifier = M
             GameKind.ExitPath -> com.mehmtcan.brainscroll.ui.exitpath.ExitPathThumbArt(side)
             GameKind.FindCountry -> com.mehmtcan.brainscroll.ui.findcountry.FindCountryThumbArt(side)
             GameKind.WhichCountry -> com.mehmtcan.brainscroll.ui.whichcountry.WhichCountryThumbArt(side)
+            GameKind.FindCapital -> com.mehmtcan.brainscroll.ui.whichcountry.WhichCountryThumbArt(side, capital = true)
             GameKind.WordHunt -> com.mehmtcan.brainscroll.ui.wordhunt.WordHuntThumbArt(side)
             GameKind.CrossSum -> com.mehmtcan.brainscroll.ui.crosssum.CrossSumThumbArt(side)
             GameKind.Line -> LineThumb(side)
