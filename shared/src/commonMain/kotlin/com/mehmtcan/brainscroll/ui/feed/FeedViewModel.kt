@@ -37,7 +37,26 @@ import com.mehmtcan.brainscroll.game.fruitmath.FruitResult
 import com.mehmtcan.brainscroll.game.codebreaker.CodeResult
 import com.mehmtcan.brainscroll.game.fences.FenceResult
 import com.mehmtcan.brainscroll.game.crosssum.CrossResult
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapResult
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderResult
 import com.mehmtcan.brainscroll.game.mirror.MirrorResult
+import com.mehmtcan.brainscroll.game.anglesense.AngleResult
+import com.mehmtcan.brainscroll.game.dotcount.DotResult
+import com.mehmtcan.brainscroll.game.exitpath.ExitResult
+import com.mehmtcan.brainscroll.game.findcountry.FindResult
+import com.mehmtcan.brainscroll.game.whichcountry.WhichResult
+import com.mehmtcan.brainscroll.game.map.WorldMap
+import com.mehmtcan.brainscroll.game.map.loadWorldMap
+import com.mehmtcan.brainscroll.game.fillratio.FillResult
+import com.mehmtcan.brainscroll.stats.ExitStats
+import com.mehmtcan.brainscroll.stats.FindStats
+import com.mehmtcan.brainscroll.stats.WhichStats
+import com.mehmtcan.brainscroll.stats.computeWhichStats
+import com.mehmtcan.brainscroll.stats.computeFindStats
+import com.mehmtcan.brainscroll.stats.computeExitStats
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntResult
+import com.mehmtcan.brainscroll.stats.WordHuntStats
+import com.mehmtcan.brainscroll.stats.computeWordHuntStats
 import com.mehmtcan.brainscroll.game.oddone.OddResult
 import com.mehmtcan.brainscroll.game.greaterless.GlResult
 import com.mehmtcan.brainscroll.game.lamps.LampResult
@@ -57,7 +76,14 @@ import com.mehmtcan.brainscroll.game.rectangles.RectResult
 import com.mehmtcan.brainscroll.stats.BinStats
 import com.mehmtcan.brainscroll.stats.FenceStats
 import com.mehmtcan.brainscroll.stats.CrossStats
+import com.mehmtcan.brainscroll.stats.LetterSwapStats
+import com.mehmtcan.brainscroll.stats.WordLadderStats
 import com.mehmtcan.brainscroll.stats.MirrorStats
+import com.mehmtcan.brainscroll.stats.AngleStats
+import com.mehmtcan.brainscroll.stats.DotStats
+import com.mehmtcan.brainscroll.stats.FillStats
+import com.mehmtcan.brainscroll.stats.computeFillStats
+import com.mehmtcan.brainscroll.stats.computeDotStats
 import com.mehmtcan.brainscroll.stats.OddStats
 import com.mehmtcan.brainscroll.stats.GlStats
 import com.mehmtcan.brainscroll.stats.LampStats
@@ -66,7 +92,10 @@ import com.mehmtcan.brainscroll.stats.RectStats
 import com.mehmtcan.brainscroll.stats.computeBinStats
 import com.mehmtcan.brainscroll.stats.computeFenceStats
 import com.mehmtcan.brainscroll.stats.computeCrossStats
+import com.mehmtcan.brainscroll.stats.computeLetterSwapStats
+import com.mehmtcan.brainscroll.stats.computeWordLadderStats
 import com.mehmtcan.brainscroll.stats.computeMirrorStats
+import com.mehmtcan.brainscroll.stats.computeAngleStats
 import com.mehmtcan.brainscroll.stats.computeOddStats
 import com.mehmtcan.brainscroll.stats.computeGlStats
 import com.mehmtcan.brainscroll.stats.computeLampStats
@@ -258,7 +287,16 @@ data class ProfileState(
     val greaterLess: GlStats = computeGlStats(emptyList()),
     val fences: FenceStats = computeFenceStats(emptyList()),
     val mirror: MirrorStats = computeMirrorStats(emptyList()),
+    val letterSwap: LetterSwapStats = computeLetterSwapStats(emptyList()),
+    val wordLadder: WordLadderStats = computeWordLadderStats(emptyList()),
     val oddOne: OddStats = computeOddStats(emptyList()),
+    val angleSense: AngleStats = computeAngleStats(emptyList()),
+    val dotCount: DotStats = computeDotStats(emptyList()),
+    val fillRatio: FillStats = computeFillStats(emptyList()),
+    val wordHunt: WordHuntStats = computeWordHuntStats(emptyList()),
+    val exitPath: ExitStats = computeExitStats(emptyList()),
+    val findCountry: FindStats = computeFindStats(emptyList()),
+    val whichCountry: WhichStats = computeWhichStats(emptyList()),
     val crossSum: CrossStats = computeCrossStats(emptyList()),
     /** Tents, from the endless feed. */
     val tents: TentsStats = computeTentsStats(emptyList()),
@@ -288,7 +326,7 @@ class FeedViewModel(
     /** Platform and app version for the anonymous reports. */
     platformInfo: PlatformInfo = PlatformInfo("desktop", "dev"),
     /** The games of the feed, in the order they come (docs/decisions.md: one after the other). */
-    private val games: List<GameKind> = listOf(GameKind.Word, GameKind.Memory, GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold),
+    private val games: List<GameKind> = listOf(GameKind.Word, GameKind.Memory, GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry),
     /** The games that offer a level choice. */
     val levelledGames: Set<GameKind> = LEVELLED_GAMES,
     /** The store behind Pro; null means free with nothing to buy (desktop, tests, no keys yet). */
@@ -401,7 +439,7 @@ class FeedViewModel(
         val page = f.snapshot().pages.getOrNull(index) ?: return
         // The same step asked for again on a puzzle that has not changed since is the step already paid for: shown again,
         // for nothing, and even with no free steps left.
-        lastGuided?.takeIf { it.page.withoutClock() == page.withoutClock() }?.let {
+        lastGuided?.takeIf { !f.guideAdvances(index) && it.page.withoutClock() == page.withoutClock() }?.let {
             _guide.value = it
             return
         }
@@ -580,12 +618,14 @@ class FeedViewModel(
     val wordLanguages: StateFlow<List<Language>> = _wordLanguages
 
     private var wordLists: Map<Language, WordList> = emptyMap()
+    private var worldMap: WorldMap = WorldMap.Empty
 
     /** A feed of the games the player switched on, in the languages chosen, starting with [restored] puzzles. */
     private fun buildFeed(restored: List<StoredRound>, startSolved: Int = 0): EndlessFeed {
         val chosen = _enabledGames.value
         return EndlessFeed(
             wordLists = wordLists,
+            worldMap = worldMap,
             startLanguage = _wordLanguages.value.first(),
             startLanguages = _wordLanguages.value,
             store = repository,
@@ -601,6 +641,7 @@ class FeedViewModel(
     /** Builds the feed from what the device remembers: unfinished puzzles, the streak, the favorites. */
     private suspend fun loadFeed() {
         wordLists = Language.entries.associateWith { loadWordList(it) }
+        worldMap = loadWorldMap()
         // A page of a game that is no longer in the feed (One Line is the daily puzzle only) is left behind.
         val restored = repository.unfinishedRounds().filter { it.game in games }
         val chosen = repository.savedGames()?.filter { it in games }?.takeIf { it.isNotEmpty() } ?: games
@@ -688,7 +729,7 @@ class FeedViewModel(
                 GameKind.Word -> mapOf("outcome" to result.outcome.name, "guesses" to result.guesses.size.toString(), "language" to result.language.name)
                 // Memory has no language; its guesses are card flips, two to a move.
                 GameKind.Memory -> mapOf("outcome" to result.outcome.name, "moves" to result.moveCount.toString())
-                GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.Line -> mapOf("outcome" to result.outcome.name, "moves" to result.moveCount.toString())
+                GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry, GameKind.Line -> mapOf("outcome" to result.outcome.name, "moves" to result.moveCount.toString())
             }
             // The time in seconds (anonymous, like the rest) is what lets the levels be balanced by how long boards really take.
             val seconds = result.durationMs?.let { mapOf("seconds" to (it / 1000).toString()) }.orEmpty()
@@ -1134,6 +1175,56 @@ class FeedViewModel(
         return f.restartMirror(page).also { if (it) publish() }
     }
 
+    /** The letters of the cells [a] and [b] of the letter swap board on [page] trade places. */
+    override fun swapLetters(page: Int, a: Int, b: Int): LetterSwapResult {
+        val f = feed ?: return LetterSwapResult.Ignored
+        val result = f.swapLetters(page, a, b)
+        if (result != LetterSwapResult.Ignored) publish()
+        // A board that was solved is a new result: the statistics and the cloud backup follow.
+        if (result == LetterSwapResult.Solved) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The last swap of the letter swap board on [page] is taken back. */
+    override fun undoLetterSwap(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.undoLetterSwap(page).also { if (it) publish() }
+    }
+
+    /** The letters of the letter swap board on [page] go back to the start. */
+    override fun restartLetterSwap(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartLetterSwap(page).also { if (it) publish() }
+    }
+
+    /** The word typed on the word ladder on [page] is sent in. */
+    override fun submitLadderWord(page: Int, word: String): WordLadderResult {
+        val f = feed ?: return WordLadderResult.Ignored
+        val result = f.submitLadderWord(page, word)
+        if (result == WordLadderResult.Moved || result == WordLadderResult.Solved) publish()
+        // A ladder that was solved is a new result: the statistics and the cloud backup follow.
+        if (result == WordLadderResult.Solved) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The last step of the word ladder on [page] is taken back. */
+    override fun undoWordLadder(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.undoWordLadder(page).also { if (it) publish() }
+    }
+
+    /** The word ladder on [page] goes back to the start word. */
+    override fun restartWordLadder(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartWordLadder(page).also { if (it) publish() }
+    }
+
     /** The digit [digit] (0 empties the cell) is put in the cell number [cell] of the cross sums board on [page]. */
     override fun putCrossDigit(page: Int, cell: Int, digit: Int): CrossResult {
         val f = feed ?: return CrossResult.Ignored
@@ -1151,6 +1242,191 @@ class FeedViewModel(
     override fun restartCross(page: Int): Boolean {
         val f = feed ?: return false
         return f.restartCross(page).also { if (it) publish() }
+    }
+
+    /** Start is pressed on the angle sense run on [page]. */
+    override fun startAngle(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.startAngle(page).also { if (it) publish() }
+    }
+
+    /** The angle sense run on [page] is started over with other angles. */
+    override fun restartAngle(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartAngle(page).also { if (it) publish() }
+    }
+
+    /** The guess of [degrees] is confirmed on the angle sense run on [page]. */
+    override fun submitAngle(page: Int, degrees: Int): AngleResult {
+        val f = feed ?: return AngleResult.Ignored
+        val result = f.submitAngle(page, degrees)
+        publish()
+        // A run that is over (the last angle scored) is a new result: the statistics and the cloud backup follow.
+        if (result == AngleResult.Finished) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The next angle is asked on the angle sense run on [page]. */
+    override fun nextAngle(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.nextAngle(page).also { if (it) publish() }
+    }
+
+    /** Start is pressed on the dot count run on [page]. */
+    override fun startDots(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.startDots(page).also { if (it) publish() }
+    }
+
+    /** The dot count run on [page] is started over with other pictures. */
+    override fun restartDots(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartDots(page).also { if (it) publish() }
+    }
+
+    /** The guess of [number] dots is confirmed on the dot count run on [page]. */
+    override fun submitDots(page: Int, number: Int): DotResult {
+        val f = feed ?: return DotResult.Ignored
+        val result = f.submitDots(page, number)
+        publish()
+        // A run that is over (the last picture scored) is a new result: the statistics and the cloud backup follow.
+        if (result == DotResult.Finished) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The next picture is asked on the dot count run on [page]. */
+    override fun nextDots(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.nextDots(page).also { if (it) publish() }
+    }
+
+    /** The player drew [cells] on the word hunt on [page]. */
+    override fun submitHuntPath(page: Int, cells: List<Int>): WordHuntResult {
+        val f = feed ?: return WordHuntResult.Ignored
+        val result = f.submitHuntPath(page, cells)
+        if (result != WordHuntResult.Ignored) publish()
+        // A puzzle that was solved is a new result: the statistics and the cloud backup follow.
+        if (result == WordHuntResult.Solved) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The path being drawn on the word hunt on [page] changed (nothing to show or save: only a hint reads it). */
+    override fun selectHuntPath(page: Int, cells: List<Int>) {
+        feed?.selectHuntPath(page, cells)
+    }
+
+    /** The found words of the word hunt on [page] are taken back. */
+    override fun restartHunt(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartHunt(page).also { if (it) publish() }
+    }
+
+    /** The fill ratio run on [page] is started over with other pictures. */
+    override fun restartFill(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartFill(page).also { if (it) publish() }
+    }
+
+    /** The guess of [percent] is confirmed on the fill ratio run on [page]. */
+    override fun submitFill(page: Int, percent: Int): FillResult {
+        val f = feed ?: return FillResult.Ignored
+        val result = f.submitFill(page, percent)
+        publish()
+        // A run that is over (the last picture scored) is a new result: the statistics and the cloud backup follow.
+        if (result == FillResult.Finished) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The exit path run on [page] is started over with other boxes. */
+    override fun restartExit(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartExit(page).also { if (it) publish() }
+    }
+
+    /** The hole [pick] is chosen on the exit path run on [page]. */
+    override fun submitExit(page: Int, pick: Int): ExitResult {
+        val f = feed ?: return ExitResult.Ignored
+        val result = f.submitExit(page, pick)
+        publish()
+        // A run that is over (the last box answered) is a new result: the statistics and the cloud backup follow.
+        if (result == ExitResult.Finished) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The next box is asked on the exit path run on [page]. */
+    override fun nextExit(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.nextExit(page).also { if (it) publish() }
+    }
+
+    /** The find the country run on [page] is started over with other questions. */
+    override fun restartFind(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartFind(page).also { if (it) publish() }
+    }
+
+    /** The country [pick] (an id from the map, or the sea) is tapped on the find the country run on [page]. */
+    override fun submitFind(page: Int, pick: String): FindResult {
+        val f = feed ?: return FindResult.Ignored
+        val result = f.submitFind(page, pick)
+        publish()
+        // A run that is over (the last question answered) is a new result: the statistics and the cloud backup follow.
+        if (result == FindResult.Finished) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The next question is asked on the find the country run on [page]. */
+    override fun nextFind(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.nextFind(page).also { if (it) publish() }
+    }
+
+    /** The which country run on [page] is started over with other questions. */
+    override fun restartWhich(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.restartWhich(page).also { if (it) publish() }
+    }
+
+    /** The country [pick] is chosen on the which country run on [page]. */
+    override fun submitWhich(page: Int, pick: String): WhichResult {
+        val f = feed ?: return WhichResult.Ignored
+        val result = f.submitWhich(page, pick)
+        publish()
+        if (result == WhichResult.Finished) {
+            refreshProfile()
+            requestSyncIfNeeded()
+        }
+        return result
+    }
+
+    /** The next question is asked on the which country run on [page]. */
+    override fun nextWhich(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.nextWhich(page).also { if (it) publish() }
+    }
+
+    /** The next picture is asked on the fill ratio run on [page]. */
+    override fun nextFill(page: Int): Boolean {
+        val f = feed ?: return false
+        return f.nextFill(page).also { if (it) publish() }
     }
 
     /** The number at [pick] of the odd one out question on [page] is picked. */
@@ -1624,7 +1900,16 @@ class FeedViewModel(
             greaterLess = computeGlStats(atLevel),
             fences = computeFenceStats(atLevel),
             mirror = computeMirrorStats(atLevel),
+            letterSwap = computeLetterSwapStats(atLevel),
+            wordLadder = computeWordLadderStats(atLevel),
             oddOne = computeOddStats(atLevel),
+            angleSense = computeAngleStats(atLevel),
+            dotCount = computeDotStats(atLevel),
+            fillRatio = computeFillStats(atLevel),
+            wordHunt = computeWordHuntStats(atLevel),
+            exitPath = computeExitStats(atLevel),
+            findCountry = computeFindStats(atLevel),
+            whichCountry = computeWhichStats(atLevel),
             crossSum = computeCrossStats(atLevel),
             nonogram = computeNonogramStats(atLevel),
             topicGroups = computeTopicGroupsStats(atLevel),

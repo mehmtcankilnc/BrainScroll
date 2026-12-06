@@ -21,7 +21,16 @@ import com.mehmtcan.brainscroll.game.untangle.UntangleResult
 import com.mehmtcan.brainscroll.game.codebreaker.CodeResult
 import com.mehmtcan.brainscroll.game.fences.FenceResult
 import com.mehmtcan.brainscroll.game.crosssum.CrossResult
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapResult
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderResult
 import com.mehmtcan.brainscroll.game.mirror.MirrorResult
+import com.mehmtcan.brainscroll.game.anglesense.AngleResult
+import com.mehmtcan.brainscroll.game.dotcount.DotResult
+import com.mehmtcan.brainscroll.game.exitpath.ExitResult
+import com.mehmtcan.brainscroll.game.findcountry.FindResult
+import com.mehmtcan.brainscroll.game.whichcountry.WhichResult
+import com.mehmtcan.brainscroll.game.fillratio.FillResult
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntResult
 import com.mehmtcan.brainscroll.game.oddone.OddResult
 import com.mehmtcan.brainscroll.game.greaterless.GlResult
 import com.mehmtcan.brainscroll.game.lamps.LampResult
@@ -357,7 +366,36 @@ class DailyGameViewModel(
     override fun restartFences(page: Int): Boolean = act(false) { it.restartFences(0) }
     override fun tapMirrorCell(page: Int, cell: Int): MirrorResult = act(MirrorResult.Ignored) { it.tapMirror(0, cell) }
     override fun restartMirror(page: Int): Boolean = act(false) { it.restartMirror(0) }
+    override fun swapLetters(page: Int, a: Int, b: Int): LetterSwapResult = act(LetterSwapResult.Ignored) { it.swapLetters(0, a, b) }
+    override fun undoLetterSwap(page: Int): Boolean = act(false) { it.undoLetterSwap(0) }
+    override fun restartLetterSwap(page: Int): Boolean = act(false) { it.restartLetterSwap(0) }
+    override fun submitLadderWord(page: Int, word: String): WordLadderResult = act(WordLadderResult.Ignored) { it.submitLadderWord(0, word) }
+    override fun undoWordLadder(page: Int): Boolean = act(false) { it.undoWordLadder(0) }
+    override fun restartWordLadder(page: Int): Boolean = act(false) { it.restartWordLadder(0) }
     override fun pickOdd(page: Int, pick: Int): OddResult = act(OddResult.Ignored) { it.pickOdd(0, pick) }
+    override fun startAngle(page: Int): Boolean = act(false) { it.startAngle(0) }
+    override fun restartAngle(page: Int): Boolean = act(false) { it.restartAngle(0) }
+    override fun submitAngle(page: Int, degrees: Int): AngleResult = act(AngleResult.Ignored) { it.submitAngle(0, degrees) }
+    override fun nextAngle(page: Int): Boolean = act(false) { it.nextAngle(0) }
+    override fun startDots(page: Int): Boolean = act(false) { it.startDots(0) }
+    override fun restartDots(page: Int): Boolean = act(false) { it.restartDots(0) }
+    override fun submitDots(page: Int, number: Int): DotResult = act(DotResult.Ignored) { it.submitDots(0, number) }
+    override fun nextDots(page: Int): Boolean = act(false) { it.nextDots(0) }
+    override fun restartFill(page: Int): Boolean = act(false) { it.restartFill(0) }
+    override fun submitHuntPath(page: Int, cells: List<Int>): WordHuntResult = act(WordHuntResult.Ignored) { it.submitHuntPath(0, cells) }
+    override fun selectHuntPath(page: Int, cells: List<Int>) { act(Unit) { it.selectHuntPath(0, cells) } }
+    override fun restartHunt(page: Int): Boolean = act(false) { it.restartHunt(0) }
+    override fun submitFill(page: Int, percent: Int): FillResult = act(FillResult.Ignored) { it.submitFill(0, percent) }
+    override fun nextFill(page: Int): Boolean = act(false) { it.nextFill(0) }
+    override fun restartExit(page: Int): Boolean = act(false) { it.restartExit(0) }
+    override fun submitExit(page: Int, pick: Int): ExitResult = act(ExitResult.Ignored) { it.submitExit(0, pick) }
+    override fun nextExit(page: Int): Boolean = act(false) { it.nextExit(0) }
+    override fun restartFind(page: Int): Boolean = act(false) { it.restartFind(0) }
+    override fun submitFind(page: Int, pick: String): FindResult = act(FindResult.Ignored) { it.submitFind(0, pick) }
+    override fun nextFind(page: Int): Boolean = act(false) { it.nextFind(0) }
+    override fun restartWhich(page: Int): Boolean = act(false) { it.restartWhich(0) }
+    override fun submitWhich(page: Int, pick: String): WhichResult = act(WhichResult.Ignored) { it.submitWhich(0, pick) }
+    override fun nextWhich(page: Int): Boolean = act(false) { it.nextWhich(0) }
     override fun putCrossDigit(page: Int, cell: Int, digit: Int): CrossResult = act(CrossResult.Ignored) { it.putCross(0, cell, digit) }
     override fun restartCross(page: Int): Boolean = act(false) { it.restartCross(0) }
     override fun tapTopicWord(page: Int, word: Int): TopicGroupsResult = act(TopicGroupsResult.Ignored) { it.tapTopicWord(0, word) }

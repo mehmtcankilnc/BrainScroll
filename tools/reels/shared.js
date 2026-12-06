@@ -16,6 +16,7 @@ const linear = (x) => Math.max(0, Math.min(1, x));
 const clamp01 = linear;
 const lerp = (a, b, p) => a + (b - a) * p;
 const $ = (id) => document.getElementById(id);
+let LANG = 'en'; const tr = (en, t) => (LANG === 'tr' ? t : en);   // --lang=tr reels
 const C = { page: '#121212', surface: '#1F1F1F', raised: '#2A2A2A', strong: '#8C8C8C', subtle: 'rgba(58,58,58,.55)', green: '#7ED957', greenOn: '#10240A', yellow: '#FFC93C', blue: '#4DB8FF', red: '#FF5A5A', orange: '#FF9F43', text: '#F5F5F5', dim: '#8C8C8C', disabled: '#6B6B6B',
   purple: '#9B7BFF', pink: '#FF7AA8', teal: '#3DD6C6' };
 const mix = (a, b, p) => { const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(lerp(v, y[i], p)).toString(16).padStart(2, '0')).join(''); };
@@ -83,7 +84,7 @@ const HEART = `<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 21.6
 function resultCard(a, title, line) {
   if (a <= 0) return '';
   return box(16, 496 + (1 - a) * 16, 328, 112, `background:${C.surface};border-radius:16px;opacity:${a}`,
-    txt(0, 16, 328, 28, title, '700 22px Nunito', C.green) + txt(0, 48, 328, 22, line, '400 16px Nunito', C.text) + txt(0, 74, 328, 16, 'Swipe up for the next puzzle', '400 12px Nunito', C.dim)
+    txt(0, 16, 328, 28, title, '700 22px Nunito', C.green) + txt(0, 48, 328, 22, line, '400 16px Nunito', C.text) + txt(0, 74, 328, 16, tr('Swipe up for the next puzzle', 'Sıradaki bulmaca için yukarı kaydır'), '400 12px Nunito', C.dim)
     + box(280, 0, 48, 48, 'display:flex;align-items:center;justify-content:center', HEART));
 }
 const hint = (y, lines, s) => txt(16, y, 328, lines * 22, s, '400 16px/22px Nunito', C.dim, 'white-space:normal;text-align:center');

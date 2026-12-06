@@ -6,8 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'shared', 'src', 'commonMain', 'composeResources', 'files', 'words');
-const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#') && s.length === 5).map((s) => s.toUpperCase());
+const read = (f, loc = 'en') => fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#') && s.length === 5).map((s) => s.toLocaleUpperCase(loc));   // Turkish: i -> İ, ı -> I (the app's Language.uppercase)
 export const VALID = new Set(read('en_valid.txt')), ANSWERS = read('en_answers.txt');
+/** The lists of another language (the app's own files): { VALID, ANSWERS }. */
+export const listsOf = (lang) => ({ VALID: new Set(read(`${lang}_valid.txt`, lang)), ANSWERS: read(`${lang}_answers.txt`, lang) });
 export const REEL_ANSWER = 'ARROW', OPENER = 'CRANE';          // CRANE bgybb, BROAD bgyyb, ARMOR ggbgy, ARROW ggggg: found in 4 guesses, every guess allowed in hard mode
 
 /** 'g' correct, 'y' present, 'b' absent: the app's two passes (exact matches first, then a letter is present while the answer still has an unused one). */
@@ -27,8 +29,8 @@ export function usesHints(guess, rows) {
 }
 
 /** The guesses of the reel player for `answer`: the opener, then the fitting word whose letters are the most common among the words that still fit. */
-export function play(answer, opener = OPENER, max = 6) {
-  const rows = []; let word = opener, pool = ANSWERS;
+export function play(answer, opener = OPENER, max = 6, answers = ANSWERS) {
+  const rows = []; let word = opener, pool = answers;
   for (let n = 0; n < max; n++) {
     const res = evaluate(word, answer); rows.push({ word, res, left: pool.length });
     if (word === answer) return rows;

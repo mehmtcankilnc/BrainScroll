@@ -34,6 +34,15 @@ import brainscroll.shared.generated.resources.thumb_fences
 import brainscroll.shared.generated.resources.thumb_greaterless
 import brainscroll.shared.generated.resources.thumb_lamps
 import brainscroll.shared.generated.resources.thumb_lonenumber
+import brainscroll.shared.generated.resources.thumb_letterswap
+import brainscroll.shared.generated.resources.thumb_anglesense
+import brainscroll.shared.generated.resources.thumb_dotcount
+import brainscroll.shared.generated.resources.thumb_exitpath
+import brainscroll.shared.generated.resources.thumb_findcountry
+import brainscroll.shared.generated.resources.thumb_whichcountry
+import brainscroll.shared.generated.resources.thumb_fillratio
+import brainscroll.shared.generated.resources.thumb_wordhunt
+import brainscroll.shared.generated.resources.thumb_wordladder
 import brainscroll.shared.generated.resources.thumb_mirror
 import brainscroll.shared.generated.resources.thumb_crosssum
 import brainscroll.shared.generated.resources.thumb_oddone
@@ -192,7 +201,16 @@ fun GameThumbnailImage(kind: GameKind, wordLanguage: Language, modifier: Modifie
         GameKind.GreaterLess -> Res.drawable.thumb_greaterless
         GameKind.Fences -> Res.drawable.thumb_fences
         GameKind.Mirror -> Res.drawable.thumb_mirror
+        GameKind.LetterSwap -> Res.drawable.thumb_letterswap
+        GameKind.WordLadder -> Res.drawable.thumb_wordladder
         GameKind.OddOne -> Res.drawable.thumb_oddone
+        GameKind.AngleSense -> Res.drawable.thumb_anglesense
+        GameKind.DotCount -> Res.drawable.thumb_dotcount
+        GameKind.FillRatio -> Res.drawable.thumb_fillratio
+        GameKind.ExitPath -> Res.drawable.thumb_exitpath
+        GameKind.FindCountry -> Res.drawable.thumb_findcountry
+        GameKind.WhichCountry -> Res.drawable.thumb_whichcountry
+        GameKind.WordHunt -> Res.drawable.thumb_wordhunt
         GameKind.CrossSum -> Res.drawable.thumb_crosssum
         GameKind.FruitMath -> Res.drawable.thumb_fruitmath
         GameKind.Hanoi -> Res.drawable.thumb_hanoi
@@ -268,7 +286,16 @@ fun GameThumbnail(kind: GameKind, wordLanguage: Language, modifier: Modifier = M
             GameKind.GreaterLess -> com.mehmtcan.brainscroll.ui.greaterless.GreaterLessThumbArt(side)
             GameKind.Fences -> com.mehmtcan.brainscroll.ui.fences.FencesThumbArt(side)
             GameKind.Mirror -> com.mehmtcan.brainscroll.ui.mirror.MirrorThumbArt(side)
+            GameKind.LetterSwap -> LetterSwapThumb(side)
+            GameKind.WordLadder -> WordLadderThumb(side)
             GameKind.OddOne -> com.mehmtcan.brainscroll.ui.oddone.OddOneThumbArt(side)
+            GameKind.AngleSense -> com.mehmtcan.brainscroll.ui.anglesense.AngleSenseThumbArt(side)
+            GameKind.DotCount -> com.mehmtcan.brainscroll.ui.dotcount.DotCountThumbArt(side)
+            GameKind.FillRatio -> com.mehmtcan.brainscroll.ui.fillratio.FillRatioThumbArt(side)
+            GameKind.ExitPath -> com.mehmtcan.brainscroll.ui.exitpath.ExitPathThumbArt(side)
+            GameKind.FindCountry -> com.mehmtcan.brainscroll.ui.findcountry.FindCountryThumbArt(side)
+            GameKind.WhichCountry -> com.mehmtcan.brainscroll.ui.whichcountry.WhichCountryThumbArt(side)
+            GameKind.WordHunt -> com.mehmtcan.brainscroll.ui.wordhunt.WordHuntThumbArt(side)
             GameKind.CrossSum -> com.mehmtcan.brainscroll.ui.crosssum.CrossSumThumbArt(side)
             GameKind.Line -> LineThumb(side)
         }
@@ -386,6 +413,65 @@ private fun WordThumb(side: Dp, language: Language) {
             TileState.Absent -> Cell(cell, colors.absentFill) { Mark(letter, cell * 0.55f, colors.absentOn) }
             TileState.Filled -> Cell(cell, Color.Transparent, colors.borderStrong, 1.5.dp) { Mark(letter, cell * 0.55f, colors.textPrimary) }
             TileState.Empty -> Cell(cell, Color.Transparent, colors.borderSubtle, 1.5.dp)
+        }
+    }
+}
+
+// --- Letter swap: the waffle board with real letters, so it reads as a word game ---
+
+// Letter and colour (0 right place, 1 in the word elsewhere, 2 not in the word) of the 21 cells; the holes are blank.
+private val LetterSwapCells = listOf(
+    "C" to 0, "L" to 1, "O" to 0, "U" to 2, "D" to 0,
+    "A" to 2, "" to 0, "A" to 1, "" to 0, "R" to 0,
+    "M" to 0, "R" to 2, "B" to 0, "E" to 0, "E" to 0,
+    "H" to 1, "" to 0, "L" to 0, "" to 0, "A" to 2,
+    "T" to 0, "O" to 2, "Y" to 1, "S" to 0, "N" to 0,
+)
+
+@Composable
+private fun LetterSwapThumb(side: Dp) {
+    val colors = BrainScrollTheme.colors
+    val gap = side * 0.03f
+    val cell = (side * 0.86f - gap * 4) / 5
+    Grid(rows = 5, cols = 5, gap = gap) { r, c ->
+        val i = r * 5 + c
+        if (i in listOf(6, 8, 16, 18)) {
+            Spacer(Modifier.size(cell))
+        } else {
+            val (letter, color) = LetterSwapCells[i]
+            when (color) {
+                0 -> Cell(cell, colors.correctFill) { Mark(letter, cell * 0.6f, colors.correctOn) }
+                1 -> Cell(cell, Color.Transparent, colors.pendingFill, 1.5.dp) { Mark(letter, cell * 0.6f, colors.pendingFill) }
+                else -> Cell(cell, colors.absentFill) { Mark(letter, cell * 0.6f, colors.absentOn) }
+            }
+        }
+    }
+}
+
+// --- Word ladder: five rows of words, one letter changes on each step, the last row is the target ---
+
+// The target (on top, as on the page), then the start word and the words typed after it, each one letter away from the one above it.
+private const val LadderTarget = "GLADE"
+private val LadderRows = listOf("CRANE", "CRATE", "GRATE")
+
+@Composable
+private fun WordLadderThumb(side: Dp) {
+    val colors = BrainScrollTheme.colors
+    val gap = side * 0.04f
+    val cell = (side * 0.86f - gap * 4) / 5
+    Grid(rows = 5, cols = 5, gap = gap) { r, c ->
+        val h = cell * 0.9f
+        // The last row is the empty row the next word is typed in.
+        if (r == 4) {
+            Cell(h, Color.Transparent, colors.borderSubtle, 1.5.dp)
+            return@Grid
+        }
+        val word = if (r == 0) LadderTarget else LadderRows[r - 1]
+        val letter = word[c].toString()
+        // A letter is green when the target has the same letter in the same place.
+        when {
+            word[c] == LadderTarget[c] -> Cell(h, colors.correctFill) { Mark(letter, h * 0.6f, colors.correctOn) }
+            else -> Cell(h, Color.Transparent, colors.borderStrong, 1.5.dp) { Mark(letter, h * 0.6f, colors.textPrimary) }
         }
     }
 }

@@ -28,14 +28,19 @@
 - **Gerçeklik:** çözüm gerçekten çözülmüş olur (uygulamanın çözücüsünün JS karşılığı), sonuç kartındaki süre çözüm kısmının oynatma süresi. Yanıltıcı iddia yok ("Only 1% find it." gibi kanıtsız oranlar yazılmaz, sayılar gerçek en kısa çözümdür).
 - **Hook:** en çok 8 kelime, **sessiz izlenince de anlaşılır**, ilk 2 saniyede. Oyun ekranı ilk karede ya da hook'tan hemen sonra (≤3 sn) görünür.
 - **Süre:** sabit kural yok, ama varsayılan 15-25 sn. Her oyunda **kısa (12-18 sn, TikTok)** ve **uzun (22-30 sn, Instagram)** kesim denenir. Sonuç kartı ≥2 sn. Retention'a göre ayarlanır.
-- **Yerleşim:** telefon ekranı yukarıda ve biraz küçük, üstte yazı bandı, alt kenar boş (TikTok altyazı alanı sonuç kartını kapatmasın).
+- **Yerleşim (2026-12-04, tek ortak yerleşim):** altyazı y 236-396, zamanlayıcı y 400, telefon y 436 (ölçek 0,74); TikTok/Instagram/Shorts arayüzü bu bandı kapatmaz. Değerler `play.html` `:root` içinde. Ayrıntı: `docs/reels-uretim-rehberi.md`.
 - **Ses:** üç seçenek, her oyun için hook testinde değişebilir:
   - **S0 sessiz:** yalnızca oyunun gerçek ses efektleri (`sfx-pack.json`, uygulamayla aynı).
   - **S1 müzik yatağı + sfx:** `synth.py` ile üretilmiş telifsiz yatak.
   - **S2 seslendirme:** bilgi taşıyan ve zor kavramlı oyunlarda (`tts.py`).
   - **Trend ses:** render edilmez. Videoyu S0 ya da çok kısık S1 ile çıkarırız, **trend sesi Instagram Edits ya da TikTok içinde kısık seviyede** ekleriz (telif ve ticari hesap uyarılarını o uygulamalar yönetir; ticari hesaplar için kütüphane kısıtlıdır, kontrol et).
 - **Metin:** büyük, ortada, 8 kelimeyi geçmez, çeviri değil doğal İngilizce.
-- **Dil:** İngilizce (global). Türkçe sürüm sonra, oyun metinleri zaten iki dilde.
+- **Dil (2026-12-02 kararı):** Instagram İngilizce, **TikTok Türkçe**. TikTok satırının videosu, başlığı, açıklaması, ilk yorumu ve kapağı Türkçe olur. Türkçe video: `node play.mjs <oyun> --hook=N --cut=short|long --lang=tr` (sessiz S0). 2026-12-04'ten beri **her oyunun** Türkçe dalı var: sahne metinleri uygulamanın `values-tr` sözlüğünden (`tr-strings.js`), altyazılar `tr-caps.mjs` tablosundan gelir. Yeni oyun ya da hook'ta Türkçe satırı eklemek zorunludur (`docs/reels-uretim-rehberi.md`). Chromium yolu gerekirse `CHROMIUM_PATH` ile verilir.
+- **YouTube Shorts (2026-12-02 kararı):** her seferinde **Instagram'ın İngilizce videosu** YouTube'a da yüklenir. Başlık (en çok 100 karakter, sonu `#Shorts`), açıklama ve ilk yorum takip aracında Instagram satırından türetilir (Bugün kartı ve Yayınlananlar sekmesi, "YouTube Shorts" kutusu; Kopyala düğmeleri, "YouTube'a yüklendi" kutusu ve link alanı). "Link in bio" YouTube'da yok: açıklamada App Store bağlantısı (Ayarlar > App Store bağlantısı) ya da "Find BrainScroll on the App Store", yorumda "link in the description" yazar. Google Play yine geçmez.
+- **Kapak (cover) resmi (2026-12-02 kararı):** **her videonun bir kapağı olur**, video yayına hazır sayılmadan önce üretilir. 1080x1920 PNG, `tools/reels/covers/` içine `<oyun>_<en|tr>.png` adıyla. Dil videonun diline uyar (Instagram EN, TikTok TR). **Güvenli bant:** Instagram ve TikTok profil ızgarası kapağın yalnızca ortadaki 3:4'ünü gösterir (1920 piksellik yüksekliğin y 240-1680 arası; ilk kapaklarda başlık y 170'teydi ve üstten kesildi). Başlık, tahta ve her yazı **y 300-1620 içinde** durur, yanlarda en az 90 piksel boşluk kalır. Kapaklar `node covers-all.mjs <oyun> [--force]` ile üretilir (2026-12-04'ten beri `covers.sh` yalnızca Gary karakter kapağı içindir).
+  - **Oyun kapağı** (normal oyun reelleri): üstte iki satır başlık (beyaz + sarı, 1. hook'un kendisi), altta uygulamanın çözülmüş tahtası, sonuç kartı yok. Üretim: `node covers-all.mjs <oyun>` (EN ve TR birlikte, `covers/<oyun>_en|tr.png`). Kare seçimi `CIDX=<n>` ile değişir.
+  - **Karakter kapağı** (Gary hikâye reelleri): AI klibinden bir kare ve altında üç satır yazı: `sh covers.sh char <saniye> '<s1>' '<s2>' '<sarı s3>' <ad>.png`. Gary reellerinde karakter kapağı seçildi (oyun kapağı da üretilir, yedek).
+  - Kapak yolu takip aracında videonun **Kapak resmi** alanına yazılır (Düzenle). Alan boşsa Bugün kartında turuncu uyarı çıkar. Yükleme sırasında Instagram'da "Kapak > Galeriden ekle", TikTok'ta "Kapak seç > Galeri" ile bu PNG kullanılır.
 
 ## 3. Kapanış kartı ve CTA (evreli)
 
@@ -185,3 +190,6 @@ Oyun başına işler sırası değişmedi: çözücü + tahta seçimi, gerçek e
 - **"Coming soon" yok.** App Store onayı belirsiz (inceleme 2026-11-26'da gönderildi), Play Store için kapalı test başlamadı ve en az 2 hafta sürer. Tüm videolar App Store onayından sonra yayınlanır, Play Store hiç görünmez. (2026-11-29: App Store 1.0 yayında. Play kapalı testi incelemeye gönderildi, test kullanıcıları henüz alınmadı; Play yine görünmez, evre 2 üretim yayınından sonra.)
 - Her oyun için **3 hook varyantı** (toplam 38 x 3 = 114 video).
 - **Takip aracı:** `tools/reels-tracker/` (yerel web arayüzü, `baslat.bat` ile açılır) ve Excel dışa aktarımı. Tarihler "başlangıç gününe" göre hesaplanır, onay günü belli olunca tek yerden girilir.
+
+## Güncelleme 2026-12-04: yerleşim ve dil
+Tüm videolar tek ortak güvenli yerleşimle yeniden çizildi (altyazı y 236-396, telefon y 436). Her oyunun Türkçe uzun ve kısa sürümü, EN/TR kapağı var; TikTok satırları Türkçe dosya, kapak ve metinle güncellendi, Instagram satırları İngilizce kalır. Adım adım: `docs/reels-uretim-rehberi.md`.

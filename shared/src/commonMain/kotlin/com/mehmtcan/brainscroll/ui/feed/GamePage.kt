@@ -22,10 +22,28 @@ import com.mehmtcan.brainscroll.ui.codebreaker.CodeBreakerPage
 import com.mehmtcan.brainscroll.game.PendingSnapshot
 import com.mehmtcan.brainscroll.game.fences.FenceSnapshot
 import com.mehmtcan.brainscroll.game.crosssum.CrossSnapshot
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapSnapshot
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderSnapshot
 import com.mehmtcan.brainscroll.game.mirror.MirrorSnapshot
 import com.mehmtcan.brainscroll.ui.crosssum.CrossSumPage
 import com.mehmtcan.brainscroll.game.oddone.OddSnapshot
+import com.mehmtcan.brainscroll.ui.anglesense.AngleSensePage
+import com.mehmtcan.brainscroll.game.anglesense.AngleSnapshot
+import com.mehmtcan.brainscroll.game.dotcount.DotSnapshot
+import com.mehmtcan.brainscroll.game.exitpath.ExitSnapshot
+import com.mehmtcan.brainscroll.game.findcountry.FindSnapshot
+import com.mehmtcan.brainscroll.game.whichcountry.WhichSnapshot
+import com.mehmtcan.brainscroll.ui.whichcountry.WhichCountryPage
+import com.mehmtcan.brainscroll.game.fillratio.FillSnapshot
+import com.mehmtcan.brainscroll.ui.exitpath.ExitPathPage
+import com.mehmtcan.brainscroll.ui.findcountry.FindCountryPage
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntSnapshot
+import com.mehmtcan.brainscroll.ui.wordhunt.WordHuntPage
+import com.mehmtcan.brainscroll.ui.fillratio.FillRatioPage
+import com.mehmtcan.brainscroll.ui.dotcount.DotCountPage
 import com.mehmtcan.brainscroll.ui.oddone.OddOnePage
+import com.mehmtcan.brainscroll.ui.letterswap.LetterSwapPage
+import com.mehmtcan.brainscroll.ui.wordladder.WordLadderPage
 import com.mehmtcan.brainscroll.ui.mirror.MirrorPage
 import com.mehmtcan.brainscroll.game.greaterless.GlSnapshot
 import com.mehmtcan.brainscroll.ui.fences.FencesPage
@@ -254,11 +272,91 @@ fun GamePage(item: PageSnapshot, index: Int, actions: FeedActions, favoriteIds: 
                 isFavorite = item.id in favoriteIds,
                 onToggleFavorite = { actions.toggleFavorite(item.id) },
             )
+            is AngleSnapshot -> AngleSensePage(
+                page = item,
+                onStart = { actions.startAngle(index) },
+                onRestart = { actions.restartAngle(index) },
+                onSubmit = { degrees -> actions.submitAngle(index, degrees) },
+                onNext = { actions.nextAngle(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
+            is DotSnapshot -> DotCountPage(
+                page = item,
+                onStart = { actions.startDots(index) },
+                onRestart = { actions.restartDots(index) },
+                onSubmit = { number -> actions.submitDots(index, number) },
+                onNext = { actions.nextDots(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
+            is WordHuntSnapshot -> WordHuntPage(
+                page = item,
+                onSubmit = { cells -> actions.submitHuntPath(index, cells) },
+                onSelect = { cells -> actions.selectHuntPath(index, cells) },
+                onRestart = { actions.restartHunt(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+                languageSwitch = languageSwitch?.forPage(item.language, started = item.started || item.isFinished),
+                growIn = languageSwitch?.renewIndex == index,
+            )
+            is FillSnapshot -> FillRatioPage(
+                page = item,
+                onRestart = { actions.restartFill(index) },
+                onSubmit = { percent -> actions.submitFill(index, percent) },
+                onNext = { actions.nextFill(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
+            is ExitSnapshot -> ExitPathPage(
+                page = item,
+                onRestart = { actions.restartExit(index) },
+                onSubmit = { pick -> actions.submitExit(index, pick) },
+                onNext = { actions.nextExit(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
+            is FindSnapshot -> FindCountryPage(
+                page = item,
+                onRestart = { actions.restartFind(index) },
+                onSubmit = { pick -> actions.submitFind(index, pick) },
+                onNext = { actions.nextFind(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
+            is WhichSnapshot -> WhichCountryPage(
+                page = item,
+                onRestart = { actions.restartWhich(index) },
+                onSubmit = { pick -> actions.submitWhich(index, pick) },
+                onNext = { actions.nextWhich(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
             is OddSnapshot -> OddOnePage(
                 page = item,
                 onPick = { pick -> actions.pickOdd(index, pick) },
                 isFavorite = item.id in favoriteIds,
                 onToggleFavorite = { actions.toggleFavorite(item.id) },
+            )
+            is LetterSwapSnapshot -> LetterSwapPage(
+                page = item,
+                onSwap = { a, b -> actions.swapLetters(index, a, b) },
+                onUndo = { actions.undoLetterSwap(index) },
+                onRestart = { actions.restartLetterSwap(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+                languageSwitch = languageSwitch?.forPage(item.language, started = item.started || item.isFinished),
+                growIn = languageSwitch?.renewIndex == index,
+            )
+            is WordLadderSnapshot -> WordLadderPage(
+                page = item,
+                onSubmit = { word -> actions.submitLadderWord(index, word) },
+                onUndo = { actions.undoWordLadder(index) },
+                onRestart = { actions.restartWordLadder(index) },
+                isFavorite = item.id in favoriteIds,
+                onToggleFavorite = { actions.toggleFavorite(item.id) },
+                languageSwitch = languageSwitch?.forPage(item.language, started = item.started || item.isFinished),
+                growIn = languageSwitch?.renewIndex == index,
             )
             is MirrorSnapshot -> MirrorPage(
                 page = item,

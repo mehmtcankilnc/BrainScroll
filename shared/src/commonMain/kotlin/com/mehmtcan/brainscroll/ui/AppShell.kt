@@ -74,6 +74,9 @@ import brainscroll.shared.generated.resources.notice_now_friends
 import brainscroll.shared.generated.resources.notice_code_not_found
 import brainscroll.shared.generated.resources.notice_player_not_found
 import brainscroll.shared.generated.resources.notice_is_self
+import brainscroll.shared.generated.resources.notice_report_limit
+import brainscroll.shared.generated.resources.notice_report_new
+import brainscroll.shared.generated.resources.notice_report_sent
 import brainscroll.shared.generated.resources.notice_username_assigned
 import brainscroll.shared.generated.resources.notice_social_offline
 import brainscroll.shared.generated.resources.notice_social_unavailable
@@ -512,6 +515,9 @@ private val INVITE_EVENTS = setOf(
 )
 
 private fun noticeFor(kind: SocialEvent.Kind): StringResource = when (kind) {
+    SocialEvent.Kind.ReportSent -> Res.string.notice_report_sent
+    SocialEvent.Kind.ReportLimit -> Res.string.notice_report_limit
+    SocialEvent.Kind.ReportTooNew -> Res.string.notice_report_new
     SocialEvent.Kind.UsernameSaved -> Res.string.notice_username_saved
     SocialEvent.Kind.UsernameAssigned -> Res.string.notice_username_assigned
     SocialEvent.Kind.UsernameInvalid -> Res.string.notice_username_invalid

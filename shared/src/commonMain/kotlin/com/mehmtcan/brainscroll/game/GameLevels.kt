@@ -253,6 +253,96 @@ object GameLevels {
     }
 
     /**
+     * Letter swap: the fewest swaps ([minPar] to [maxPar]) a new board needs. The board has 16 loose letters, so 15 is the most any board
+     * can need.
+     */
+    data class LetterSwapShape(val minPar: Int, val maxPar: Int)
+
+    fun letterSwap(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> LetterSwapShape(6, 8)
+        Difficulty.Medium -> LetterSwapShape(9, 11)
+        Difficulty.Hard -> LetterSwapShape(12, 14)
+    }
+
+    /** Word ladder: the fewest steps ([minPar] to [maxPar]) between the start word and the target of a new ladder. */
+    data class WordLadderShape(val minPar: Int, val maxPar: Int)
+
+    fun wordLadder(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> WordLadderShape(3, 3)
+        Difficulty.Medium -> WordLadderShape(4, 5)
+        Difficulty.Hard -> WordLadderShape(6, 8)
+    }
+
+    /**
+     * Angle sense: how the target angles of a run are chosen and shown. [step] is the unit the target is a multiple of (1 = any whole
+     * degree), [showMs] how long the target stays on screen (0 = it never goes away), [rounds] how many angles a run has. The score of
+     * a guess is `100 * max(0, 1 - error / [forgiveDegrees])`, so a run is worth at most `100 * rounds`.
+     */
+    data class AngleShape(val step: Int, val showMs: Int, val rounds: Int, val forgiveDegrees: Int, val maxDegrees: Int = 180)
+
+    fun angleSense(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> AngleShape(15, 0, 5, 30)
+        Difficulty.Medium -> AngleShape(1, 2_000, 5, 30)
+        Difficulty.Hard -> AngleShape(1, 700, 5, 30, maxDegrees = 360)
+    }
+
+    /**
+     * Dot count: how many dots a round shows ([minDots] to [maxDots], one number from the seed), for how long ([showMs]), how many rounds a
+     * run has, and how far off the count may be before it scores nothing ([forgivePercent] of the real number). A guess scores
+     * `100 * max(0, 1 - relativeError / forgive)`.
+     */
+    data class DotShape(val minDots: Int, val maxDots: Int, val showMs: Int, val rounds: Int, val forgivePercent: Int)
+
+    fun dotCount(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> DotShape(10, 20, 3_000, 5, 40)
+        Difficulty.Medium -> DotShape(25, 40, 1_500, 5, 40)
+        Difficulty.Hard -> DotShape(40, 80, 500, 5, 50)
+    }
+
+    /**
+     * Word hunt: the grid areas a puzzle of the level may have (the words of one topic add up to exactly the area, so the grid has no gap),
+     * and how many words it has (fewest to most). Every level draws from all topics: the level is the number of words and the size of the grid.
+     * The sizes stop at 42 cells (7 rows of 6): no topic of the catalog has the words for more.
+     */
+    data class HuntShape(val areas: List<Int>, val minWords: Int, val maxWords: Int)
+
+    fun wordHunt(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> HuntShape(listOf(15, 16, 18, 20, 21), 3, 3)
+        Difficulty.Medium -> HuntShape(listOf(20, 21, 24, 25, 28, 30), 4, 5)
+        Difficulty.Hard -> HuntShape(listOf(28, 30, 35, 36, 42), 6, 7)
+    }
+
+    /** How a fill ratio picture can look. */
+    enum class FillKind { Bar, Glass, Pie, Grid }
+
+    /**
+     * Fill ratio: the [kinds] of picture a round of the level may have, the unit the real percent is a multiple of ([step]), how many
+     * rounds a run has, and how many percent points off a guess may be before it scores nothing ([forgivePoints]). A guess scores
+     * `100 * max(0, 1 - error / forgive)`.
+     */
+    data class FillShape(val kinds: List<FillKind>, val step: Int, val rounds: Int, val forgivePoints: Int)
+
+    fun fillRatio(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> FillShape(listOf(FillKind.Bar, FillKind.Glass), 5, 5, 20)
+        Difficulty.Medium -> FillShape(listOf(FillKind.Bar, FillKind.Glass, FillKind.Pie), 1, 5, 12)
+        Difficulty.Hard -> FillShape(listOf(FillKind.Pie, FillKind.Grid), 1, 5, 8)
+    }
+
+    /**
+     * Exit path: how many bumpers a box of the level has, how many of them the ball must hit at least and at most, the most bounces
+     * (walls and bumpers together) before it leaves, how many boxes a run has, how many holes the far wall has and whether the first
+     * straight leg of the ball is drawn ([firstLeg]: the hardest part of an easy box is only to read the arrow). Few bumpers, bounces
+     * and holes are easy to follow by eye.
+     */
+    data class ExitShape(val bumpers: Int, val minHits: Int, val maxHits: Int, val maxBounces: Int, val rounds: Int, val holes: Int, val firstLeg: Boolean)
+
+    fun exitPath(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> ExitShape(1, 1, 1, 2, 5, 3, true)
+        Difficulty.Medium -> ExitShape(2, 1, 2, 5, 5, 4, false)
+        Difficulty.Hard -> ExitShape(4, 2, 4, 8, 5, 5, false)
+    }
+
+    /**
      * Mirror: the side of the square and the axes a board of the level may have (one is picked from the seed). The side stops at 8: the
      * saved board is one bit a given cell, a few bits for the size and the axis.
      */
@@ -378,4 +468,22 @@ object GameLevels {
             Difficulty.Hard -> FruitShape(4, 9, setOf(sum, product, quotient, squarePlus, squareOnly, powerOf, powerBase), 2, 1, setOf(sumAll, productPlus, powerOnly), 99, 12)
         }
     }
+
+    /** How far a find-the-country question is zoomed in: the whole continent, a region around the country, or close on a small one. */
+    enum class FindZoom { Continent, Region, Close }
+
+    /** Find the country: how many questions a run has and how the map of each is zoomed (see `FindPuzzle` for which countries each level asks). */
+    data class FindShape(val rounds: Int, val zoom: FindZoom)
+
+    fun findCountry(difficulty: Difficulty) = when (difficulty) {
+        Difficulty.Easy -> FindShape(5, FindZoom.Continent)
+        Difficulty.Medium -> FindShape(5, FindZoom.Region)
+        Difficulty.Hard -> FindShape(5, FindZoom.Close)
+    }
+
+    /** Which country: how many questions a run has (every level, see `WhichPuzzle` for which countries each level asks). */
+    data class WhichShape(val rounds: Int)
+
+    @Suppress("UNUSED_PARAMETER")
+    fun whichCountry(difficulty: Difficulty) = WhichShape(5)
 }

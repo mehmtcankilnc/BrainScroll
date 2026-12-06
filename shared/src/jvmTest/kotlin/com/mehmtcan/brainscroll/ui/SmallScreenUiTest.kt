@@ -5,7 +5,9 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.mehmtcan.brainscroll.game.GameKind
 import kotlin.test.Test
@@ -163,6 +165,217 @@ class SmallScreenUiTest {
             }
         }
         assertTrue(edges.maxOf { maxOf(it.boundsInRoot.width, it.boundsInRoot.height) } >= 20f, "an edge target is long enough to hit")
+    }
+
+    /** Angle sense: the two panels, the message and the buttons all fit the short screen with big text, and the start button is reachable. */
+    @Test
+    fun angleSenseFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.AngleSense), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("angleTarget").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        onAllNodesWithTag("angleStart")[0].performClick()
+        mainClock.advanceTimeBy(2_500)
+        waitForIdle()
+        snap("310_small_anglesense_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("angleTarget", "angleAnswer", "angleMessage", "angleLess", "angleOk", "angleMore", "angleRestart")) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is on the page")
+            val b = nodes.first().boundsInRoot
+            assertTrue(b.left >= root.left - 1f && b.right <= root.right + 1f && b.bottom <= root.bottom + 1f && b.top >= root.top - 1f, "$tag is inside the screen: $b in $root")
+            assertTrue(b.height >= 40f, "$tag is tall enough to be seen: ${b.height}")
+        }
+        val panels = listOf("angleTarget", "angleAnswer").map { onAllNodesWithTag(it)[0].fetchSemanticsNode().boundsInRoot.height }
+        assertTrue(panels.all { it >= 100f }, "the panels are big enough to read an angle: $panels")
+    }
+
+    /** Dot count: the picture, the message, the display and the three rows of keys all fit the short screen with big text. */
+    @Test
+    fun dotCountFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.DotCount), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("dotPanel").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        onAllNodesWithTag("dotStart")[0].performClick()
+        mainClock.advanceTimeBy(2_500)
+        waitForIdle()
+        snap("311_small_dotcount_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("dotPanel", "dotMessage", "dotAnswer", "dotKey1", "dotKey5", "dotKey6", "dotKey0", "dotDelete", "dotOk", "dotRestart")) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is on the page")
+            val b = nodes.first().boundsInRoot
+            assertTrue(b.left >= root.left - 1f && b.right <= root.right + 1f && b.bottom <= root.bottom + 1f && b.top >= root.top - 1f, "$tag is inside the screen: $b in $root")
+            assertTrue(tag == "dotMessage" || b.height >= 40f, "$tag is tall enough: ${b.height}")
+        }
+        val panel = onAllNodesWithTag("dotPanel")[0].fetchSemanticsNode().boundsInRoot.height
+        assertTrue(panel >= 100f, "the picture is big enough to count: $panel")
+    }
+
+    /** Fill ratio: the picture, the slider and the buttons fit the short screen with big text. */
+    @Test
+    fun fillRatioFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.FillRatio), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("fillPicture").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        onAllNodesWithTag("fillMore")[0].performClick()
+        waitForIdle()
+        snap("312_small_fillratio_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("fillPicture", "fillGuess", "fillSlider", "fillMessage", "fillLess", "fillOk", "fillMore", "fillRestart")) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is on the page")
+            val b = nodes.first().boundsInRoot
+            assertTrue(b.left >= root.left - 1f && b.right <= root.right + 1f && b.bottom <= root.bottom + 1f && b.top >= root.top - 1f, "$tag is inside the screen: $b in $root")
+            assertTrue(tag == "fillMessage" || tag == "fillGuess" || b.height >= 40f, "$tag is tall enough: ${b.height}")
+        }
+        val picture = onAllNodesWithTag("fillPicture")[0].fetchSemanticsNode().boundsInRoot.height
+        assertTrue(picture >= 100f, "the picture is big enough to read: $picture")
+    }
+
+    /** Exit path: the box, its holes and the buttons fit the short screen with big text. */
+    @Test
+    fun exitPathFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.ExitPath), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("exitBoard").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        onAllNodesWithTag("exitHole2")[0].performClick()
+        mainClock.advanceTimeBy(3_500)
+        waitForIdle()
+        snap("313_small_exitpath_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("exitBoard", "exitHole0", "exitHole2", "exitMessage", "exitNext")) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is on the page")
+            val b = nodes.first().boundsInRoot
+            assertTrue(b.left >= root.left - 1f && b.right <= root.right + 1f && b.bottom <= root.bottom + 1f && b.top >= root.top - 1f, "$tag is inside the screen: $b in $root")
+        }
+        val board = onAllNodesWithTag("exitBoard")[0].fetchSemanticsNode().boundsInRoot
+        assertTrue(board.width >= 120f && board.height >= 190f, "the box is big enough to follow the ball: $board")
+        for (hole in 0 until 3) assertTrue(onAllNodesWithTag("exitHole$hole")[0].fetchSemanticsNode().boundsInRoot.height >= 40f, "hole $hole is tall enough")
+    }
+
+    /** The country name, the map and the buttons of find the country fit the short screen with big text, and the map is big enough to tap. */
+    @Test
+    fun findCountryFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.FindCountry), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("findMap").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        val point = onAllNodesWithTag("findMap").fetchSemanticsNodes().first().config[com.mehmtcan.brainscroll.ui.findcountry.FindTargetPointKey].split(',').map { it.toFloat() }
+        onAllNodesWithTag("findMap")[0].performTouchInput { click(androidx.compose.ui.geometry.Offset(point[0], point[1])) }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        snap("314_small_findcountry_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("findName", "findMap", "findMessage", "findNext")) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is on the page")
+            val b = nodes.first().boundsInRoot
+            assertTrue(b.left >= root.left - 1f && b.right <= root.right + 1f && b.bottom <= root.bottom + 1f && b.top >= root.top - 1f, "$tag is inside the screen: $b in $root")
+        }
+        val map = onAllNodesWithTag("findMap")[0].fetchSemanticsNode().boundsInRoot
+        assertTrue(map.width >= 250f && map.height >= 200f, "the map is big enough to tap a country on: $map")
+    }
+
+    /** The shape, the four names and the buttons of which country fit the short screen with big text, and the shape is big enough to read. */
+    @Test
+    fun whichCountryFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.WhichCountry), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("whichShape").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        val answer = onAllNodesWithTag("whichShape").fetchSemanticsNodes().first().config[com.mehmtcan.brainscroll.ui.whichcountry.WhichAnswerKey]
+        onAllNodesWithTag("whichOption_$answer")[0].performClick()
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        snap("315_small_whichcountry_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        val tags = listOf("whichShape", "whichMessage", "whichNext", "whichOption_$answer")
+        for (tag in tags) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is on the page")
+            val b = nodes.first().boundsInRoot
+            assertTrue(b.left >= root.left - 1f && b.right <= root.right + 1f && b.bottom <= root.bottom + 1f && b.top >= root.top - 1f, "$tag is inside the screen: $b in $root")
+        }
+        val shape = onAllNodesWithTag("whichShape")[0].fetchSemanticsNode().boundsInRoot
+        assertTrue(shape.width >= 250f && shape.height >= 120f, "the shape is big enough to read: $shape")
+    }
+
+    /** The word ladder, its strip of letters and its buttons fit the short screen with big text. */
+    @Test
+    fun wordLadderFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.WordLadder), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("wordLadderCurrent").fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        snap("309_small_wordladder_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("wordLadderCurrent", "wordLadderInput", "keyEnter", "wordLadderUndo", "wordLadderRestart")) {
+            val nodes = onAllNodesWithTag(tag).fetchSemanticsNodes().take(1)
+            assertTrue(nodes.isNotEmpty(), "$tag is there")
+            for (node in nodes) {
+                val b = node.boundsInRoot
+                assertTrue(b.left >= root.left && b.right <= root.right && b.bottom <= root.bottom, "$tag is on the screen")
+            }
+        }
+    }
+
+    /** The letter swap board and its buttons fit the short screen with big text. */
+    @Test
+    fun letterSwapFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.LetterSwap), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("letterSwapTile").fetchSemanticsNodes().size >= 21 }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        snap("308_small_letterswap_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        val tiles = onAllNodesWithTag("letterSwapTile").fetchSemanticsNodes().take(21)
+        assertTrue(tiles.size == 21, "the board is there")
+        for (node in tiles) {
+            val b = node.boundsInRoot
+            assertTrue(b.left >= root.left && b.right <= root.right && b.bottom <= root.bottom, "a tile is on the screen")
+        }
+    }
+
+    /** The word hunt board, its slots and its buttons fit the short screen with big text, and the cells stay big enough to touch. */
+    @Test
+    fun wordHuntFitsAShortScreenWithBigText() = runComposeUiTest {
+        start(games = listOf(GameKind.WordHunt), openFeed = false, fontScale = 1.5f, screen = 360 to 600)
+        openTab("Akış", "Feed")
+        waitForIdle()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("wordHuntTile").fetchSemanticsNodes().size >= 20 }
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        snap("309_small_wordhunt_big_text")
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        val tiles = onAllNodesWithTag("wordHuntTile").fetchSemanticsNodes().filter { it.boundsInRoot.width > 0f }
+        for (node in tiles) {
+            val b = node.boundsInRoot
+            assertTrue(b.left >= root.left && b.right <= root.right && b.bottom <= root.bottom, "a tile is on the screen")
+            assertTrue(b.width >= 30f, "a tile is big enough to touch: ${b.width}")
+        }
+        val ok = onAllNodesWithTag("wordHuntRestart").fetchSemanticsNodes().first().boundsInRoot
+        assertTrue(ok.bottom <= root.bottom, "the restart button is on the screen")
     }
 
     /** The mirror board and the restart button fit the short screen with big text. */

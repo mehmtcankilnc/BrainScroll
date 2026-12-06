@@ -58,11 +58,13 @@ import brainscroll.shared.generated.resources.a11y_lonenumber_shaded
 import brainscroll.shared.generated.resources.lonenumber_hint
 import brainscroll.shared.generated.resources.lonenumber_result
 import brainscroll.shared.generated.resources.lonenumber_shaded
+import brainscroll.shared.generated.resources.lonenumber_walled
 import brainscroll.shared.generated.resources.lonenumber_won
 import brainscroll.shared.generated.resources.result_stat_time
 import com.mehmtcan.brainscroll.daily.formatDuration
 import com.mehmtcan.brainscroll.game.GameKind
 import com.mehmtcan.brainscroll.game.lonenumber.LoneMark
+import com.mehmtcan.brainscroll.game.lonenumber.LoneRules
 import com.mehmtcan.brainscroll.game.lonenumber.LoneResult
 import com.mehmtcan.brainscroll.game.lonenumber.LoneSnapshot
 import com.mehmtcan.brainscroll.game.lonenumber.LoneStatus
@@ -143,6 +145,11 @@ fun LoneNumberPage(
 
     val shaded = state.shaded
     val repeated = state.repeated
+    // The board looks right (no number twice, no shaded cells touching) but shaded cells wall some cells in: those are marked and the
+    // hint says why the game goes on.
+    val cutOff = remember(shaded, page.id) {
+        if (won || shaded.isEmpty() || repeated.isNotEmpty() || LoneRules.touching(state.puzzle, shaded).isNotEmpty()) emptySet() else LoneRules.cutOff(state.puzzle, shaded)
+    }
 
     // The cell that was refused (it shows red a moment).
     var refused by remember(page.id) { mutableIntStateOf(-1) }
@@ -182,7 +189,7 @@ fun LoneNumberPage(
                                     number = state.puzzle.numbers[cell],
                                     mark = state.marks[cell],
                                     repeated = cell in repeated,
-                                    refused = refused == cell,
+                                    refused = refused == cell || cell in cutOff,
                                     playing = !won,
                                     size = cellSize,
                                     onClick = {
@@ -211,8 +218,9 @@ fun LoneNumberPage(
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     BasicText(
-                        text = stringResource(Res.string.lonenumber_hint),
-                        style = type.body.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
+                        text = stringResource(if (cutOff.isEmpty()) Res.string.lonenumber_hint else Res.string.lonenumber_walled),
+                        style = type.body.copy(color = if (cutOff.isEmpty()) colors.textSecondary else colors.error, textAlign = TextAlign.Center),
+                        modifier = Modifier.testTag("loneHint").semantics { liveRegion = LiveRegionMode.Polite },
                     )
                     val ink = colors.textPrimary
                     RoundIconButton(

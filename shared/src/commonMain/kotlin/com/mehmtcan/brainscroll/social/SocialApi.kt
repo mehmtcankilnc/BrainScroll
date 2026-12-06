@@ -27,6 +27,9 @@ enum class RankKind {
     /** The fewest guesses first, then the shortest time (the word puzzle). */
     Guesses,
 
+    /** The most points first, then the shortest time (angle sense and the other games that give a score). */
+    Points,
+
     /** The most stars first, then the shortest time (the daily one-line puzzle). */
     Stars,
 }
@@ -38,6 +41,13 @@ fun com.mehmtcan.brainscroll.game.GameKind.rankKind(): RankKind = when (this) {
     com.mehmtcan.brainscroll.game.GameKind.ColorSeq,
     com.mehmtcan.brainscroll.game.GameKind.CubeFold,
     -> RankKind.Rounds
+    com.mehmtcan.brainscroll.game.GameKind.AngleSense,
+    com.mehmtcan.brainscroll.game.GameKind.DotCount,
+    com.mehmtcan.brainscroll.game.GameKind.FillRatio,
+    com.mehmtcan.brainscroll.game.GameKind.ExitPath,
+    com.mehmtcan.brainscroll.game.GameKind.FindCountry,
+    com.mehmtcan.brainscroll.game.GameKind.WhichCountry,
+    -> RankKind.Points
     com.mehmtcan.brainscroll.game.GameKind.Word -> RankKind.Guesses
     com.mehmtcan.brainscroll.game.GameKind.Line -> RankKind.Stars
     else -> RankKind.Time
@@ -81,6 +91,9 @@ enum class RequestStatus {
 @Serializable
 data class FriendResult(val username: String, val status: RequestStatus)
 
+/** Why a player is reported. The server knows them as CHEAT and USERNAME. */
+enum class ReportReason { Cheat, Username }
+
 /** What can go wrong when talking to the leaderboards and friends. */
 sealed class SocialException(message: String) : Exception(message) {
     /** No network or no answer in time. */
@@ -101,6 +114,12 @@ sealed class SocialException(message: String) : Exception(message) {
 
     /** The invite code or the name is my own. */
     class IsSelf : SocialException("that is you")
+
+    /** Five reports were sent in the last 24 hours already. */
+    class TooMany : SocialException("too many reports")
+
+    /** The account chose its username less than a day ago: reports wait until it is a day old. */
+    class TooNew : SocialException("account too new to report")
 }
 
 /**
@@ -147,6 +166,12 @@ interface SocialApi {
     suspend fun removeFriend(username: String)
 
     suspend fun cancelRequest(username: String)
+
+    /**
+     * Reports a player to support (a mail is sent by the server, see `supabase/functions/report-player`). [context] says where the
+     * player was looking ("hanoi, Medium, all time"). Reporting the same player for the same reason again is not an error.
+     */
+    suspend fun reportPlayer(username: String, reason: ReportReason, context: String?)
 }
 
 /** The rules for a username, the same as the server's: 3 to 16 letters, digits or underscores. */

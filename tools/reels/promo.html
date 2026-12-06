@@ -30,7 +30,7 @@
   #pivot .g { color: var(--correct); }
 
   /* ---- the phone screen ---- */
-  #phone { left: 72px; top: 130px; width: 936px; height: 1664px; overflow: hidden; border-radius: 44px; background: var(--bg-page); outline: 3px solid #2A2A2A; outline-offset: 0; display: none; }
+  #phone { left: 72px; top: 250px; width: 936px; height: 1664px; transform-origin: 50% 0; overflow: hidden; border-radius: 44px; background: var(--bg-page); outline: 3px solid #2A2A2A; outline-offset: 0; display: none; }
   #screen { position: absolute; left: 0; top: 0; width: 360px; height: 640px; transform: scale(2.6); transform-origin: 0 0; }
   .page { position: absolute; left: 0; top: 0; width: 360px; height: 640px; background: var(--bg-page); overflow: hidden; }
 
@@ -507,7 +507,7 @@ window.render = function (t) {
   const ph = $('phone');
   ph.style.display = t >= T.feedStart - 0.1 && fe < 1 ? 'block' : 'none';
   ph.style.opacity = phoneIn * (1 - fe);
-  ph.style.transform = `translateY(${(1 - phoneIn) * 50}px)`;
+  ph.style.transform = `translateY(${(1 - phoneIn) * 50}px) scale(0.66)`;
   TL.cards.forEach((card, k) => {
     const l = t - card.start, el = pages[k];
     const enter = k === 0 ? 1 : standard(clamp01(l / 0.45)), next = TL.cards[k + 1], leave = next ? standard(clamp01((t - next.start) / 0.45)) : 0;

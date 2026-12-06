@@ -190,6 +190,27 @@ enum class GuideReason {
 
     /** This cube (the cell is the option) cannot be the answer: its three faces are right but turn the wrong way round (the three are in [GuideStep.evidence]). */
     CubeMirror,
+
+    /** Swap these two letters (the cells): one of them belongs in the cell of the other. The cells of the word that needs it, already right, are in [GuideStep.evidence]. [GuideStep.rule] is 0 for one letter put home, 1 when the swap finishes a word, 2 when both letters go home. */
+    LetterSwapExchange,
+
+    /** Change the letter of the place [GuideStep.cells] (one place, numbered from 0) of the word to [GuideStep.text]: it is the next word of a shortest chain to the target. [GuideStep.numbers] holds the steps left on that chain. [GuideStep.rule] is 0 when the new letter is the one the target has there, 1 for a step on the way. */
+    WordLadderStep,
+
+    /** A hidden word starts with the letter [GuideStep.text] on the cell [GuideStep.cells]; [GuideStep.numbers] holds its length. [GuideStep.rule] is 0 when this is the only cell it can start from, 1 otherwise. */
+    WordHuntStart,
+
+    /** Word hunt: the letter that comes next on the path being drawn. [GuideStep.numbers] has its place in the word, [GuideStep.text] the letter. */
+    WordHuntNext,
+
+    /** Exit path: one more stretch of the ball's way is shown. [GuideStep.rule] is 0 when it ends on a bar, 1 on a wall, 2 when the ball leaves by a hole; [GuideStep.numbers] has the number of the hole (from 1) and the stretch (from 0). */
+    ExitLeg,
+
+    /** Which country: a wrong name is struck out. [GuideStep.cells] has its place among the four names, [GuideStep.text] the name. */
+    WhichEliminate,
+
+    /** Which country: the right name. [GuideStep.cells] has its place among the four names, [GuideStep.text] the name. */
+    WhichAnswer,
 }
 
 /**

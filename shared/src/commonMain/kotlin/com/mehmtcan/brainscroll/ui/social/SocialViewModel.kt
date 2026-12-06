@@ -12,6 +12,7 @@ import com.mehmtcan.brainscroll.social.DailyRow
 import com.mehmtcan.brainscroll.social.DailyScope
 import com.mehmtcan.brainscroll.social.FriendsState
 import com.mehmtcan.brainscroll.social.MyProfile
+import com.mehmtcan.brainscroll.social.ReportReason
 import com.mehmtcan.brainscroll.social.RequestStatus
 import com.mehmtcan.brainscroll.social.SocialApi
 import com.mehmtcan.brainscroll.social.SocialException
@@ -89,6 +90,7 @@ data class SpeedPreview(
 /** One-off messages for the screen. [name] is the player the message is about, when there is one. */
 data class SocialEvent(val kind: Kind, val name: String? = null) {
     enum class Kind {
+        ReportSent, ReportLimit, ReportTooNew,
         UsernameSaved, UsernameAssigned, UsernameInvalid, UsernameNotAllowed, UsernameTaken,
         FriendAdded, RequestSent, NowFriends,
         CodeNotFound, PlayerNotFound, IsSelf,
@@ -330,6 +332,36 @@ class SocialViewModel(
     fun removeFriend(username: String) = friendAction { api.removeFriend(username) }
 
     fun cancelRequest(username: String) = friendAction { api.cancelRequest(username) }
+
+    /**
+     * Reports a player from the table or list that is open. The server keeps the report and mails support; the player is told that it
+     * was sent. What was on the screen goes along, so the one who looks at it can find the result (a cheat is in a table).
+     */
+    fun report(username: String, reason: ReportReason) {
+        if (!isReady()) return
+        val where = when (section) {
+            Section.Speed -> listOf(effectiveGame().id, if (effectiveGame() == GameKind.Word) language.name else difficulty.name, scope.name).joinToString(", ")
+            Section.Streak -> "streak, " + kind.name
+            Section.Friends -> "friends"
+        }
+        viewModelScope.launch {
+            try {
+                api.reportPlayer(username, reason, where)
+                emit(SocialEvent.Kind.ReportSent, username)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SocialException) {
+                when (e) {
+                    is SocialException.TooMany -> emit(SocialEvent.Kind.ReportLimit)
+                    is SocialException.TooNew -> emit(SocialEvent.Kind.ReportTooNew)
+                    is SocialException.NotFound -> emit(SocialEvent.Kind.PlayerNotFound)
+                    is SocialException.IsSelf -> emit(SocialEvent.Kind.IsSelf)
+                    is SocialException.Offline -> emit(SocialEvent.Kind.Offline)
+                    else -> emit(SocialEvent.Kind.Unavailable)
+                }
+            }
+        }
+    }
 
     // --- Internals ---
 

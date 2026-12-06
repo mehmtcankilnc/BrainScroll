@@ -36,7 +36,7 @@ import com.mehmtcan.brainscroll.ui.motion.LocalReduceMotion
 enum class SceneFill { Empty, Hidden, Open, Given, Clue, Black }
 
 /** A mark on a cell: a flag, a mine, a cross, a dot. */
-enum class SceneMark { None, Flag, Mine, Cross, Dot, Fill, Shade, Tree, Tent, Queen, Lamp, ArrowUp, ArrowRight, ArrowDown, ArrowLeft, ChevronUp, ChevronRight, ChevronDown, ChevronLeft, Node }
+enum class SceneMark { None, Flag, Mine, Cross, Dot, Fill, Shade, Tree, Tent, Queen, Lamp, ArrowUp, ArrowRight, ArrowDown, ArrowLeft, Lock, ChevronUp, ChevronRight, ChevronDown, ChevronLeft, Node }
 
 /** What a ring or a tint on cells means: [Target] is what the guide points at, [Evidence] the cells it rests on, the rest colour a whole line or group. */
 enum class SceneRole { Target, Evidence, Focus, Good, Bad, Present, Exact, Elsewhere, Absent }
@@ -587,6 +587,19 @@ private class SceneFrame(
                 drawLine(ink, Offset(center.x - r, center.y + r), Offset(center.x + r, center.y - r), 2.2f * 2f, StrokeCap.Round)
             }
             SceneMark.Dot -> drawCircle(colors.textSecondary.copy(alpha = fade), r * 0.35f, center)
+            // The same padlock and inner frame as a fixed letter of the real game.
+            SceneMark.Lock -> {
+                val w = cellSize.width
+                val ink = colors.textSecondary.copy(alpha = fade)
+                val frame = w * 0.07f
+                drawRoundRect(ink.copy(alpha = 0.55f * fade), Offset(o.x + frame, o.y + frame), Size(w - 2 * frame, cellSize.height - 2 * frame), CornerRadius(w * 0.12f), style = Stroke(w * 0.035f))
+                val bodyW = w * 0.2f
+                val bodyH = w * 0.15f
+                val left = o.x + w * 0.66f
+                val top = o.y + w * 0.2f
+                drawArc(ink, 180f, 180f, false, Offset(left + bodyW * 0.17f, top - bodyH * 0.55f), Size(bodyW * 0.66f, bodyH * 1.1f), style = Stroke(w * 0.03f))
+                drawRoundRect(ink, Offset(left, top), Size(bodyW, bodyH), CornerRadius(w * 0.03f))
+            }
             SceneMark.Fill -> drawRoundRect(focus.copy(alpha = 0.92f * fade), Offset(o.x + side * 0.1f, o.y + side * 0.1f), Size(cellSize.width - side * 0.2f, cellSize.height - side * 0.2f), corner)
             SceneMark.Shade -> drawRoundRect(colors.absentOn.copy(alpha = 0.92f * fade), Offset(o.x + side * 0.06f, o.y + side * 0.06f), Size(cellSize.width - side * 0.12f, cellSize.height - side * 0.12f), corner)
             SceneMark.Tree -> {

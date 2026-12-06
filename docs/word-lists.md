@@ -1,6 +1,6 @@
 # Kelime listesi kaynakları ve lisans araştırması
 
-Tarih: 2026-10-04 | Kapsam: Kelime bulmacası (5 harf) için TR ve EN listeleri
+Tarih: 2026-10-04 (ilk araştırma), son güncelleme 2026-12-03 | Kapsam: 5 harfli kelime listeleri, yedi dil (EN, TR, ES, FR, PT, DE, IT). İlk araştırma TR ve EN içindi; diğer diller aşağıda ayrı bölümde.
 Bu belge hukuki danışmanlık değildir. Aşağıdaki bilgiler 4 Ekim 2026'da yapılan web araştırmasına dayanır. **Doğrulandı** işaretli maddeler ilgili sayfadan okundu, **Doğrulanmadı** işaretliler okunamadı ya da kaynak belirsiz. Bir listeyi projeye almadan önce lisans dosyasını ve kaynağını yeniden kontrol et.
 
 ## Neye ihtiyacımız var
@@ -9,9 +9,10 @@ Bu belge hukuki danışmanlık değildir. Aşağıdaki bilgiler 4 Ekim 2026'da y
 |---|---|---|
 | **Geçerli tahmin sözlüğü** (5 harfli tüm geçerli kelimeler, çekimli biçimler dahil) | Oyuncunun yazdığı kelimenin geçerli olup olmadığını denetlemek | Uygulama içinde gömülü (derlenen pakete girer), repoda da görünür |
 | **Cevap havuzu (sonsuz akış)** | Yerelde üretilen oyunlar için cevap seçmek | Uygulama içinde gömülü, tanınan/yaygın kelimeler |
-| **Günlük bulmaca cevapları** | Günlük bulmaca | **Sunucuda gizli** (Supabase), repoya ve uygulamaya girmez |
 
-Önemli sonuç: Günlük cevapları sunucuda olduğu için **bu listelerin lisansı yalnızca ilk iki liste için kritik**. İkisi de uygulama paketine girdiği için lisansın **ikili (derlenmiş) dağıtıma izin vermesi** şart.
+Not: **günlük bulmaca kelime bulmacası değil**, Tek Çizgi'dir (çizgi çizme oyunu) ve hiç kelime kullanmaz. Bu yüzden sunucuda saklanan bir günlük cevap listesi yoktur ve yeni bir kelime dili eklenirken günlük bulmaca için cevap hazırlamak gerekmez.
+
+Önemli sonuç: iki liste de uygulama paketine girer, bu yüzden **lisansın ikili (derlenmiş) dağıtıma izin vermesi** şart.
 
 ## İngilizce
 
@@ -54,6 +55,27 @@ Türkçe tarafı İngilizceden çok daha belirsiz.
 - **Cevap havuzu:** Kendi derlememiz. Betik hunspell-tr'den 5 harfli kökleri çıkarır, Claude adayları sınıflandırır (yaygın/nadir/özel isim/uygunsuz/ek), Mehmetcan örneklem kontrolü yapar ve itirazları düzeltir.
 - **Kaynak belirsizliği kabul edildi:** hunspell-tr'nin hangi sözlüklerden türetildiği (TDK verisi olup olmadığı) doğrulanmayacak, hukuki kesinlik aranmıyor. Bu bilinçli bir risk kabulüdür. Risk istenirse sonradan B/C seçeneğine dönülerek ya da hunspell-tr deposuna kaynağı soran bir issue açılarak azaltılabilir.
 
+## Hangi oyun hangi listeyi kullanır (2026-12-03)
+
+| Oyun | Geçerli liste | Cevap havuzu |
+|---|---|---|
+| Kelime Bulmacası | Oyuncunun yazdığı tahmini denetler | Gizli kelimeyi seçer |
+| Harf Takası | Tahtadaki altı kelimenin hepsi geçerli listede olmalı | Çözüm kelimeleri buradan seçilir (tek çözüm denetimi de bu havuza göre) |
+| Kelime Merdiveni | Her dilin kendi merdiven listesi (`<dil>_ladder.txt`, sıklık süzgeçli) | Merdiven listesinde olan cevaplar uç olur |
+| Konu Grupları | Kullanmaz (kendi içerik kataloğu var) | Kullanmaz |
+
+Günlük bulmaca (Tek Çizgi) hiçbir listeyi kullanmaz.
+
+## Bilinen sorun: ara kelimelerin kalitesi (2026-12-03)
+
+Geçerli liste "tahmini kabul et" için yazıldı, yani geniş ve gürültülü. Kelime Merdiveni ara kelimeleri de bu listeden aldığı için oyuncunun tanımadığı kelimeler zincire girebiliyor. Ölçülen örnek (TR): `fosil` kelimesinin tek komşusu `fobil`; `fosil -> dilek` en kısa yolu 8 adım ve hepsi cevap havuzu dışı kelimelerden geçiyor: fosil, fobil, fobin, bobin, bibin, dibin, dilin, dilen, dilek.
+
+Şu an sıklık verisi (kelimenin ne kadar yaygın olduğu) yalnızca Almanca ve İtalyanca cevap havuzlarında kullanıldı (Leipzig haber derlemi, CC BY 4.0). TR, EN, ES, FR, PT cevap havuzları elle ya da boyut seviyesiyle süzüldü.
+
+**Aday çözümler (karar bekliyor):**
+- Ara kelimeleri de süzülmüş sıklık listesiyle sınırla: geçerli liste ∩ sıklıkta ilk N kelime. Kaynak adayları: Leipzig Corpora (CC BY 4.0, TR dahil), FrequencyWords (CC BY-SA 4.0, share-alike şartı yüzünden dikkat), wordfreq. Lisansı kullanmadan önce depodan yeniden kontrol et.
+- Üreteç yalnızca tanıdık kelimelerden geçen yolu olan çiftleri seçer, `par` bu yolun uzunluğu olur. Önce her dilde bağlı çift sayısı ölçülmeli (cevap havuzları küçük, çiftler az çıkabilir).
+
 ## Açık kararlar
 
 - **Veri dosyaları repoda mı olacak:** Public repoda tutmak şeffaf ama lisans yükümlülüklerini görünür kılar. Alternatif: dosyaları repoda tutmayıp derleme sırasında indiren bir betik kullanmak. Uygulama paketinin içindeki dağıtım yine lisansa tabidir.
@@ -81,3 +103,17 @@ Sources, all hunspell dictionaries used unmodified as the input of `tools/wordli
 Letter rules: accents are removed in the lists and on the keyboard; Spanish keeps `ñ` as a letter (an extra key on the second row).
 The daily puzzle is One Line and has no words; the server's per-language checks (results, boards) know a language from migration `20261201090000_spanish.sql`
 (it rewrites every check and function that named `('EN', 'TR')`); French and Portuguese came with `20261201100000_french_portuguese.sql` (same rewrite, then `('EN', 'TR', 'ES')` gets FR and PT); German and Italian came with `20261201110000_german_italian.sql` (same rewrite, no answers inserted). The next language is the same kind of file. German is plain A-Z (ä ö ü become a o u, ß becomes ss); the keyboard is QWERTZ.
+
+## Turkish ladder list (`tr_ladder.txt`, 2026-12-03)
+
+- File: `shared/src/commonMain/composeResources/files/words/tr_ladder.txt` (2,081 words, lowercase, `#` lines are comments). Only Kelime Merdiveni reads the ladder lists (`LADDER_LANGUAGES` in `WordListLoader.kt`, now all seven languages).
+- Source: the TDK dictionary headwords from the Kaggle dataset "tdk-turkish-words" (erogluegemen, labelled CC0). Generated by `tools/wordlists/build_tr_ladder.py <path to tdk_word_data_all.csv>`: five letters, Turkish alphabet only, proper nouns (`ozel_mi = 1`) dropped, and so is every word seen fewer than **5 times** in the Leipzig Turkish news corpora 2020 + 2022 (300K sentences each, CC BY 4.0, <https://wortschatz.uni-leipzig.de/>; only lowercase spellings are counted). This removes sürre, sütre, setre and similar words players do not know. Measured: 5,268 -> 2,081 words, 1,009 of them are answers (ladder ends); pairs per level Easy 929, Medium 3,334, Hard 8,058. **The CSV and the corpora is not in the repo**, only the derived list.
+- Licence caveat: the dictionary text belongs to TDK; the CC0 label on Kaggle may not match the real rights. We keep only a list of five-letter headwords (facts, no definitions). Recorded in THIRD_PARTY_NOTICES.md. If this ever becomes a problem, fall back to the hunspell valid list.
+- Result: obscure words are gone from the chains; answers without neighbours in this list are never picked by the generator. Trade-off: a common word that news rarely uses (serçe: 3 hits) is dropped too; lower the threshold in one argument if needed.
+
+## Ladder lists of the other six languages (`<lang>_ladder.txt`, 2026-12-03)
+
+- Files: `shared/src/commonMain/composeResources/files/words/{en,es,fr,pt,de,it}_ladder.txt`. Generated by `tools/wordlists/build_ladder.py <lang> 5 <corpus words files>`.
+- Rule: a word of the language's valid or answer list stays if its folded spelling occurs **at least 5 times** in two Leipzig news corpora together (300K sentences each, CC BY 4.0). Corpora used: en 2020+2023, es 2020+2022, fr 2020+2022, pt 2020+2022, de 2021+2022, it 2020+2022. Only lowercase tokens count (German: all tokens, since nouns are capitalised). The corpora are not in the repo.
+- Result (words / answers kept as ladder ends): en 2,687 / 1,563; es 2,565 / 851; fr 2,122 / 1,048; pt 2,460 / 1,058; de 2,485 / 845; it 2,209 / 1,269. Pt dropped from 18,215 words: most were rare inflected forms.
+- Known limit: frequent inflected forms stay (a lemma list would be needed to drop them), and a few rare words still pass at 5 (es `dista`, de `hurde`, pt `lanco`, it `pozza`). Raise the threshold per language if the device test shows too much noise.

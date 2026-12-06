@@ -34,8 +34,9 @@ export function synthVoice(out, lines, { voice = 'af_heart', speed = 1.28 } = {}
  * re-render never pays twice. ELEVENLABS_MOCK=1 makes silent stand-ins of a believable length to test timing without a key.
  * Only the text of the lines is sent to ElevenLabs.
  */
-export async function synthVoiceEleven(out, lines) {
-  const cfg = { voiceId: 'XrExE9yKIg1WjnnlVkGX', model: 'eleven_multilingual_v2', stability: 0.4, similarity: 0.75, style: 0.35, speed: 1.0, ...JSON.parse(fs.existsSync(path.join(here, 'eleven.json')) ? fs.readFileSync(path.join(here, 'eleven.json'), 'utf8') : '{}') };
+export async function synthVoiceEleven(out, lines, override = {}) {
+  // override: settings that replace eleven.json for this call only (the Gary story reels use the owner's own voice clone)
+  const cfg = { voiceId: 'XrExE9yKIg1WjnnlVkGX', model: 'eleven_multilingual_v2', stability: 0.4, similarity: 0.75, style: 0.35, speed: 1.0, ...JSON.parse(fs.existsSync(path.join(here, 'eleven.json')) ? fs.readFileSync(path.join(here, 'eleven.json'), 'utf8') : '{}'), ...override };
   const mock = process.env.ELEVENLABS_MOCK === '1';
   let key = process.env.ELEVENLABS_API_KEY;
   const keyFile = path.join(here, '.elevenlabs-key');
@@ -56,6 +57,7 @@ export async function synthVoiceEleven(out, lines) {
       const mp3 = path.join(cache, `${hash}.mp3`);
       if (!fs.existsSync(cached)) {
         if (!fs.existsSync(mp3)) {
+        if (process.env.ELEVENLABS_CACHE_ONLY === '1') throw new Error('CACHE_MISS (no ElevenLabs call): ' + text.slice(0, 60));
         const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${cfg.voiceId}?output_format=mp3_44100_128`, {
           method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, model_id: cfg.model, voice_settings: { stability: cfg.stability, similarity_boost: cfg.similarity, style: cfg.style, use_speaker_boost: true, speed: cfg.speed } }),
@@ -132,6 +134,7 @@ export async function renderVideo({ out, pageFile, init, total, mp4, stills = nu
       await page.evaluate((tt) => window.render(tt), t);
       await page.screenshot({ path: path.join(out, `still_${i}_${t.toFixed(2)}.png`) });
     }
+    { const un = await page.evaluate(() => [...(window.UNTR || [])]); if (un.length) console.log('UNTRANSLATED: ' + JSON.stringify(un)); }
     await browser.close();
     console.log('stills written to', out);
     return;
@@ -149,6 +152,7 @@ export async function renderVideo({ out, pageFile, init, total, mp4, stills = nu
     if (i % 120 === 0) console.log(`frame ${i}/${frames}`);
   }
   ff.stdin.end();
+  { const un = await page.evaluate(() => [...(window.UNTR || [])]); if (un.length) console.log('UNTRANSLATED: ' + JSON.stringify(un)); }
   const code = await done;
   await browser.close();
   console.log(`done in ${((Date.now() - t0) / 1000).toFixed(0)} s, ffmpeg exit ${code}: ${mp4}`);

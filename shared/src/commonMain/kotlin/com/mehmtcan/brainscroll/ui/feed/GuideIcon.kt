@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -76,12 +78,14 @@ fun GuideIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, quota: Q
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .size(18.dp)
+                    // A round dot for one or two digits; a longer number (100 and up) stretches it into a pill instead of being cut.
+                    .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
                     .background(if (left == 0) colors.bgRaised else colors.pendingFill, CircleShape)
+                    .padding(horizontal = 4.dp)
                     .testTag("guideBadge"),
                 contentAlignment = Alignment.Center,
             ) {
-                BasicText(left.toString(), style = BrainScrollTheme.typography.caption.copy(color = if (left == 0) colors.textSecondary else colors.pendingOn))
+                BasicText(if (left > 999) "999+" else left.toString(), maxLines = 1, softWrap = false, style = BrainScrollTheme.typography.caption.copy(color = if (left == 0) colors.textSecondary else colors.pendingOn))
             }
         }
     }

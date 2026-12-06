@@ -88,7 +88,16 @@ internal fun cardOf(kind: GameKind): HowToCardContent = when (kind) {
     GameKind.GreaterLess -> GreaterLessHowTo
     GameKind.Fences -> FencesHowTo
     GameKind.Mirror -> MirrorHowTo
+    GameKind.LetterSwap -> LetterSwapHowTo
+    GameKind.WordLadder -> WordLadderHowTo
     GameKind.OddOne -> OddOneHowTo
+    GameKind.AngleSense -> AngleSenseHowTo
+    GameKind.DotCount -> DotCountHowTo
+    GameKind.FillRatio -> FillRatioHowTo
+    GameKind.ExitPath -> ExitPathHowTo
+    GameKind.FindCountry -> FindCountryHowTo
+    GameKind.WhichCountry -> WhichCountryHowTo
+    GameKind.WordHunt -> WordHuntHowTo
     GameKind.CrossSum -> CrossSumHowTo
     GameKind.Line -> LineHowTo
 }

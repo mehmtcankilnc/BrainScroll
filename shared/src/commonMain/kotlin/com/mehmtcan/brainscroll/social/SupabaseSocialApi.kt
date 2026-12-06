@@ -5,6 +5,7 @@ import com.mehmtcan.brainscroll.game.GameKind
 import com.mehmtcan.brainscroll.game.wordle.Language
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import kotlinx.coroutines.CancellationException
@@ -78,6 +79,30 @@ class SupabaseSocialApi(private val client: SupabaseClient) : SocialApi {
 
     override suspend fun cancelRequest(username: String) {
         call("cancel_friend_request") { put("p_username", username) }
+    }
+
+    override suspend fun reportPlayer(username: String, reason: ReportReason, context: String?) {
+        try {
+            // An edge function: it saves the report as this player and mails support. Anything but a success is thrown by the library.
+            client.functions.invoke(function = "report-player", body = buildJsonObject {
+                put("username", username)
+                put("reason", if (reason == ReportReason.Cheat) "CHEAT" else "USERNAME")
+                if (context != null) put("context", context)
+            })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RestException) {
+            throw when (e.statusCode) {
+                401, 403 -> SocialException.NotMember()
+                404 -> SocialException.NotFound()
+                423 -> SocialException.TooNew()
+                429 -> SocialException.TooMany()
+                400 -> SocialException.IsSelf()
+                else -> SocialException.Unavailable()
+            }
+        } catch (e: Exception) {
+            throw SocialException.Offline()
+        }
     }
 
     /** Runs one function and returns what it answered (JSON text). [invalid] is what the code 22023 means here. */

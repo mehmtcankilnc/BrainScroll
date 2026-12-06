@@ -140,6 +140,8 @@ Mevcut kural: `feedback-new-game-checklist` hafıza dosyası (özeti):
 10. Süre sayfa süresi (`onShown/onHidden`), tahta bitince durur.
 11. Cihazda dene: hem Türkçe hem İngilizce, küçük ekranda da.
 
+Reel için her yeni oyunda ayrıca `docs/reels-uretim-rehberi.md` bölüm A uygulanır (Türkçe altyazı tablosu, EN/TR video, kapak, tracker).
+
 Bu listeye ek olarak her yeni oyunda: arama kelimeleri (`GameSearch.kt`), PNG üretimi (bölüm 7), `docs/oyun-reelleri-plan.md`'ye sahne, istatistik satırı, `docs/decisions.md`'ye karar notu, hafıza notu.
 
 ## 10. Açık işler

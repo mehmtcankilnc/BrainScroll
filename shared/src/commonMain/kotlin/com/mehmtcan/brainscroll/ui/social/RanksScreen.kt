@@ -49,7 +49,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextDecoration
-import brainscroll.shared.generated.resources.report_player
+import brainscroll.shared.generated.resources.a11y_report_player
 import brainscroll.shared.generated.resources.howto_done
 import brainscroll.shared.generated.resources.ranks_filters
 import com.mehmtcan.brainscroll.ui.components.ForwardChevron
@@ -77,7 +77,12 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import com.mehmtcan.brainscroll.ui.components.MoreButton
+import com.mehmtcan.brainscroll.ui.components.ReportDialog
+import com.mehmtcan.brainscroll.ui.components.reportable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -171,9 +176,11 @@ import brainscroll.shared.generated.resources.difficulty_easy
 import brainscroll.shared.generated.resources.difficulty_medium
 import brainscroll.shared.generated.resources.difficulty_hard
 import brainscroll.shared.generated.resources.ranks_caption_time
+import brainscroll.shared.generated.resources.ranks_caption_points
 import brainscroll.shared.generated.resources.ranks_caption_rounds
 import brainscroll.shared.generated.resources.ranks_caption_guesses
 import brainscroll.shared.generated.resources.ranks_caption_stars
+import brainscroll.shared.generated.resources.ranks_points
 import brainscroll.shared.generated.resources.ranks_rounds
 import com.mehmtcan.brainscroll.social.StreakKind
 import com.mehmtcan.brainscroll.social.StreakRow
@@ -210,7 +217,8 @@ fun RanksScreen(viewModel: SocialViewModel, signIn: RanksSignIn, modifier: Modif
         // The friends page leaves its section open; the tables start from the speed table again.
         if (ui.section == Section.Friends) viewModel.selectSection(Section.Speed)
     }
-    // The report link is outside the list, at the bottom of the page: a long table can never push it out of reach.
+    var reportTarget by remember { mutableStateOf<String?>(null) }
+    CompositionLocalProvider(LocalReportPlayer provides { reportTarget = it }) {
     Column(modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -228,7 +236,10 @@ fun RanksScreen(viewModel: SocialViewModel, signIn: RanksSignIn, modifier: Modif
             Section.Friends -> Unit
         }
     }
-    if (ui.section != Section.Friends) ReportPlayerLink()
+    }
+    }
+    reportTarget?.let { name ->
+        ReportDialog(name, onSend = { reason -> reportTarget = null; viewModel.report(name, reason) }, onCancel = { reportTarget = null })
     }
 }
 
@@ -240,6 +251,8 @@ fun FriendsScreen(viewModel: SocialViewModel, signIn: RanksSignIn, modifier: Mod
         viewModel.onShown()
         viewModel.selectSection(Section.Friends)
     }
+    var reportTarget by remember { mutableStateOf<String?>(null) }
+    CompositionLocalProvider(LocalReportPlayer provides { reportTarget = it }) {
     Column(modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -250,31 +263,15 @@ fun FriendsScreen(viewModel: SocialViewModel, signIn: RanksSignIn, modifier: Mod
         gateItems(ui, viewModel, signIn)
         friendsSection(ui, viewModel)
     }
-    if (ui.access == Access.Ready) ReportPlayerLink()
+    }
+    }
+    reportTarget?.let { name ->
+        ReportDialog(name, onSend = { reason -> reportTarget = null; viewModel.report(name, reason) }, onCancel = { reportTarget = null })
     }
 }
 
-/**
- * Other players see a username, so there is a plain way to report one that is not fine (App Store guideline 1.2): it opens a mail
- * to the support address, which the player can finish with the name. The server also refuses bad words when a name is chosen.
- */
-@Composable
-private fun ReportPlayerLink() {
-    val uri = LocalUriHandler.current
-    val colors = BrainScrollTheme.colors
-    val turkish = Locale.current.language == "tr"
-    BasicText(
-        text = stringResource(Res.string.report_player),
-        style = BrainScrollTheme.typography.caption.copy(color = colors.textSecondary, textAlign = TextAlign.Center, textDecoration = TextDecoration.Underline),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
-                uri.openUri("mailto:support@playbrainscroll.com?subject=" + if (turkish) "Oyuncu%20bildirimi" else "Player%20report")
-            }
-            .padding(horizontal = Spacing.lg, vertical = Spacing.md)
-            .testTag("reportPlayer"),
-    )
-}
+/** Asks to report a player by name; set by the screens that show other players, null where there is nothing to report. */
+private val LocalReportPlayer = compositionLocalOf<((String) -> Unit)?> { null }
 
 /** Who may do what: anonymous players only look, friends need a username. */
 private fun LazyListScope.gateItems(ui: SocialUiState, viewModel: SocialViewModel, signIn: RanksSignIn) {
@@ -329,6 +326,7 @@ private fun FilterPanel(ui: SocialUiState, viewModel: SocialViewModel) {
                 else when (ui.game.rankKind()) {
                     RankKind.Time -> Res.string.ranks_caption_time
                     RankKind.Rounds -> Res.string.ranks_caption_rounds
+                    RankKind.Points -> Res.string.ranks_caption_points
                     RankKind.Guesses -> Res.string.ranks_caption_guesses
                     RankKind.Stars -> Res.string.ranks_caption_stars
                 },
@@ -562,6 +560,7 @@ private fun LazyListScope.speedSection(ui: SocialUiState, viewModel: SocialViewM
             primary = when (ui.game.rankKind()) {
                 RankKind.Time -> formatDuration(row.durationMs)
                 RankKind.Rounds -> stringResource(Res.string.ranks_rounds, row.guesses)
+                RankKind.Points -> stringResource(Res.string.ranks_points, row.guesses)
                 RankKind.Guesses -> stringResource(Res.string.ranks_guesses, row.guesses)
                 RankKind.Stars -> ""
             },
@@ -667,6 +666,8 @@ private fun displayName(entry: BoardEntry) =
 
 @Composable
 private fun BoardLine(entry: BoardEntry) {
+    val report = LocalReportPlayer.current
+    val label = stringResource(Res.string.a11y_report_player, entry.name)
     RankRow(
         rank = entry.rank,
         name = entry.name,
@@ -676,6 +677,10 @@ private fun BoardLine(entry: BoardEntry) {
         secondary = entry.secondary,
         flame = entry.flame,
         stars = entry.stars,
+        // Only another player can be reported.
+        onReport = if (entry.isMe || report == null) null else ({ report(entry.name) }),
+        reportLabel = label,
+        reserveMore = report != null,
     )
 }
 
@@ -746,7 +751,7 @@ private fun LazyListScope.friendsSection(ui: SocialUiState, viewModel: SocialVie
     if (friends.outgoing.isNotEmpty()) {
         item { Heading(stringResource(Res.string.friends_sent)) }
         items(friends.outgoing) { name ->
-            PersonLine(name) { SmallAction(stringResource(Res.string.friends_cancel)) { viewModel.cancelRequest(name) } }
+            PersonLine(name, reportable = false) { SmallAction(stringResource(Res.string.friends_cancel)) { viewModel.cancelRequest(name) } }
         }
     }
 }
@@ -913,11 +918,14 @@ private const val COPIED_MILLIS = 3_000L
 
 /** One person: their avatar and name, and what can be done with them (a card, like a row of a leaderboard). */
 @Composable
-private fun PersonLine(name: String, actions: @Composable () -> Unit) {
+private fun PersonLine(name: String, reportable: Boolean = true, actions: @Composable () -> Unit) {
     val colors = BrainScrollTheme.colors
+    val report = LocalReportPlayer.current
+    val label = stringResource(Res.string.a11y_report_player, name)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (reportable && report != null) Modifier.reportable(label) { report(name) } else Modifier)
             .background(colors.bgSurface, Radius.control)
             .padding(horizontal = Spacing.md, vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
@@ -932,6 +940,7 @@ private fun PersonLine(name: String, actions: @Composable () -> Unit) {
             style = BrainScrollTheme.typography.body.copy(color = colors.textPrimary),
         )
         actions()
+        if (reportable && report != null) MoreButton(label, { report(name) })
     }
 }
 

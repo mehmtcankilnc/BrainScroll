@@ -76,6 +76,19 @@ import brainscroll.shared.generated.resources.guide_crosssum_both
 import brainscroll.shared.generated.resources.guide_crosssum_block
 import brainscroll.shared.generated.resources.guide_crosssum_clear
 import brainscroll.shared.generated.resources.guide_crosssum_last
+import brainscroll.shared.generated.resources.guide_letterswap_both
+import brainscroll.shared.generated.resources.guide_letterswap_finish
+import brainscroll.shared.generated.resources.guide_letterswap_one
+import brainscroll.shared.generated.resources.guide_exitpath_bar
+import brainscroll.shared.generated.resources.guide_whichcountry_answer
+import brainscroll.shared.generated.resources.guide_whichcountry_eliminate
+import brainscroll.shared.generated.resources.guide_exitpath_hole
+import brainscroll.shared.generated.resources.guide_exitpath_wall
+import brainscroll.shared.generated.resources.guide_wordhunt_next
+import brainscroll.shared.generated.resources.guide_wordhunt_only
+import brainscroll.shared.generated.resources.guide_wordhunt_start
+import brainscroll.shared.generated.resources.guide_wordladder_home
+import brainscroll.shared.generated.resources.guide_wordladder_step
 import brainscroll.shared.generated.resources.guide_mirror_empty
 import brainscroll.shared.generated.resources.guide_oddone_rule
 import brainscroll.shared.generated.resources.guide_mirror_paint
@@ -133,6 +146,7 @@ import brainscroll.shared.generated.resources.guide_sudoku_only_place
 import brainscroll.shared.generated.resources.guide_sudoku_solution
 import brainscroll.shared.generated.resources.guide_target_combine
 import brainscroll.shared.generated.resources.guide_target_stuck
+import brainscroll.shared.generated.resources.guide_next
 import brainscroll.shared.generated.resources.guide_restart
 import brainscroll.shared.generated.resources.guide_tubes_pour
 import brainscroll.shared.generated.resources.guide_tubes_stuck
@@ -223,6 +237,21 @@ fun guideText(step: GuideStep): String {
         GuideReason.LoneShade -> if (step.rule == 1) stringResource(Res.string.guide_lonenumber_shade_same) else stringResource(Res.string.guide_lonenumber_shade)
         GuideReason.LoneClear -> stringResource(Res.string.guide_lonenumber_clear)
         GuideReason.MirrorPaint -> stringResource(Res.string.guide_mirror_paint)
+        GuideReason.LetterSwapExchange -> stringResource(when (step.rule) {
+            2 -> Res.string.guide_letterswap_both
+            1 -> Res.string.guide_letterswap_finish
+            else -> Res.string.guide_letterswap_one
+        })
+        GuideReason.WordLadderStep -> stringResource(if (step.rule == 0) Res.string.guide_wordladder_home else Res.string.guide_wordladder_step, (step.cells.first() + 1), step.text, step.numbers.first())
+        GuideReason.ExitLeg -> stringResource(when (step.rule) {
+            2 -> Res.string.guide_exitpath_hole
+            1 -> Res.string.guide_exitpath_wall
+            else -> Res.string.guide_exitpath_bar
+        }, step.numbers.first())
+        GuideReason.WhichEliminate -> stringResource(Res.string.guide_whichcountry_eliminate, step.text)
+        GuideReason.WhichAnswer -> stringResource(Res.string.guide_whichcountry_answer, step.text)
+        GuideReason.WordHuntNext -> stringResource(Res.string.guide_wordhunt_next, step.numbers.first(), step.text)
+        GuideReason.WordHuntStart -> stringResource(if (step.rule == 0) Res.string.guide_wordhunt_only else Res.string.guide_wordhunt_start, step.numbers.first(), step.text)
         GuideReason.MirrorEmpty -> stringResource(Res.string.guide_mirror_empty)
         GuideReason.CrossDigit -> stringResource(
             when (step.rule) {
@@ -323,7 +352,7 @@ fun GuideStep.needsRestart(): Boolean = reason == GuideReason.TubesStuck || reas
  * cannot be finished from where it is, [onRestart] puts it back to its start so the guide can begin again.
  */
 @Composable
-fun GuideBanner(step: GuideStep, onClose: () -> Unit, modifier: Modifier = Modifier, onRestart: (() -> Unit)? = null) {
+fun GuideBanner(step: GuideStep, onClose: () -> Unit, modifier: Modifier = Modifier, onRestart: (() -> Unit)? = null, onNext: (() -> Unit)? = null) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
     Row(
@@ -347,6 +376,8 @@ fun GuideBanner(step: GuideStep, onClose: () -> Unit, modifier: Modifier = Modif
             if (onRestart != null && step.needsRestart()) {
                 AppTextButton(stringResource(Res.string.guide_restart), onRestart, Modifier.testTag("guideRestart"))
             }
+            // A guide that goes on step by step (exit path) offers the next step here, since the banner covers the guide button.
+            if (onNext != null) AppTextButton(stringResource(Res.string.guide_next), onNext, Modifier.testTag("guideNext"))
         }
         CloseButton(onClose, tag = "guideClose")
     }

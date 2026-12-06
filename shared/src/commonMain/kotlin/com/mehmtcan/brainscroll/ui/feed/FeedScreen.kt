@@ -252,7 +252,7 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
                 onHome = onHome,
                 onHowToPlay = { howTo = current.kind },
                 onStreak = { streakInfo = true },
-                onGuide = if (current.isFinished) null else ({ viewModel.requestGuide(page) }),
+                onGuide = if (current.isFinished || current.kind == GameKind.AngleSense || current.kind == GameKind.DotCount || current.kind == GameKind.FillRatio || current.kind == GameKind.FindCountry) null else ({ viewModel.requestGuide(page) }),
                 quota = quota,
                 position = stringResource(Res.string.feed_puzzle_number, page + 1),
             )
@@ -311,6 +311,8 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
                         onClose = viewModel::clearGuide,
                         modifier = Modifier.align(Alignment.TopCenter).graphicsLayer { this.alpha = alpha },
                         onRestart = restartOf(viewModel, current.kind)?.let { restart -> { restart(page) } },
+                        // The last stretch of an exit path box (the one that ends in the hole) has no next one.
+                        onNext = if ((step.reason == com.mehmtcan.brainscroll.game.guide.GuideReason.ExitLeg && step.rule != 2) || step.reason == com.mehmtcan.brainscroll.game.guide.GuideReason.WhichEliminate) ({ viewModel.requestGuide(page) }) else null,
                     )
                 }
             }

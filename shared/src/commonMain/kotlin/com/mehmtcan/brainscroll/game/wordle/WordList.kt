@@ -11,9 +11,18 @@ class WordList(
     val wordLength: Int,
     valid: Collection<String>,
     answers: Collection<String>,
+    /** The words of the word ladder when a language has a list of its own (dictionary headwords); empty: the ladder uses [valid]. */
+    ladder: Collection<String> = emptyList(),
 ) {
     val valid: Set<String> = normalize(valid)
     val answers: List<String> = normalize(answers).toList()
+    private val ladderWords: Set<String> = normalize(ladder)
+
+    /** The words a word ladder may run through and end in: its own list, or every valid word. */
+    val ladderNodes: Set<String> get() = ladderWords.ifEmpty { valid }
+
+    /** The common words the ladder starts and ends in: the answers that are on the ladder list. */
+    val ladderEnds: List<String> by lazy { this.answers.filter { it in ladderNodes } }
 
     init {
         require(this.answers.isNotEmpty()) { "answer pool must not be empty" }

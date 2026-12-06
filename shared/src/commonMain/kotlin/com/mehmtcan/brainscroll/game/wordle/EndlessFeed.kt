@@ -42,6 +42,34 @@ import com.mehmtcan.brainscroll.game.fences.FenceRound
 import com.mehmtcan.brainscroll.game.crosssum.CrossGenerator
 import com.mehmtcan.brainscroll.game.crosssum.CrossResult
 import com.mehmtcan.brainscroll.game.crosssum.CrossRound
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapGenerator
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapResult
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapRound
+import com.mehmtcan.brainscroll.game.anglesense.AngleGenerator
+import com.mehmtcan.brainscroll.game.anglesense.AngleResult
+import com.mehmtcan.brainscroll.game.anglesense.AngleRound
+import com.mehmtcan.brainscroll.game.dotcount.DotGenerator
+import com.mehmtcan.brainscroll.game.dotcount.DotResult
+import com.mehmtcan.brainscroll.game.dotcount.DotRound
+import com.mehmtcan.brainscroll.game.exitpath.ExitGenerator
+import com.mehmtcan.brainscroll.game.exitpath.ExitResult
+import com.mehmtcan.brainscroll.game.exitpath.ExitRound
+import com.mehmtcan.brainscroll.game.findcountry.FindGenerator
+import com.mehmtcan.brainscroll.game.findcountry.FindResult
+import com.mehmtcan.brainscroll.game.findcountry.FindRound
+import com.mehmtcan.brainscroll.game.whichcountry.WhichGenerator
+import com.mehmtcan.brainscroll.game.whichcountry.WhichResult
+import com.mehmtcan.brainscroll.game.whichcountry.WhichRound
+import com.mehmtcan.brainscroll.game.map.WorldMap
+import com.mehmtcan.brainscroll.game.fillratio.FillGenerator
+import com.mehmtcan.brainscroll.game.fillratio.FillResult
+import com.mehmtcan.brainscroll.game.fillratio.FillRound
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderGenerator
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderResult
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderRound
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntGenerator
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntResult
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntRound
 import com.mehmtcan.brainscroll.game.mirror.MirrorGenerator
 import com.mehmtcan.brainscroll.game.mirror.MirrorResult
 import com.mehmtcan.brainscroll.game.mirror.MirrorRound
@@ -174,6 +202,8 @@ class EndlessFeed(
      * caller (see [takePlans], [build] and [fill]), on another thread if it likes. When false (the default) the board is made on the spot.
      */
     private val buildInBackground: Boolean = false,
+    /** The countries of the map games (find the country); empty where no such game is in the feed. */
+    private val worldMap: WorldMap = WorldMap.Empty,
 ) {
     /** Every game this feed can show, in order. [games] is the part of it the player switched on. */
     private val allGames: List<GameKind> = games
@@ -246,6 +276,15 @@ class EndlessFeed(
                 GameKind.OddOne -> OddRound.restore(rounds.size, stored, now)
                 GameKind.ColorSeq -> ColorSeqRound.restore(rounds.size, stored, now)
                 GameKind.CubeFold -> CubeFoldRound.restore(rounds.size, stored, now)
+                GameKind.LetterSwap -> LetterSwapRound.restore(rounds.size, stored, now)
+                GameKind.WordLadder -> WordLadderRound.restore(rounds.size, stored, wordLists[stored.language], now)
+                GameKind.AngleSense -> AngleRound.restore(rounds.size, stored, now)
+                GameKind.DotCount -> DotRound.restore(rounds.size, stored, now)
+                GameKind.FillRatio -> FillRound.restore(rounds.size, stored, now)
+                GameKind.WordHunt -> WordHuntRound.restore(rounds.size, stored, now)
+                GameKind.ExitPath -> ExitRound.restore(rounds.size, stored, now)
+                GameKind.FindCountry -> FindRound.restore(rounds.size, stored, worldMap, now)
+                GameKind.WhichCountry -> WhichRound.restore(rounds.size, stored, worldMap, now)
                 GameKind.CrossSum -> CrossRound.restore(rounds.size, stored, now)
                 GameKind.Line -> LineRound.restore(rounds.size, stored, now)
             }
@@ -334,6 +373,9 @@ class EndlessFeed(
             val round = rounds[i]
             if (round is WordleRound && round.isUntouched && !round.assisted && round.language !in next) rounds[i] = newRound(i, GameKind.Word)
             if (round is TopicGroupsRound && round.isUntouched && !round.assisted && round.language !in next) rounds[i] = newRound(i, GameKind.TopicGroups)
+            if (round is LetterSwapRound && round.isUntouched && !round.assisted && round.language !in next) rounds[i] = newRound(i, GameKind.LetterSwap)
+            if (round is WordLadderRound && round.isUntouched && !round.assisted && round.language !in next) rounds[i] = newRound(i, GameKind.WordLadder)
+            if (round is WordHuntRound && round.isUntouched && !round.assisted && round.language !in next) rounds[i] = newRound(i, GameKind.WordHunt)
             // A page that is still being made was planned in a language that is now off.
             if (round is PendingRound && round.plan.wordLanguage != null && round.plan.wordLanguage !in next) rounds[i] = newRound(i, round.kind)
         }
@@ -755,6 +797,215 @@ class EndlessFeed(
         return round.restart().also { if (it) persist(round) }
     }
 
+    // --- Letter swap actions (ignored on a page of another game) ---
+
+    /** Swaps the letters of the cells [a] and [b] of the letter swap board of page [index]. */
+    fun swapLetters(index: Int, a: Int, b: Int): LetterSwapResult {
+        val round = rounds[index] as? LetterSwapRound ?: return LetterSwapResult.Ignored
+        val result = round.swap(a, b)
+        if (result != LetterSwapResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Takes back the last swap of page [index]. Returns false when there was none. */
+    fun undoLetterSwap(index: Int): Boolean {
+        val round = rounds[index] as? LetterSwapRound ?: return false
+        return round.undo().also { if (it) persist(round) }
+    }
+
+    /** Puts the letters of page [index] back as they were at the start. Returns false when nothing was moved. */
+    fun restartLetterSwap(index: Int): Boolean {
+        val round = rounds[index] as? LetterSwapRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    // --- Word ladder actions (ignored on a page of another game) ---
+
+    /** The player of the word ladder of page [index] typed [word] as the next word. */
+    fun submitLadderWord(index: Int, word: String): WordLadderResult {
+        val round = rounds[index] as? WordLadderRound ?: return WordLadderResult.Ignored
+        val result = round.submit(word)
+        if (result == WordLadderResult.Moved || result == WordLadderResult.Solved) afterMove(index, round)
+        return result
+    }
+
+    /** Takes back the last step of page [index]. Returns false when there was none. */
+    fun undoWordLadder(index: Int): Boolean {
+        val round = rounds[index] as? WordLadderRound ?: return false
+        return round.undo().also { if (it) persist(round) }
+    }
+
+    /** Goes back to the start word on page [index]. Returns false when nothing was done. */
+    fun restartWordLadder(index: Int): Boolean {
+        val round = rounds[index] as? WordLadderRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    // --- Angle sense actions (ignored on a page of another game) ---
+
+    /** The angle sense run of page [index] is started: the first target is shown. Returns false if it was started already. */
+    fun startAngle(index: Int): Boolean {
+        val round = rounds[index] as? AngleRound ?: return false
+        return round.start().also { if (it) persist(round) }
+    }
+
+    /** The angle sense run of page [index] is started over with other angles. Returns false if there was nothing to start over. */
+    fun restartAngle(index: Int): Boolean {
+        val round = rounds[index] as? AngleRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    /** Scores the guess of [degrees] of the angle sense run of page [index]. */
+    fun submitAngle(index: Int, degrees: Int): AngleResult {
+        val round = rounds[index] as? AngleRound ?: return AngleResult.Ignored
+        val result = round.submit(degrees)
+        if (result != AngleResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Brings the next angle of the run of page [index]. Returns false if no guess is waiting. */
+    fun nextAngle(index: Int): Boolean {
+        val round = rounds[index] as? AngleRound ?: return false
+        return round.next().also { if (it) persist(round) }
+    }
+
+    // --- Dot count actions (ignored on a page of another game) ---
+
+    /** The dot count run of page [index] is started: the first picture is shown. Returns false if it was started already. */
+    fun startDots(index: Int): Boolean {
+        val round = rounds[index] as? DotRound ?: return false
+        return round.start().also { if (it) persist(round) }
+    }
+
+    /** The dot count run of page [index] is started over with other pictures. Returns false if there was nothing to start over. */
+    fun restartDots(index: Int): Boolean {
+        val round = rounds[index] as? DotRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    /** Scores the guess of [number] dots of the dot count run of page [index]. */
+    fun submitDots(index: Int, number: Int): DotResult {
+        val round = rounds[index] as? DotRound ?: return DotResult.Ignored
+        val result = round.submit(number)
+        if (result != DotResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Brings the next picture of the run of page [index]. Returns false if no guess is waiting. */
+    fun nextDots(index: Int): Boolean {
+        val round = rounds[index] as? DotRound ?: return false
+        return round.next().also { if (it) persist(round) }
+    }
+
+    // --- Word hunt actions (ignored on a page of another game) ---
+
+    /** The player drew [cells] on the word hunt of page [index]. */
+    fun submitHuntPath(index: Int, cells: List<Int>): WordHuntResult {
+        val round = rounds[index] as? WordHuntRound ?: return WordHuntResult.Ignored
+        val result = round.submit(cells)
+        if (result != WordHuntResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** The page shows [cells] as the path being drawn (not sent yet): a hint will name the next letter of it. */
+    fun selectHuntPath(index: Int, cells: List<Int>) {
+        (rounds[index] as? WordHuntRound)?.select(cells)
+    }
+
+    /** Takes the found words of page [index] back. Returns false when there was nothing. */
+    fun restartHunt(index: Int): Boolean {
+        val round = rounds[index] as? WordHuntRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    // --- Fill ratio actions (ignored on a page of another game) ---
+
+    /** The fill ratio run of page [index] is started over with other pictures. Returns false if there was nothing to start over. */
+    fun restartFill(index: Int): Boolean {
+        val round = rounds[index] as? FillRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    /** Scores the guess of [percent] of the fill ratio run of page [index]. */
+    fun submitFill(index: Int, percent: Int): FillResult {
+        val round = rounds[index] as? FillRound ?: return FillResult.Ignored
+        val result = round.submit(percent)
+        if (result != FillResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Brings the next picture of the run of page [index]. Returns false if no guess is waiting. */
+    fun nextFill(index: Int): Boolean {
+        val round = rounds[index] as? FillRound ?: return false
+        return round.next().also { if (it) persist(round) }
+    }
+
+    // --- Exit path actions (ignored on a page of another game) ---
+
+    /** The exit path run of page [index] is started over with other boxes. Returns false if there was nothing to start over. */
+    fun restartExit(index: Int): Boolean {
+        val round = rounds[index] as? ExitRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    /** Answers the box of the exit path run of page [index] with the hole [pick]. */
+    fun submitExit(index: Int, pick: Int): ExitResult {
+        val round = rounds[index] as? ExitRound ?: return ExitResult.Ignored
+        val result = round.submit(pick)
+        if (result != ExitResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Brings the next box of the run of page [index]. Returns false if no answer is waiting. */
+    fun nextExit(index: Int): Boolean {
+        val round = rounds[index] as? ExitRound ?: return false
+        return round.next().also { if (it) persist(round) }
+    }
+
+    // --- Find the country actions (ignored on a page of another game) ---
+
+    /** The find the country run of page [index] is started over with other questions. Returns false if there was nothing to start over. */
+    fun restartFind(index: Int): Boolean {
+        val round = rounds[index] as? FindRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    /** Answers the question of the find the country run of page [index] with the country [pick] (an id from the map, or the sea). */
+    fun submitFind(index: Int, pick: String): FindResult {
+        val round = rounds[index] as? FindRound ?: return FindResult.Ignored
+        val result = round.submit(pick)
+        if (result != FindResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Brings the next question of the run of page [index]. Returns false if no answer is waiting. */
+    fun nextFind(index: Int): Boolean {
+        val round = rounds[index] as? FindRound ?: return false
+        return round.next().also { if (it) persist(round) }
+    }
+
+    // --- Which country actions (ignored on a page of another game) ---
+
+    /** The which country run of page [index] is started over with other questions. Returns false if there was nothing to start over. */
+    fun restartWhich(index: Int): Boolean {
+        val round = rounds[index] as? WhichRound ?: return false
+        return round.restart().also { if (it) persist(round) }
+    }
+
+    /** Answers the question of the which country run of page [index] with the country [pick] (the id of one of the four). */
+    fun submitWhich(index: Int, pick: String): WhichResult {
+        val round = rounds[index] as? WhichRound ?: return WhichResult.Ignored
+        val result = round.submit(pick)
+        if (result != WhichResult.Ignored) afterMove(index, round)
+        return result
+    }
+
+    /** Brings the next question of the run of page [index]. Returns false if no answer is waiting. */
+    fun nextWhich(index: Int): Boolean {
+        val round = rounds[index] as? WhichRound ?: return false
+        return round.next().also { if (it) persist(round) }
+    }
+
     // --- Odd one out actions (ignored on a page of another game) ---
 
     /** Picks the number at [pick] of the question of the odd one out run on page [index]. */
@@ -1024,10 +1275,14 @@ class EndlessFeed(
      */
     fun markGuided(index: Int) {
         val round = rounds.getOrNull(index) ?: return
-        if (round is PendingRound || round.isFinished || round.assisted) return
-        round.markAssisted()
+        if (round is PendingRound || round.isFinished) return
+        round.onGuideGiven()
+        if (!round.assisted) round.markAssisted()
         store.saveProgress(stored(round))
     }
+
+    /** True if the guide of page [index] goes on to a next step each time it is asked (see [FeedRound.guideAdvances]). */
+    fun guideAdvances(index: Int): Boolean = rounds.getOrNull(index)?.guideAdvances == true
 
     /** The page [index] is on the screen now: the page that was on show before it is left, and the clock of a timed game starts. */
     fun pageShown(index: Int) {
@@ -1085,7 +1340,22 @@ class EndlessFeed(
                 val wordLanguage = wordLanguages.random(random)
                 PagePlan(index, newId(), kind, 0, level, language, wordLanguage, nextAnswer(wordLists.getValue(wordLanguage)))
             }
-            GameKind.TopicGroups -> {
+            GameKind.WordHunt -> {
+                // The topic of a hunt is not one of the last few: with a short list of topics a plain draw repeats them too often.
+                val wordLanguage = wordLanguages.random(random)
+                val made = rounds.filterIsInstance<WordHuntRound>().map { it.language to it.topic }
+                // Pages still being made count too: they are the newest ones.
+                val waiting = rounds.filterIsInstance<PendingRound>().map { it.plan }.filter { it.kind == GameKind.WordHunt }
+                    .map { it.wordLanguage!! to WordHuntGenerator.topicOf(it.seed, it.wordLanguage, it.level) }
+                val recent = (made + waiting).takeLast(RECENT_TOPICS).toSet()
+                var seed = random.nextInt()
+                for (attempt in 0 until 40) {
+                    if ((wordLanguage to WordHuntGenerator.topicOf(seed, wordLanguage, level)) !in recent) break
+                    seed = random.nextInt()
+                }
+                PagePlan(index, newId(), kind, seed, level, language, wordLanguage, null)
+            }
+            GameKind.TopicGroups, GameKind.LetterSwap, GameKind.WordLadder -> {
                 val seed = random.nextInt()
                 PagePlan(index, newId(), kind, seed, level, language, wordLanguages.random(random), null)
             }
@@ -1157,6 +1427,15 @@ class EndlessFeed(
             GameKind.OddOne -> OddGenerator.generate(p.seed, level).let { OddRound(index, p.id, it, language, now) }
             GameKind.ColorSeq -> ColorSeqGenerator.generate(p.seed, level).let { ColorSeqRound(index, p.id, it, language, now) }
             GameKind.CubeFold -> CubeFoldGenerator.generate(p.seed, level).let { CubeFoldRound(index, p.id, it, language, now) }
+            GameKind.LetterSwap -> LetterSwapGenerator.generate(p.seed, wordLists.getValue(p.wordLanguage!!), level).let { LetterSwapRound(index, p.id, it, p.wordLanguage!!, now) }
+            GameKind.WordLadder -> wordLists.getValue(p.wordLanguage!!).let { list -> WordLadderGenerator.generate(p.seed, list, level).let { WordLadderRound(index, p.id, it, p.wordLanguage!!, list, now) } }
+            GameKind.AngleSense -> AngleGenerator.generate(p.seed, level).let { AngleRound(index, p.id, it, language, now) }
+            GameKind.DotCount -> DotGenerator.generate(p.seed, level).let { DotRound(index, p.id, it, language, now) }
+            GameKind.FillRatio -> FillGenerator.generate(p.seed, level).let { FillRound(index, p.id, it, language, now) }
+            GameKind.WordHunt -> WordHuntGenerator.generate(p.seed, p.wordLanguage!!, level).let { WordHuntRound(index, p.id, it, p.wordLanguage!!, now) }
+            GameKind.ExitPath -> ExitGenerator.generate(p.seed, level).let { ExitRound(index, p.id, it, language, now) }
+            GameKind.FindCountry -> FindGenerator.generate(p.seed, level, worldMap).let { FindRound(index, p.id, it, language, now) }
+            GameKind.WhichCountry -> WhichGenerator.generate(p.seed, level, worldMap).let { WhichRound(index, p.id, it, language, now) }
             GameKind.CrossSum -> CrossGenerator.generate(p.seed, level).let { CrossRound(index, p.id, it, language, now) }
             GameKind.GreaterLess -> GlGenerator.generate(p.seed, level).let { GlRound(index, p.id, it, language, now) }
             GameKind.Lamps -> LampGenerator.generate(p.seed, level).let { LampRound(index, p.id, it, language, now) }
@@ -1185,3 +1464,5 @@ class EndlessFeed(
     }
 }
 
+/** How many of the latest word hunts a new one must differ from in topic. */
+private const val RECENT_TOPICS = 6

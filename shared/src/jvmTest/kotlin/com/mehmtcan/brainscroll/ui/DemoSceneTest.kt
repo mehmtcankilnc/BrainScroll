@@ -42,7 +42,7 @@ class DemoSceneTest {
         "mines_start" to MinesStartScene,
     )
 
-    private val scenes: List<Pair<String, DemoScene>> get() = own + com.mehmtcan.brainscroll.ui.howto.DeductionScenes + com.mehmtcan.brainscroll.ui.howto.SearchScenes + com.mehmtcan.brainscroll.ui.howto.RestScenes + com.mehmtcan.brainscroll.ui.howto.MirrorScenes + com.mehmtcan.brainscroll.ui.howto.OddOneScenes + com.mehmtcan.brainscroll.ui.howto.CrossSumScenes
+    private val scenes: List<Pair<String, DemoScene>> get() = own + com.mehmtcan.brainscroll.ui.howto.DeductionScenes + com.mehmtcan.brainscroll.ui.howto.SearchScenes + com.mehmtcan.brainscroll.ui.howto.RestScenes + com.mehmtcan.brainscroll.ui.howto.MirrorScenes + com.mehmtcan.brainscroll.ui.howto.LetterSwapScenes + com.mehmtcan.brainscroll.ui.howto.WordLadderScenes + com.mehmtcan.brainscroll.ui.howto.OddOneScenes + com.mehmtcan.brainscroll.ui.howto.CrossSumScenes
 
     @Test
     fun everySceneHasSomethingToShow() {

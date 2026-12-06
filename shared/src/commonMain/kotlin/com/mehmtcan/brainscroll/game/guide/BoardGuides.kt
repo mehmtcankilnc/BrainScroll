@@ -42,6 +42,13 @@ import com.mehmtcan.brainscroll.game.lonenumber.LoneMark
 import com.mehmtcan.brainscroll.game.crosssum.CrossSolver
 import com.mehmtcan.brainscroll.game.crosssum.CrossState
 import com.mehmtcan.brainscroll.game.crosssum.CrossStatus
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapGrid
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapSolver
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapState
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapStatus
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderGraph
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderState
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderStatus
 import com.mehmtcan.brainscroll.game.mirror.MirrorState
 import com.mehmtcan.brainscroll.game.mirror.MirrorStatus
 import com.mehmtcan.brainscroll.game.oddone.OddState
@@ -988,5 +995,36 @@ object CubeGuide {
         if (wrong < 0) return null
         val reason = if (question.whys[wrong] == CubeWhy.Opposite) GuideReason.CubeOpposite else GuideReason.CubeMirror
         return GuideStep(reason, listOf(wrong), evidence = question.evidence(wrong).map { it + NET_BASE })
+    }
+}
+
+/**
+ * The guide of letter swap: a swap that makes the board need one swap fewer (see [LetterSwapSolver.hint]), the one that puts both letters home
+ * first, then the one that finishes a word. [GuideStep.cells] are the two cells, [GuideStep.evidence] the letters of the words of the target
+ * cell that are already right, [GuideStep.rule] how good the swap is (2 both letters home, 1 it finishes a word, 0 one letter home).
+ */
+object LetterSwapGuide {
+    fun step(state: LetterSwapState): GuideStep? {
+        if (state.status != LetterSwapStatus.Playing) return null
+        val letters = state.letters.toCharArray()
+        val solution = state.puzzle.solutionBoard
+        val swap = LetterSwapSolver.hint(letters, solution) ?: return null
+        val evidence = LetterSwapGrid.wordsOf(swap.to).flatMap { LetterSwapGrid.words[it] }.distinct()
+            .filter { it != swap.from && it != swap.to && letters[it] == solution[it] }
+        val rule = if (swap.bothHome) 2 else if (swap.finishesWord) 1 else 0
+        return GuideStep(GuideReason.LetterSwapExchange, listOf(swap.from, swap.to), evidence = evidence, rule = rule)
+    }
+}
+
+/** The guide of the word ladder: the next word of a shortest chain from the word the player stands on to the target. */
+object WordLadderGuide {
+    fun step(state: WordLadderState, graph: WordLadderGraph): GuideStep? {
+        if (state.status != WordLadderStatus.Playing) return null
+        val path = graph.path(state.current, state.puzzle.target) ?: return null
+        if (path.size < 2) return null
+        val next = path[1]
+        val place = state.current.indices.first { state.current[it] != next[it] }
+        val rule = if (next[place] == state.puzzle.target[place]) 0 else 1
+        return GuideStep(GuideReason.WordLadderStep, listOf(place), numbers = listOf(path.size - 1), text = next[place].toString(), rule = rule)
     }
 }

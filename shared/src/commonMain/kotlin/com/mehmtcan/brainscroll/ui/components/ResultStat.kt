@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.mehmtcan.brainscroll.ui.theme.BrainScrollTheme
 
@@ -26,20 +27,21 @@ class ResultStatData(val value: String, val label: String, val color: Color)
 fun ResultStats(summary: String, stats: List<ResultStatData>, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = summary },
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xl),
+        horizontalArrangement = Arrangement.spacedBy(if (stats.size >= 3) Spacing.lg else Spacing.xl),
     ) {
         // A lone number needs no word under it: "00:12" says it is a time, and the card is shorter for it.
-        stats.forEach { ResultStat(it.value, if (stats.size == 1) null else it.label, it.color) }
+        // Three numbers are a little smaller so "01:29" never breaks into two lines.
+        stats.forEach { ResultStat(it.value, if (stats.size == 1) null else it.label, it.color, size = if (stats.size >= 3) 32.sp else 40.sp) }
     }
 }
 
 /** One number of a result card: big and colored, with its small label under it ("12" / "moves"). */
 @Composable
-fun ResultStat(value: String, label: String?, color: Color, modifier: Modifier = Modifier) {
+fun ResultStat(value: String, label: String?, color: Color, modifier: Modifier = Modifier, size: TextUnit = 40.sp) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        BasicText(value, style = type.display.copy(color = color, fontSize = 40.sp, fontWeight = FontWeight.Bold))
+        BasicText(value, softWrap = false, maxLines = 1, style = type.display.copy(color = color, fontSize = size, fontWeight = FontWeight.Bold))
         if (label != null) BasicText(label, style = type.caption.copy(color = colors.textSecondary))
     }
 }

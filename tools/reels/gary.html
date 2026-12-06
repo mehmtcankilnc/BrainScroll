@@ -1,0 +1,238 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Nunito'; font-weight: 400; src: url('../../shared/src/commonMain/composeResources/font/nunito_regular.ttf'); }
+  @font-face { font-family: 'Nunito'; font-weight: 700; src: url('../../shared/src/commonMain/composeResources/font/nunito_bold.ttf'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; background: #14141C; overflow: hidden; font-family: 'Nunito', sans-serif; color: #F5F5F5; }
+  .abs { position: absolute; }
+  svg text { font-family: 'Nunito', sans-serif; }
+  #scene { left: 0; top: 0; width: 1080px; height: 1920px; }
+  #game { left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; }
+  #pip { width: 200px; height: 200px; opacity: 0; }
+  #cap { left: 40px; top: 236px; width: 1000px; height: 172px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 74px; line-height: 86px; letter-spacing: -1px; opacity: 0; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 12px #1B1B22; }
+  #cap .y { color: #FFC93C; } #cap .g { color: #7ED957; } #cap .r { color: #FF5A5A; }
+  #end { left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; background: #14141C; }
+  #mascot { left: 350px; top: 470px; width: 380px; height: 380px; }
+  #endName { left: 0; top: 900px; width: 1080px; text-align: center; font-weight: 700; font-size: 104px; letter-spacing: -2px; }
+  #endTag { left: 0; top: 1030px; width: 1080px; text-align: center; font-weight: 400; font-size: 42px; color: #8C8C8C; }
+  #endPill { left: 50%; transform: translateX(-50%); top: 1180px; height: 90px; padding: 0 48px; border-radius: 999px; background: #232330; color: #7ED957; font-weight: 700; font-size: 40px; white-space: nowrap; display: flex; align-items: center; }
+</style></head>
+<body>
+<svg id="scene" class="abs" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+<img id="game" class="abs">
+<svg id="pip" class="abs" viewBox="0 0 250 250"></svg>
+<div id="cap" class="abs"></div>
+<div id="end" class="abs"><div id="mascot" class="abs"></div><div id="endName" class="abs">BrainScroll</div><div id="endTag" class="abs"></div><div id="endPill" class="abs"></div></div>
+<script>
+const INK = '#2B2B2B', SKIN = '#F2C9A0', HAIR = '#5A3A22', CARD = '#F2B632';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+let TL, MASCOT_URI;
+
+// ---------- Gary (the character sheet of the chat: flat colour, thick dark outline) ----------
+const EXPR = {
+  deadpan: { r: 11, pr: 4.5, brow: 'flat', mouth: 'flat' },
+  shock: { r: 13, pr: 2.8, brow: 'arch', mouth: 'o', sweat: true },
+  focus: { r: 11, pr: 4.5, pdy: 5, brow: 'furrow', mouth: 'small' },
+  smug: { r: 11, pr: 4.5, pdy: 3, lid: true, brow: 'smug', mouth: 'smirk' },
+  grimace: { r: 11, pr: 4, pdx: -3, brow: 'furrow', mouth: 'wavy' },
+  eureka: { r: 13, pr: 4, brow: 'arch', mouth: 'grin' },
+};
+const BROWS = { flat: 'M-28 102 L-9 102 M9 102 L28 102', arch: 'M-30 98 Q-19 84 -7 93 M7 93 Q19 84 30 98', furrow: 'M-28 97 L-9 104 M9 104 L28 97', smug: 'M-28 102 L-9 102 M9 99 Q18 88 28 94' };
+function mouth(m) {
+  const s = `stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none"`;
+  if (m === 'flat') return `<path d="M-12 152 L12 152" ${s}/>`;
+  if (m === 'small') return `<path d="M-8 152 Q0 148 8 152" ${s}/>`;
+  if (m === 'smirk') return `<path d="M-14 147 Q2 160 18 144" ${s}/>`;
+  if (m === 'wavy') return `<path d="M-14 153 Q-7 146 0 153 Q7 160 14 153" ${s}/>`;
+  if (m === 'o') return `<ellipse cx="0" cy="154" rx="9" ry="12" fill="#7A2E2E" stroke="${INK}" stroke-width="3.5"/>`;
+  if (m === 'grin') return `<path d="M-17 146 Q0 172 17 146Z" fill="#7A2E2E" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  return '';
+}
+function eyes(e, blink) {
+  let s = '';
+  for (const sx of [-1, 1]) {
+    const cx = 17 * sx, cy = 119;
+    s += `<circle cx="${cx}" cy="${cy}" r="${e.r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${cx + (e.pdx || 0)}" cy="${cy + (e.pdy || 0)}" r="${e.pr}" fill="${INK}"/>`;
+    if (e.lid) s += `<path d="M${cx - e.r} ${cy} A${e.r} ${e.r} 0 0 1 ${cx + e.r} ${cy}Z" fill="${SKIN}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    if (blink) s += `<circle cx="${cx}" cy="${cy}" r="${e.r + 1.5}" fill="${SKIN}"/><path d="M${cx - e.r} ${cy + 2} Q${cx} ${cy + 6} ${cx + e.r} ${cy + 2}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+function hand(x, y) { return `<circle cx="${x}" cy="${y}" r="9.5" fill="${SKIN}" stroke="${INK}" stroke-width="3.5"/>`; }
+function screenNoSignal(batt) {
+  const low = batt <= 12;
+  return `<text x="0" y="-12" text-anchor="middle" font-size="13" font-weight="700" fill="${low ? '#FF5A5A' : '#F5F5F5'}">${batt}%</text>`
+    + [6, 10, 14, 18].map((h, i) => `<rect x="${-14 + i * 7.5}" y="${20 - h}" width="5" height="${h}" fill="#6B7790"/>`).join('')
+    + `<path d="M-17 22 L17 -2" stroke="#FF5A5A" stroke-width="3.2" stroke-linecap="round"/>`;
+}
+function screenHome(press) {
+  const s = 1 - 0.12 * press;
+  return `<g transform="translate(0,2) scale(${s})"><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#1E1E2A"/><image href="${MASCOT_URI}" x="-14" y="-14" width="28" height="28"/></g>`
+    + `<g opacity=".8">${[3, 5, 7, 9].map((h, i) => `<rect x="${-21 + i * 3.4}" y="${-23 - h * 0.3}" width="2.2" height="${h * 0.6 + 1}" fill="#6B7790"/>`).join('')}<path d="M-22 -19 L-9 -25" stroke="#FF5A5A" stroke-width="1.4"/></g>`;
+}
+/** Gary, bust. o: { expr, blink, phone: { k (0 raised .. 1 in front), batt, press, hidden }, finger, t } in sheet units (the caller places and scales it) */
+function gary(o) {
+  const e = EXPR[o.expr], t = o.t || 0;
+  let s = `<g transform="rotate(${Math.sin(t * 1.7) * 1.2} 0 210)">`;
+  s += `<path d="M-66 272 Q-66 200 -30 184 L30 184 Q66 200 66 272Z" fill="${CARD}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<rect x="-12" y="165" width="24" height="22" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-15 186 L0 222 L15 186Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="246" r="4" fill="#B9801A"/><circle cx="0" cy="262" r="4" fill="#B9801A"/>`;
+  s += `<circle cx="-46" cy="124" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="4"/><circle cx="46" cy="124" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>`;
+  s += `<ellipse cx="0" cy="118" rx="46" ry="52" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-45 104 Q-42 60 0 60 Q42 60 45 104 Q24 84 0 92 Q-24 84 -45 104Z" fill="${HAIR}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-4 62 Q-2 44 12 40" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  s += eyes(e, o.blink);
+  s += `<path d="${BROWS[e.brow]}" fill="none" stroke="#3B2616" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<path d="M0 124 Q-6 136 2 137" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  s += mouth(e.mouth);
+  if (e.sweat) s += `<path d="M54 82 Q63 97 54 102 Q45 97 54 82Z" fill="#7FC8F8" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const p = o.phone;
+  if (p && !p.hidden) {
+    const k = ease(p.k), px = lerp(66, 0, k), py = lerp(92, 222, k), rot = lerp(Math.sin(t * 9) * 6, 0, k);
+    const rx = px + lerp(0, 30, k), lx = px - 30;
+    s += `<path d="M52 214 L${rx + 2} ${py + 38}" stroke="${CARD}" stroke-width="22" stroke-linecap="round" opacity="1"/>`;
+    if (k > 0.05) s += `<path d="M-52 214 L${lx - 2} ${py + 24}" stroke="${CARD}" stroke-width="22" stroke-linecap="round" opacity="${k}"/>`;
+    s += `<g transform="translate(${px},${py}) rotate(${rot})"><rect x="-28" y="-35" width="56" height="70" rx="8" fill="#1D2433" stroke="${INK}" stroke-width="4"/><rect x="-23" y="-29" width="46" height="58" rx="4" fill="#0F1A2E"/>${k < 0.5 ? screenNoSignal(p.batt) : screenHome(p.press || 0)}</g>`;
+    s += hand(rx, py + 34 + lerp(8, 0, k));
+    if (k > 0.05) s += `<g opacity="${k}">${hand(lx, py + 24)}</g>`;
+  }
+  if (o.finger) s += `<rect x="56" y="${150 - 20 * (1 - ease(o.finger))}" width="13" height="50" rx="6.5" fill="${SKIN}" stroke="${INK}" stroke-width="3.5"/><circle cx="62" cy="208" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3.5"/>`;
+  return s + '</g>';
+}
+
+// ---------- the other people ----------
+function lady(o) {
+  const t = o.t || 0, bite = Math.max(0, Math.sin(t * 5)) * 3;
+  let s = `<path d="M-66 272 Q-66 200 -30 184 L30 184 Q66 200 66 272Z" fill="#2FA89A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<rect x="-12" y="165" width="24" height="22" fill="#E8B894" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-52 128 Q-58 54 0 54 Q58 54 52 128 L52 172 Q40 160 38 128 L-38 128 Q-40 160 -52 172Z" fill="#3A2E5A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="0" cy="120" rx="43" ry="49" fill="#E8B894" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-44 108 Q-30 66 0 68 Q30 66 44 108 Q22 90 0 96 Q-22 90 -44 108Z" fill="#3A2E5A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += [-1, 1].map((sx) => `<circle cx="${17 * sx}" cy="121" r="13" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${17 * sx - 4}" cy="121" r="4" fill="${INK}"/>`).join('');
+  s += `<path d="M-4 121 L4 121" stroke="${INK}" stroke-width="3"/><path d="M-26 104 L-10 106 M10 106 L26 104" stroke="#2A1F44" stroke-width="3.5" stroke-linecap="round"/>`;
+  s += `<path d="M-12 150 Q0 ${160 + bite} 12 150" fill="#D8344A" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+  return s;
+}
+function sandwich(rise, t) {
+  const y = lerp(150, 0, ease(rise));
+  const wob = Math.sin(t * 5) * 2;
+  return `<g transform="translate(0,${y})"><path d="M-60 214 Q-60 188 0 188 Q60 188 60 214Z" fill="#E4B26A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-62 214 Q-40 226 -20 214 Q0 226 20 214 Q40 226 62 214 L62 224 L-62 224Z" fill="#7ED957" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><rect x="-60" y="224" width="120" height="14" fill="#F5A3A3" stroke="${INK}" stroke-width="3.5"/><path d="M-58 238 L58 238 Q58 258 0 258 Q-58 258 -58 238Z" fill="#E4B26A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${hand(-62, 238)}${hand(62, 238)}</g>`
+    + [0, 1, 2].map((i) => `<path d="M${-30 + i * 30} ${182 + y} q-14 -18 0 -34 q14 -16 0 -34" fill="none" stroke="#7ED957" stroke-width="5" stroke-linecap="round" opacity="${0.8 * ease(rise)}" transform="translate(${wob + Math.sin(t * 3 + i) * 6 - ((t * 40 + i * 25) % 70) * 0.9},${-((t * 40 + i * 25) % 70)})"/>`).join('');
+}
+function guy() {
+  let s = `<path d="M-66 272 Q-66 200 -30 184 L30 184 Q66 200 66 272Z" fill="#FF8C2B" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-40 190 L-40 272 M40 190 L40 272" stroke="#F5F5F5" stroke-width="10"/>`;
+  s += `<rect x="-12" y="165" width="24" height="22" fill="#D9A27A" stroke="${INK}" stroke-width="4"/><ellipse cx="0" cy="120" rx="44" ry="50" fill="#D9A27A" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-52 100 Q-52 52 0 52 Q52 52 52 100Z" fill="#FFC93C" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="-60" y="96" width="120" height="14" rx="6" fill="#FFC93C" stroke="${INK}" stroke-width="4"/>`;
+  s += `<circle cx="-16" cy="126" r="4.5" fill="${INK}"/><circle cx="16" cy="126" r="4.5" fill="${INK}"/><path d="M-26 143 Q0 130 26 143 Q14 156 0 150 Q-14 156 -26 143Z" fill="#4A3020" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  return s;
+}
+
+// ---------- the elevator ----------
+function elevator(t, T, S) {
+  const open = ease((t - T.doorsOpen) / 0.8) * (1 - ease((t - T.doorsClose) / 0.7));
+  const flick = t > 0.3 && t < 1.5 ? (Math.sin(t * 60) > 0 ? 1 : 0.25) : 1;
+  let s = `<rect x="0" y="0" width="1080" height="1920" fill="#CFC8BC"/>`;
+  for (let x = 0; x <= 1080; x += 270) s += `<rect x="${x - 3}" y="140" width="6" height="1360" fill="#B8B0A3"/>`;
+  s += `<rect x="0" y="0" width="1080" height="140" fill="#8D877E"/><rect x="200" y="54" width="680" height="40" rx="10" fill="#FFF6D6" opacity="${flick}"/>`;
+  s += `<rect x="0" y="1500" width="1080" height="420" fill="#5E5852"/><rect x="0" y="1500" width="1080" height="10" fill="#4A453F"/>`;
+  s += `<rect x="0" y="1030" width="1080" height="22" fill="#A9A39A"/><rect x="0" y="1030" width="1080" height="6" fill="#C8C2B8"/>`;
+  // button panel (a small Lights Out in the wall)
+  s += `<rect x="70" y="330" width="170" height="260" rx="16" fill="#8F897F" stroke="#6E685F" stroke-width="6"/>`;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const lit = ((r * 2 + c) * 7 + Math.floor(t * 0.5)) % 3 === 0; s += `<circle cx="${112 + c * 62}" cy="${376 + r * 62}" r="21" fill="${lit ? '#FFD84D' : '#3A3732'}" stroke="#2B2B2B" stroke-width="4"/>`; }
+  // doorway
+  const dx = 560, dy = 370, dw = 440, dh = 1130;
+  s += `<defs><clipPath id="dw"><rect x="${dx}" y="${dy}" width="${dw}" height="${dh}"/></clipPath></defs>`;
+  s += `<g clip-path="url(#dw)"><rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" fill="#F1E3B0"/><rect x="${dx}" y="1400" width="${dw}" height="100" fill="#CDB98A"/>`;
+  if (open > 0.02) s += `<g transform="translate(${dx + dw / 2},${S.guyY}) scale(2.7)" opacity="${S.guyA}"><g transform="translate(0,-170)">${guy()}</g></g>`;
+  s += `<rect x="${dx - 220 * open}" y="${dy}" width="${dw / 2}" height="${dh}" fill="#B9BEC4"/><rect x="${dx + dw / 2 + 220 * open}" y="${dy}" width="${dw / 2}" height="${dh}" fill="#AEB3BA"/><rect x="${dx - 220 * open + dw / 2 - 6}" y="${dy}" width="6" height="${dh}" fill="#8F959C"/></g>`;
+  s += `<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" fill="none" stroke="#8E8880" stroke-width="18"/>`;
+  s += `<rect x="650" y="270" width="260" height="70" rx="12" fill="#1B1B22" stroke="#6E685F" stroke-width="6"/><text x="780" y="325" text-anchor="middle" font-size="62" font-weight="700" fill="#FF5A5A" opacity="${Math.sin(t * 4) > -0.3 ? 1 : 0.2}">${t > T.ding ? '2' : '3'}</text>`;
+  return s;
+}
+
+// ---------- the timeline ----------
+function sceneState(t) {
+  const T = TL.t, S = {};
+  S.gary = { expr: 'deadpan', blink: false, phone: null, finger: 0 };
+  S.ladyRise = ease((t - 2.0) / 0.6); S.ladyX = 830; S.ladyA = 1;
+  S.guyY = 1720; S.guyA = 1;
+  // Gary's expression
+  const g = S.gary;
+  if (t >= 0.3 && t < 2.0) g.expr = 'shock';
+  else if (t >= 2.5 && t < 5.0) g.expr = 'grimace';
+  else if (t >= 5.0 && t < 8.4) g.expr = 'deadpan';
+  else if (t >= 8.4 && t < T.gameFrom) g.expr = 'focus';
+  else if (t >= T.gameTo - 0.5) g.expr = 'smug';
+  // blinks
+  g.blink = [1.0, 4.4, 6.6, 9.0, 23.6, 25.4].some((b) => t > b && t < b + 0.12);
+  // the phone: up at 5.0, down in front at 7.2, pressed at 8.5
+  if (t >= 4.7) {
+    g.phone = { k: (t - 7.2) / 0.9, batt: t >= 6.9 ? 11 : 12, press: ease((t - 8.45) / 0.1) * (1 - ease((t - 8.65) / 0.15)) };
+    if (t < 5.2) g.phone.k = -0.0;
+  }
+  // after the game: the lady leaves, the doors open, the guy arrives
+  if (t >= T.ding + 0.1) S.ladyX = 830 + ease((t - T.ding - 0.1) / 0.9) * 600;
+  S.guyY = lerp(1480, 1090, ease((t - T.doorsOpen - 0.3) / 0.5)) + (t > T.doorsClose - 0.4 ? ease((t - T.doorsClose + 0.4) / 0.4) * 420 : 0);
+  if (t >= 24.0) g.finger = (t - 24.0) / 0.3;
+  g.t = t;
+  return S;
+}
+function sceneSvg(t) {
+  const T = TL.t, S = sceneState(t);
+  const jolt = t > 0.3 && t < 1.1 ? Math.sin(t * 90) * 16 * (1 - (t - 0.3) / 0.8) : 0;
+  const open = ease((t - T.doorsOpen) / 0.8) * (1 - ease((t - T.doorsClose) / 0.7));
+  const phoneZ = ease((t - 9.7) / 1.2) * (1 - ease((t - (T.gameTo - 0.3)) / 0.9));   // zoom into the phone after the tap, and back out after the game
+  const px = 340, py = 420 + 222 * 4.2;
+  const M = `translate(${lerp(px, 540, phoneZ)},${lerp(py, 960, phoneZ)}) scale(${1 + 4.2 * phoneZ}) translate(${-px},${-py})`;
+  let s = `<g transform="${M}"><g transform="translate(${jolt},${jolt * 0.4})">${elevator(t, T, S)}`;
+  const ladyShow = S.ladyX < 1300 && !(t < 2.0 && false);
+  if (ladyShow) s += `<g transform="translate(${S.ladyX},700) scale(2.7)">${lady({ t })}${t >= 1.9 ? `<g>${sandwich(S.ladyRise, t)}</g>` : ''}</g>`;
+  s += `<g transform="translate(340,420) scale(4.2)">${gary(S.gary)}</g>`;
+  if (t > 0.3 && t < 0.8) s += `<rect width="1080" height="1920" fill="#000" opacity=".35"/>`;
+  return s + '</g></g>';
+}
+
+window.initGary = function (timeline, mascotSvg) {
+  TL = timeline;
+  MASCOT_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(mascotSvg);
+  document.getElementById('mascot').innerHTML = `<img src="${MASCOT_URI}" width="380" height="380">`;
+  document.getElementById('endTag').textContent = TL.endTag;
+  document.getElementById('endPill').textContent = TL.endPill;
+};
+
+let lastFrame = '';
+window.render = async function (t) {
+  const T = TL.t, $ = (id) => document.getElementById(id);
+  // game footage: a crossfade from Gary's phone, and back to the elevator after the last tap
+  const gIn = ease((t - 10.4) / 0.6), gOut = ease((t - T.gameTo) / 0.5), gA = gIn * (1 - gOut);
+  const gT = t - T.gameFrom;
+  $('game').style.opacity = gA;
+  if (gA > 0) {
+    const i = clamp(Math.round(gT * 30) + 1, 1, TL.frames);
+    const url = TL.framesUrl + String(i).padStart(4, '0') + '.jpg';
+    if (url !== lastFrame) { $('game').src = url; lastFrame = url; try { await $('game').decode(); } catch (e) { /* first frame */ } }
+  }
+  $('scene').innerHTML = gA >= 1 ? '' : sceneSvg(t);
+  // Gary's reaction in the corner while the game plays
+  const pa = clamp((t - T.gameFrom) / 0.4) * (1 - clamp((t - T.gameTo + 0.4) / 0.4)) * (gA > 0.5 ? 1 : 0);
+  const pip = $('pip');
+  pip.style.left = TL.pip.x + 'px'; pip.style.top = TL.pip.y + 'px'; pip.style.opacity = pa;
+  if (pa > 0) {
+    const ex = t >= T.eureka ? 'eureka' : 'focus';
+    pip.innerHTML = `<defs><clipPath id="pc"><circle cx="125" cy="125" r="118"/></clipPath></defs><circle cx="125" cy="125" r="122" fill="#F2B632" stroke="#FFC93C" stroke-width="8"/><g clip-path="url(#pc)"><rect width="250" height="250" fill="#CFC8BC"/><g transform="translate(125,-70) scale(1.75)">${gary({ expr: ex, blink: ((t * 0.37) % 1) < 0.04, phone: null, t })}</g></g><circle cx="125" cy="125" r="118" fill="none" stroke="#FFC93C" stroke-width="8"/>`;
+  }
+  // captions
+  let cap = null;
+  for (const c of TL.caps) if (t >= c.from && t < c.to) cap = c;
+  const cEl = $('cap'), fe = ease((t - T.endStart) / 0.4);
+  if (cap) {
+    const inn = ease((t - cap.from) / 0.25), a = inn * (1 - ease((t - (cap.to - 0.2)) / 0.2));
+    cEl.innerHTML = `<div>${cap.html}</div>`; cEl.style.opacity = a * (1 - fe); cEl.style.transform = `translateY(${(1 - inn) * 24}px)`;
+  } else cEl.style.opacity = 0;
+  $('end').style.opacity = fe;
+  $('mascot').style.transform = `translateY(${Math.sin(Math.max(0, t - T.endStart) * 3) * 10}px) scale(${0.92 + 0.08 * ease((t - T.endStart) / 0.6)})`;
+};
+</script>
+</body></html>

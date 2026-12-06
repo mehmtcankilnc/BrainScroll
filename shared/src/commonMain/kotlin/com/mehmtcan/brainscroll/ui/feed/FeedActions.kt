@@ -12,7 +12,16 @@ import com.mehmtcan.brainscroll.game.untangle.UntangleResult
 import com.mehmtcan.brainscroll.game.codebreaker.CodeResult
 import com.mehmtcan.brainscroll.game.fences.FenceResult
 import com.mehmtcan.brainscroll.game.crosssum.CrossResult
+import com.mehmtcan.brainscroll.game.letterswap.LetterSwapResult
+import com.mehmtcan.brainscroll.game.wordladder.WordLadderResult
 import com.mehmtcan.brainscroll.game.mirror.MirrorResult
+import com.mehmtcan.brainscroll.game.anglesense.AngleResult
+import com.mehmtcan.brainscroll.game.dotcount.DotResult
+import com.mehmtcan.brainscroll.game.exitpath.ExitResult
+import com.mehmtcan.brainscroll.game.findcountry.FindResult
+import com.mehmtcan.brainscroll.game.whichcountry.WhichResult
+import com.mehmtcan.brainscroll.game.fillratio.FillResult
+import com.mehmtcan.brainscroll.game.wordhunt.WordHuntResult
 import com.mehmtcan.brainscroll.game.oddone.OddResult
 import com.mehmtcan.brainscroll.game.greaterless.GlResult
 import com.mehmtcan.brainscroll.game.lamps.LampResult
@@ -117,7 +126,36 @@ interface FeedActions {
     fun restartFences(page: Int): Boolean
     fun tapMirrorCell(page: Int, cell: Int): MirrorResult
     fun restartMirror(page: Int): Boolean
+    fun swapLetters(page: Int, a: Int, b: Int): LetterSwapResult
+    fun undoLetterSwap(page: Int): Boolean
+    fun restartLetterSwap(page: Int): Boolean
+    fun submitLadderWord(page: Int, word: String): WordLadderResult
+    fun undoWordLadder(page: Int): Boolean
+    fun restartWordLadder(page: Int): Boolean
     fun pickOdd(page: Int, pick: Int): OddResult
+    fun startAngle(page: Int): Boolean
+    fun restartAngle(page: Int): Boolean
+    fun submitAngle(page: Int, degrees: Int): AngleResult
+    fun nextAngle(page: Int): Boolean
+    fun startDots(page: Int): Boolean
+    fun restartDots(page: Int): Boolean
+    fun submitDots(page: Int, number: Int): DotResult
+    fun nextDots(page: Int): Boolean
+    fun restartFill(page: Int): Boolean
+    fun submitHuntPath(page: Int, cells: List<Int>): WordHuntResult
+    fun selectHuntPath(page: Int, cells: List<Int>)
+    fun restartHunt(page: Int): Boolean
+    fun submitFill(page: Int, percent: Int): FillResult
+    fun nextFill(page: Int): Boolean
+    fun restartExit(page: Int): Boolean
+    fun submitExit(page: Int, pick: Int): ExitResult
+    fun nextExit(page: Int): Boolean
+    fun restartFind(page: Int): Boolean
+    fun submitFind(page: Int, pick: String): FindResult
+    fun nextFind(page: Int): Boolean
+    fun restartWhich(page: Int): Boolean
+    fun submitWhich(page: Int, pick: String): WhichResult
+    fun nextWhich(page: Int): Boolean
     fun putCrossDigit(page: Int, cell: Int, digit: Int): CrossResult
     fun restartCross(page: Int): Boolean
     fun tapTopicWord(page: Int, word: Int): TopicGroupsResult

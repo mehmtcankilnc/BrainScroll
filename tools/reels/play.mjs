@@ -2,6 +2,7 @@
 //   node play.mjs ballslide|nonogram|topics            full video   -> out/<kind>/brainscroll_<kind>.mp4
 //   node play.mjs ballslide|nonogram|topics stills     a few PNG stills
 // The screens in play.html follow the app's code (ui/<game>/*Page.kt). The boards are the app's hard level.
+import { TR_CAPS, trCaps } from './tr-caps.mjs';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -25,7 +26,7 @@ import { generate as targetGenerate, label as targetLabel, REEL_SEED as TARGET_S
 import { generate as arrowsGenerate, clearOrder as arrowsClear, free as arrowsFree, REEL_SEED as ARROWS_SEED } from './arrows.mjs';
 import { layout as memLayout, play as memPlay, REEL_SEED as MEM_SEED } from './memory.mjs';
 import { generate as tentsGenerate, solutions as tentsSolutions, deduce as tentsDeduce, solvesByLogic as tentsByLogic, REEL_SEED as TENTS_SEED } from './tents.mjs';
-import { play as wordPlay, evaluate as wordEval, usesHints as wordUsesHints, VALID as WORD_VALID, REEL_ANSWER as WORD_ANSWER } from './wordle.mjs';
+import { play as wordPlay, evaluate as wordEval, usesHints as wordUsesHints, listsOf as wordLists, VALID as WORD_VALID, REEL_ANSWER as WORD_ANSWER } from './wordle.mjs';
 import { generate as flowGenerate, search as flowSearch, REEL_SEED as FLOW_SEED } from './flow.mjs';
 import { generate as fenceGenerate, geometry as fenceGeometry, isSolved as fenceSolved, REEL_SEED as FENCE_SEED } from './fences.mjs';
 import { generate as mirrorGenerate, fillCells as mirrorFill, target as mirrorTarget, paintedTarget as mirrorPainted, isGiven as mirrorGiven, REEL_SEED as MIRROR_SEED } from './mirror.mjs';
@@ -55,9 +56,11 @@ if (!['ballslide', 'nonogram', 'topics', ...HOOKED].includes(kind)) throw new Er
 const flag = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
 const hook = Number(flag('hook', 1)), cut = flag('cut', 'long'), soundMode = flag('sound', 'S0');
 if (![1, 2, 3, ...(kind === 'promo' ? [4] : [])].includes(hook) || !['long', 'short'].includes(cut) || !['S0', 'S1', 'S2'].includes(soundMode)) throw new Error('--hook=1|2|3 --cut=long|short --sound=S0|S1|S2 (S2 = human voice, needs an ElevenLabs key)');
-const variant = HOOKED.includes(kind) ? `h${hook}-${cut}${soundMode === 'S2' ? '-voice' : ''}` : '';
+const lang = flag('lang', 'en'), TR = lang === 'tr';   // --lang=tr: Turkish captions, voice, app screen and end card (only the games that have a TR branch)
+const clean = process.argv.includes('--clean');   // no captions: the game footage only, for the Gary story reels (gary.mjs)
+const variant = (clean ? 'clean' : HOOKED.includes(kind) ? `h${hook}-${cut}${soundMode === 'S2' ? '-voice' : ''}` : '') + (TR ? '-tr' : '');
 const out = path.join(here, 'out', kind, variant);
-const mp4Name = HOOKED.includes(kind) ? `brainscroll_${kind}_h${hook}_${cut}${soundMode === 'S2' ? '_voice' : ''}.mp4` : `brainscroll_${kind}.mp4`;
+const mp4Name = (clean ? `brainscroll_${kind}_clean.mp4` : HOOKED.includes(kind) ? `brainscroll_${kind}_h${hook}_${cut}${soundMode === 'S2' ? '_voice' : ''}.mp4` : `brainscroll_${kind}.mp4`).replace(/\.mp4$/, TR ? '_tr.mp4' : '.mp4');
 fs.mkdirSync(out, { recursive: true });
 
 const PHONE_IN = 0.25;                     // the phone slides in; scene time = video time - PHONE_IN
@@ -243,7 +246,12 @@ if (kind === 'nonogram') {
 // =====================================================================================================================
 if (kind === 'topics') {
   // The board: the app's hard level picks two topics of one family (fruits, vegetables) and two others, one of them from tier 2. Words are from TopicGroupsData.kt (English).
-  const groups = [
+  const groups = TR ? [   // the app's Turkish topics (TopicGroupsData.kt, turkish), same four families
+    { title: 'Değerli taşlar', words: ['ELMAS', 'ZÜMRÜT', 'OPAL', 'İNCİ'] },
+    { title: 'Meyveler', words: ['ELMA', 'ÜZÜM', 'ŞEFTALİ', 'KİRAZ'] },
+    { title: 'Besteciler', words: ['MOZART', 'BACH', 'CHOPIN', 'VİVALDİ'] },
+    { title: 'Sebzeler', words: ['HAVUÇ', 'SOĞAN', 'ISPANAK', 'KEREVİZ'] },
+  ] : [
     { title: 'Gemstones', words: ['DIAMOND', 'EMERALD', 'OPAL', 'PEARL'] },
     { title: 'Fruits', words: ['APPLE', 'GRAPE', 'PEACH', 'LEMON'] },
     { title: 'Composers', words: ['MOZART', 'BACH', 'CHOPIN', 'VIVALDI'] },
@@ -1245,9 +1253,11 @@ if (kind === 'tents') {
 if (kind === 'word') {
   // The board: the app's HARD level (5 guesses, hard mode: every hint has to be used), the app's own English words. The reel player guesses CRANE, BROAD, ARMOR, ARROW.
   // Checked here: every guess is a word of the app's list and passes hard mode, and the last one is the answer.
-  const rows0 = wordPlay(WORD_ANSWER), MAXA = 5;
-  if (rows0.length !== 4 || rows0[3].word !== WORD_ANSWER) throw new Error('not solved in 4 guesses');
-  rows0.forEach((r, i) => { if (!WORD_VALID.has(r.word)) throw new Error('guess not in the list: ' + r.word); if (!wordUsesHints(r.word, rows0.slice(0, i))) throw new Error('hard mode would refuse ' + r.word); });
+  // --lang=tr: the app's Turkish lists, the same opening as the wordrage reel (KREMA, KALIN, KABUS) and the answer KABAK, also solved in 4 guesses
+  const WLT = TR ? wordLists('tr') : null, WV = TR ? WLT.VALID : WORD_VALID, WANS = TR ? 'KABAK' : WORD_ANSWER;
+  const rows0 = TR ? wordPlay(WANS, 'KREMA', 6, WLT.ANSWERS) : wordPlay(WORD_ANSWER), MAXA = 5;
+  if (rows0.length !== 4 || rows0[3].word !== WANS) throw new Error('not solved in 4 guesses');
+  rows0.forEach((r, i) => { if (!WV.has(r.word)) throw new Error('guess not in the list: ' + r.word); if (!wordUsesHints(r.word, rows0.slice(0, i))) throw new Error('hard mode would refuse ' + r.word); });
   console.log(`word: ${rows0.map((r) => `${r.word} ${r.res}`).join(' | ')} ✓ (hard mode, 5 guesses)`);
 
   const short = cut === 'short', k = short ? 0.85 : 1;
@@ -1260,7 +1270,7 @@ if (kind === 'word') {
     resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
     endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
   }
-  // typing: a letter every 0.2 s, Enter a moment after the last one; then the row flips (0.9 s) and the player looks at the colours (more for the later guesses)
+  // typing: a letter every 0.2 s, Enter a moment after the last one; then the row flips (0.9 s) and the player looks at the colors (more for the later guesses)
   const rows = []; let t = hookEnd + 0.8;
   rows0.forEach((r, i) => {
     const tl = r.word.split('').map((_, j) => t + j * 0.2 * k), tEnter = tl[4] + 0.45 * k;
@@ -1279,7 +1289,7 @@ if (kind === 'word') {
     caps: [
       { from: 0.3, to: hookEnd, html: hooks[hook] },
       { from: hookEnd, to: rows[1].tl[0] - 0.1, html: 'Five letters. <span class="y">Five</span> tries.' },
-      { from: rows[1].tl[0] - 0.1, to: win, html: 'The colours <span class="g">narrow</span> it down.' },
+      { from: rows[1].tl[0] - 0.1, to: win, html: 'The colors <span class="g">narrow</span> it down.' },
       { from: win + 0.1, to: endStart, html: '<span class="g">4 guesses.</span><br>Beat that.' },
     ],
     timer: null,
@@ -1306,17 +1316,17 @@ if (kind === 'word') {
 
 // =====================================================================================================================
 if (kind === 'colorflow') {
-  // The board: the app's HARD level (7 x 7, 6..7 colours), made with the app's algorithm; the search ran to the end and found exactly ONE solution (the hook says so).
+  // The board: the app's HARD level (7 x 7, 6..7 colors), made with the app's algorithm; the search ran to the end and found exactly ONE solution (the hook says so).
   const b = flowGenerate(FLOW_SEED), n = b.size, s2 = flowSearch(n, b.pairs, 2, 150000);
   if (!b.unique || !s2.complete || s2.solutions.length !== 1) throw new Error('not a board with exactly one solution');
   const paths = s2.solutions[0], N = b.pairs.length;
-  // check the strokes with the app's rules: each path starts on a dot, steps by a side, ends on the other dot of its colour, no cell twice, all cells covered
+  // check the strokes with the app's rules: each path starts on a dot, steps by a side, ends on the other dot of its color, no cell twice, all cells covered
   { const used = new Set(); paths.forEach((p, c) => { const [a, z] = b.pairs[c]; if (p[0] !== a || p[p.length - 1] !== z) throw new Error('path does not join its dots'); p.forEach((x, i) => { if (used.has(x)) throw new Error('cell twice'); used.add(x); if (i && Math.abs(Math.floor(x / n) - Math.floor(p[i - 1] / n)) + Math.abs((x % n) - (p[i - 1] % n)) !== 1) throw new Error('not a neighbour'); }); }); if (used.size !== n * n) throw new Error('not every cell covered'); }
-  console.log(`colorflow: ${n} x ${n}, ${N} colours, exactly one solution (the search ran to the end), ${N} strokes cover all ${n * n} cells ✓`);
+  console.log(`colorflow: ${n} x ${n}, ${N} colors, exactly one solution (the search ran to the end), ${N} strokes cover all ${n * n} cells ✓`);
 
   const short = cut === 'short', k = short ? 0.85 : 1;
   let hookEnd = short ? 2.2 : 3.0, resultLen = 3.2, endLen = short ? 2.6 : 3.0, vd = null;
-  const says = { 1: 'Connect every colour.', 2: 'Fill the whole board.', 3: 'One board. One solution.' };
+  const says = TR ? { 1: 'Bütün renkleri birleştir.', 2: 'Bütün tahtayı doldur.', 3: 'Tek tahta. Tek çözüm.' } : { 1: 'Connect every colour.', 2: 'Fill the whole board.', 3: 'One board. One solution.' };
   const dist = (c) => Math.abs(Math.floor(b.pairs[c][0] / n) - Math.floor(b.pairs[c][1] / n)) + Math.abs((b.pairs[c][0] % n) - (b.pairs[c][1] % n));
   const order = [...Array(N).keys()].sort((x, y) => dist(x) - dist(y) || x - y);
   const lookFirst = 1.8, pause = 0.45 * k;
@@ -1324,7 +1334,7 @@ if (kind === 'colorflow') {
   let run = 0; order.forEach((c, i) => { run += (paths[c].length - 1) * dtOf(i) + (i < N - 1 ? pause : 0); });
   const secs = Math.round(run + 0.35 + 0.5), timeText = mmss(secs);
   if (soundMode === 'S2') {
-    const say = { hook: says[hook], result: `Solved in ${numWords(secs)} seconds. Beat my time.`, end: 'BrainScroll. Brain games of every kind. One feed.' };
+    const say = TR ? { hook: says[hook], result: `${secs} saniyede çözdüm. Süremi geç.`, end: 'BrainScroll. Her türden zeka oyunu. Tek akış.' } : { hook: says[hook], result: `Solved in ${numWords(secs)} seconds. Beat my time.`, end: 'BrainScroll. Brain games of every kind. One feed.' };
     vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
     hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
     resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
@@ -1332,15 +1342,24 @@ if (kind === 'colorflow') {
   }
   const strokes = []; { let t = hookEnd + lookFirst; order.forEach((c, i) => { const tt = paths[c].map((_, j) => t + j * dtOf(i)); strokes.push({ color: c, t: tt }); t = tt[tt.length - 1] + pause; }); }
   const win = strokes[N - 1].t[strokes[N - 1].t.length - 1] + 0.35, endStart = win + resultLen, total = endStart + endLen;
-  const hooks = {
-    1: 'Connect every<br><span class="y">colour</span>.',
+  const hooks = TR ? {
+    1: 'Bütün renkleri<br><span class="y">birleştir</span>.',
+    2: 'Bütün <span class="y">tahtayı</span><br>doldur.',
+    3: 'Tek tahta.<br><span class="y">Tek çözüm</span>.',
+  } : {
+    1: 'Connect every<br><span class="y">color</span>.',
     2: 'Fill the<br><span class="y">whole board</span>.',
     3: 'One board.<br><span class="y">One solution</span>.',
   };
   timeline = {
-    kind, fps: FPS,
+    kind, fps: FPS, lang,
     t: { phoneIn: PHONE_IN, endStart, total },
-    caps: [
+    caps: TR ? [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: strokes[2].t[0], html: 'Her noktanın bir <span class="y">eşi</span> var.' },
+      { from: strokes[2].t[0], to: win, html: 'Her <span class="g">hücre</span> dolacak.' },
+      { from: win + 0.1, to: endStart, html: `<span class="g">${N} çizgi.</span> ${timeText}.<br>Süremi geç.` },
+    ] : [
       { from: 0.3, to: hookEnd, html: hooks[hook] },
       { from: hookEnd, to: strokes[2].t[0], html: 'Every dot has a <span class="y">partner</span>.' },
       { from: strokes[2].t[0], to: win, html: 'Every <span class="g">cell</span> gets filled.' },
@@ -1478,7 +1497,7 @@ if (kind === 'mirror') {
 
 // =====================================================================================================================
 if (kind === 'codebreaker') {
-  // The board: the app's HARD level (5 pegs, 8 colours, a colour may repeat), made with the app's algorithm. The reel player guesses 01233 first, then always a code that still fits every clue so far
+  // The board: the app's HARD level (5 pegs, 8 colors, a color may repeat), made with the app's algorithm. The reel player guesses 01233 first, then always a code that still fits every clue so far
   // (the app's own CodeSolver.nextGuess). Checked: it takes exactly 5 guesses, every guess is an allowed one, and after the 4th clue exactly ONE code is left (so "the last clue gives it away" is true).
   const secret = codeGenerate(CODE_SEED), g0 = codePlay(secret, CODE_OPENER);
   if (g0.length !== 5 || g0[4].fb !== 'EEEEE') throw new Error('not solved in 5 guesses');
@@ -1490,7 +1509,7 @@ if (kind === 'codebreaker') {
   let hookEnd = short ? 2.2 : 3.0, resultLen = 3.2, endLen = short ? 2.6 : 3.0, vd = null;
   const says = { 1: 'Crack it in five tries.', 2: 'The last clue gives it away.', 3: 'Mastermind fans.' };
   const lookFirst = 1.8, pickGap = 0.24 * k, checkGap = 0.4 * k, pause = (i) => (i < 2 ? 1.5 : 1.15) * k;
-  // times (from the moment the page is shown): five colour taps, then the check key; then a moment to read the rings
+  // times (from the moment the page is shown): five color taps, then the check key; then a moment to read the rings
   const guesses = []; let t = hookEnd + lookFirst; const t0 = t;
   g0.forEach((x, i) => { const picks = x.colors.map((_, j) => t + j * pickGap), tCheck = picks[4] + checkGap; guesses.push({ colors: x.colors, fb: x.fb, picks, tCheck }); t = tCheck + pause(i); });
   const lastCheck = guesses[4].tCheck, secs = Math.round(lastCheck + 0.35 - t0);
@@ -1523,7 +1542,7 @@ if (kind === 'codebreaker') {
     timer: null,
     data: { length: 5, guesses: guesses.map((g) => ({ colors: g.colors, fb: g.fb, picks: g.picks.map((x) => x - PHONE_IN), tCheck: g.tCheck - PHONE_IN })), timeText, streakBefore: 4 },
   };
-  // ---- sound: a quiet tick for every colour, a soft note for the check (rising with the number of exact rings), the win is a party popper and a chord ----
+  // ---- sound: a quiet tick for every color, a soft note for the check (rising with the number of exact rings), the win is a party popper and a chord ----
   const ev = [], used = new Set();
   guesses.forEach((g, i) => {
     g.picks.forEach((x) => ev.push({ s: 'key', at: x, vol: 0.16 }));
@@ -1968,16 +1987,19 @@ if (kind === 'minesrage') {
 if (kind === 'wordrage') {
   // "Could you spot it?": the first three guesses of the normal Word reel (CRANE, BROAD, ARMOR); after them the player thinks and then guesses two WRONG words that hard mode still accepts (ARBOR, ARDOR), uses all five tries and loses (the app's "Not solved", "The word was ARROW").
   // Checked here: the first three guesses are the normal reel's, both wrong guesses are in the app's list, pass hard mode and are not the answer, and the answer is not guessed.
-  const rows3 = wordPlay(WORD_ANSWER).slice(0, 3), wrongW = ['ARBOR', 'ARDOR'], MAXA = 5;
-  const rows0 = [...rows3]; wrongW.forEach((w) => rows0.push({ word: w, res: wordEval(w, WORD_ANSWER) }));
-  rows0.forEach((r, i) => { if (!WORD_VALID.has(r.word)) throw new Error('guess not in the list: ' + r.word); if (!wordUsesHints(r.word, rows0.slice(0, i))) throw new Error('hard mode would refuse ' + r.word); if (r.word === WORD_ANSWER) throw new Error('guessed the answer'); });
-  console.log(`wordrage: ${rows0.map((r) => `${r.word} ${r.res}`).join(' | ')} then not solved (the word was ${WORD_ANSWER}) ✓`);
+  // --lang=tr: the app's Turkish lists; KREMA, KALIN, KABUS (found with the same player), then the look-alikes KAVAK and KAYAK while the word is KAPAK (every guess fits all the colors so far; wordle.mjs listsOf('tr'))
+  const WL = TR ? wordLists('tr') : null, WVALID = TR ? WL.VALID : WORD_VALID, ANSWER = TR ? 'KAPAK' : WORD_ANSWER;
+  const rows3 = (TR ? wordPlay(ANSWER, 'KREMA', 3, WL.ANSWERS) : wordPlay(ANSWER)).slice(0, 3), wrongW = TR ? ['KAVAK', 'KAYAK'] : ['ARBOR', 'ARDOR'], MAXA = 5;
+  if (TR && rows3.map((r) => r.word).join() !== 'KREMA,KALIN,KABUS') throw new Error('Turkish board changed: ' + rows3.map((r) => r.word));
+  const rows0 = [...rows3]; wrongW.forEach((w) => rows0.push({ word: w, res: wordEval(w, ANSWER) }));
+  rows0.forEach((r, i) => { if (!WVALID.has(r.word)) throw new Error('guess not in the list: ' + r.word); if (!wordUsesHints(r.word, rows0.slice(0, i))) throw new Error('hard mode would refuse ' + r.word); if (r.word === ANSWER) throw new Error('guessed the answer'); });
+  console.log(`wordrage${TR ? ' (tr)' : ''}: ${rows0.map((r) => `${r.word} ${r.res}`).join(' | ')} then not solved (the word was ${ANSWER}) ✓`);
 
   const short = cut === 'short', k = short ? 0.85 : 1;
   let hookEnd = short ? 2.2 : 3.0, resultLen = 3.2, endLen = short ? 2.6 : 3.0, vd = null;
-  const says = { 1: 'Can you find the word?', 2: 'Three guesses in. Find the word.', 3: 'Five tries. Do not waste them.' };
+  const says = TR ? { 1: 'Kelimeyi bulabilir misin?', 2: 'Üç tahmin geçti. Kelimeyi bul.', 3: 'Beş hak. Boşa harcama.' } : { 1: 'Can you find the word?', 2: 'Three guesses in. Find the word.', 3: 'Five tries. Do not waste them.' };
   if (soundMode === 'S2') {
-    const say = { hook: says[hook], result: 'Five tries. I guessed the wrong word twice. Could you spot it?', end: 'BrainScroll. Brain games of every kind. One feed.' };
+    const say = TR ? { hook: says[hook], result: 'Beş hak. İki kez yanlış kelimeyi seçtim. Sen fark edebilir miydin?', end: 'BrainScroll. Her türden zeka oyunu. Tek akış.' } : { hook: says[hook], result: 'Five tries. I guessed the wrong word twice. Could you spot it?', end: 'BrainScroll. Brain games of every kind. One feed.' };
     vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
     hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
     resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
@@ -1991,25 +2013,36 @@ if (kind === 'wordrage') {
   });
   const lastEnter = rows[4].tEnter, win = lastEnter + 0.9 + 0.05, endStart = win + resultLen, total = endStart + endLen;
   const secs = Math.round(win - rows[0].tl[0]), timeText = mmss(secs);
-  const hooks = {
+  const hooks = TR ? {
+    1: 'Kelimeyi<br>bulabilir <span class="y">misin</span>?',
+    2: 'Üç tahmin geçti.<br>Kelimeyi <span class="y">bul</span>.',
+    3: 'Beş hak.<br>Boşa <span class="y">harcama</span>.',
+  } : {
     1: 'Can you find<br>the <span class="y">word</span>?',
     2: 'Three guesses in.<br>Find the <span class="y">word</span>.',
     3: 'Five tries.<br>Do not <span class="y">waste</span> them.',
   };
   const look = rows[2].tEnter + 0.9;
   timeline = {
-    kind, fps: FPS,
+    kind, fps: FPS, ...(TR ? { lang } : {}),
     t: { phoneIn: PHONE_IN, endStart, total },
-    caps: [
+    caps: TR ? [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: rows[1].tl[0] - 0.1, html: 'Beş harf. <span class="y">Beş</span> hak.' },
+      { from: rows[1].tl[0] - 0.1, to: look + 0.2, html: 'Renkler kelimeyi <span class="g">daraltıyor</span>.' },
+      { from: look + 0.2, to: rows[3].tl[0] - 0.1, html: 'Ben tahmin etmeden <span class="y">önce</span> bul.' },
+      { from: rows[3].tl[0] - 0.1, to: win, html: '<span class="r">Yanlış tahmin.</span>' },
+      { from: win + 0.1, to: endStart, html: '<span class="r">Beş hak.</span> Çözülemedi.<br>Sen fark edebilir miydin?' },
+    ] : [
       { from: 0.3, to: hookEnd, html: hooks[hook] },
       { from: hookEnd, to: rows[1].tl[0] - 0.1, html: 'Five letters. <span class="y">Five</span> tries.' },
-      { from: rows[1].tl[0] - 0.1, to: look + 0.2, html: 'The colours <span class="g">narrow</span> it down.' },
+      { from: rows[1].tl[0] - 0.1, to: look + 0.2, html: 'The colors <span class="g">narrow</span> it down.' },
       { from: look + 0.2, to: rows[3].tl[0] - 0.1, html: 'Find the word <span class="y">before</span> I guess.' },
       { from: rows[3].tl[0] - 0.1, to: win, html: '<span class="r">Wrong guess.</span>' },
       { from: win + 0.1, to: endStart, html: '<span class="r">Five tries.</span> Not solved.<br>Could you spot it?' },
     ],
     timer: null,
-    data: { maxAttempts: MAXA, rows: rows.map((r) => ({ word: r.word, res: r.res, tl: r.tl.map((x) => x - PHONE_IN), tEnter: r.tEnter - PHONE_IN })), lost: { answer: WORD_ANSWER, timeText }, streakBefore: 4 },
+    data: { maxAttempts: MAXA, rows: rows.map((r) => ({ word: r.word, res: r.res, tl: r.tl.map((x) => x - PHONE_IN), tEnter: r.tEnter - PHONE_IN })), lost: { answer: ANSWER, timeText }, streakBefore: 4 },
   };
   const ev = [], used = new Set();
   rows.forEach((r) => {
@@ -2026,7 +2059,7 @@ if (kind === 'wordrage') {
   ];
   music = soundMode === 'S1' ? { name: 'music', seconds: total, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
   events = ev;
-  stills = [0.8, hookEnd - 0.2, rows[0].tEnter + 1.5, rows[2].tEnter + 1.5, rows[2].tEnter + 3.4, rows[3].tl[4] + 0.1, rows[3].tEnter + 1.0, rows[4].tEnter + 1.2, win + 0.05, win + 1.2, endStart + 1.2];
+  stills = [0.8, hookEnd - 0.2, rows[0].tEnter + 1.5, rows[2].tEnter + 1.5, rows[2].tEnter + 3.4, rows[3].tl[4] + 0.1, rows[3].tEnter + 1.0, rows[4].tEnter + 1.2, win + 0.05, win + 1.2, endStart + 1.2, win - 0.02];   // the last one: all five rows turned, no result card yet (cover)
 }
 
 if (kind === 'zerosones') {
@@ -2623,7 +2656,8 @@ if (kind === 'promo') {
   ];
   const short = cut === 'short', K = short ? 0.85 : 1, nClip = short ? 6 : 8;
   const clips = CLIPS.slice(0, nClip).map((c) => {
-    const tlp = path.join(here, 'out', c.kind, 'h1-long', 'timeline.json'), wav = path.join(here, 'out', c.kind, 'h1-long', 'audio.wav');
+    const dirv = TR && c.kind === 'word' ? 'h1-long-tr' : 'h1-long';   // the Turkish promo shows the Turkish word board
+    const tlp = path.join(here, 'out', c.kind, dirv, 'timeline.json'), wav = path.join(here, 'out', c.kind, dirv, 'audio.wav');
     if (!fs.existsSync(tlp) || !fs.existsSync(wav)) throw new Error('render the reel of ' + c.kind + ' first (out/' + c.kind + '/h1-long)');
     return { kind: c.kind, data: { ...JSON.parse(fs.readFileSync(tlp, 'utf8')).data, streakBefore: 4 }, from: c.from, len: +(c.len * K).toFixed(2), wav };
   });
@@ -2652,7 +2686,7 @@ if (kind === 'promo') {
   if (hook === 2) caps.push({ from: mFrom + 0.2, to: endStart, html: 'No <span class="y">ads</span>.<br><span class="y">Not one.</span>' });
   else caps.push({ from: mFrom, to: endStart, html: 'Swipe. A new <span class="y">puzzle</span><br>every time.' });
   timeline = {
-    kind, fps: FPS, endText: 'Search BrainScroll on the App Store',
+    kind, fps: FPS, endText: TR ? "App Store'da BrainScroll'u ara" : 'Search BrainScroll on the App Store',
     t: { phoneIn: phoneStart, endStart, total, pivotStart, pivotEnd },
     caps, timer: null,
     data: { wall: hook === 4, clips: clips.map((c) => ({ kind: c.kind, data: c.data, from: c.from, len: c.len })), streakBefore: 4 },
@@ -2677,6 +2711,12 @@ if (kind === 'promo') {
 }
 
 // ---- common: synth, mix, render ----------------------------------------------------------------------------------------
+if (clean) timeline.caps = [];
+if (process.argv.includes('--cover')) timeline.nocard = true;
+if (process.env.REELS_DUMP) { const d = path.join(here, 'out', 'caps-dump'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, `${kind}-h${hook}-${cut}.json`), JSON.stringify(timeline.caps.map((c) => c.html))); process.exit(0); }
+if (TR && !timeline.lang && TR_CAPS[kind]) { timeline.caps = trCaps(kind, hook, timeline.caps); timeline.lang = lang; }   // tr-caps.mjs: captions in the table, app screen from the app's own Turkish strings
+if (TR && !timeline.lang && kind === 'arrows' && clean) timeline.lang = lang;   // Arrow Escape: Turkish screen and end card for the Gary reel (no captions)
+if (TR && !timeline.lang) throw new Error(`no Turkish branch for ${kind} yet`);
 console.log(`timeline: total ${timeline.t.total.toFixed(2)} s, end card ${timeline.t.endStart.toFixed(2)} s`);
 fs.writeFileSync(path.join(out, 'timeline.json'), JSON.stringify(timeline, null, 1));
 const files = synth(out, music ? { sounds, music } : { sounds });

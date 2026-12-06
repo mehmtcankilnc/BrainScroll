@@ -25,6 +25,9 @@ class FakeSocialApi(
 ) : SocialApi {
     val calls = mutableListOf<String>()
 
+    /** The reports that were sent: player, reason and what was on the screen. */
+    val reports = mutableListOf<Triple<String, ReportReason, String?>>()
+
     /** While set, the server cannot make a random name (asking for one fails like an unreachable server). */
     var failRandomNames = false
 
@@ -146,5 +149,20 @@ class FakeSocialApi(
         enter("cancelRequest:$username")
         requireReady()
         friendsState = friendsState.copy(outgoing = friendsState.outgoing - username)
+    }
+
+    /** Players who were already reported for a reason, and so are not reported twice; [reportLimit] reports are allowed. */
+    var reportLimit = 5
+
+    /** While set, the account is too new to report (its username was chosen less than a day ago). */
+    var accountTooNew = false
+
+    override suspend fun reportPlayer(username: String, reason: ReportReason, context: String?) {
+        enter("reportPlayer:$username:${reason.name}")
+        requireReady()
+        if (username.equals(this.username, ignoreCase = true)) throw SocialException.IsSelf()
+        if (accountTooNew) throw SocialException.TooNew()
+        if (reports.size >= reportLimit) throw SocialException.TooMany()
+        reports += Triple(username, reason, context)
     }
 }

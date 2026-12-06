@@ -110,3 +110,12 @@ node preview-lasers.mjs 91                                           # tahtayı 
 - **Çan (chime):** 12 kHz üstü üst tonlar atlanır; yüksek notalarda örnekleme sınırını aşıp "alias" tıslaması yapıyordu.
 - **Ses (ElevenLabs):** "s" sesleri sertti (sonuç cümlesinde enerjinin %7'si 9 kHz üstündeydi). Dönüşümde de-esser + 10 kHz alçak geçiren eklendi (`lib.mjs`). Önbellekte `.v2.wav`, mevcut mp3'ten yeniden üretilir, kredi harcamaz.
 - **Yalnızca sesi yenilemek:** `node play.mjs <oyun> --hook=N --cut=long|short --sound=S0|S2 --audio-only` mevcut videonun görüntüsünü korur, sesi yenisiyle değiştirir (saniyeler sürer).
+
+### Güvenli yerleşim, Türkçe sürüm ve kapaklar (2026-12-04)
+- **Ortak yerleşim:** altyazı y 236-396, zamanlayıcı y 400, telefon y 436 (ölçek 0,74). TikTok/Instagram/Shorts arayüzü bu bandı kapatmaz. Değerler `play.html` `:root` içinde.
+- `node safe-test.mjs`: yerleşim test klibi. `node rebuild-all.mjs`: tracker'daki tüm videoları yeniden çizer (ElevenLabs'a gitmez, yalnızca `out/voice-cache/`).
+- **Türkçe (`--lang=tr`):** `node play.mjs <oyun> --hook=N --cut=short|long --lang=tr`. Sahne metinleri uygulamanın `values-tr/strings.xml` sözlüğünden gelir (`node gen-tr-strings.mjs` → `tr-strings.js`); altyazılar `tr-caps.mjs` tablosundadır. Çevrilmeyen metin `UNTRANSLATED` olarak loglanır. Toplu: `node tr-batch.mjs` (log `out/tr-batch.log`). TR videolar sessiz (S0).
+- **Kapaklar:** `node covers-all.mjs [oyun ...] [--force]` → `covers/<oyun>_en.png` ve `_tr.png` (kanca başlığı + çözülmüş tahta, sonuç kartı yok). Kare seçimi `CIDX=<n>` ile değişir (sondan n. kare).
+- **Tracker:** `tools/reels-tracker/apply-tr.mjs [--write]` + `tr-tracker-data.mjs` TikTok satırlarına Türkçe başlık/açıklama/yorum/dosya/kapak yazar (`yayınlandı` satırlarına dokunmaz).
+
+Yeni oyun ya da yeni hook için adım adım: `docs/reels-uretim-rehberi.md`.

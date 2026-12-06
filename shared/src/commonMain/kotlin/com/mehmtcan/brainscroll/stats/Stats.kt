@@ -439,6 +439,62 @@ fun computeCrossStats(history: List<FinishedRound>): CrossStats {
     return CrossStats(played = results.size, bestTimeMs = results.mapNotNull { it.durationMs }.minOrNull())
 }
 
+/** Angle sense: the games played and the best score (out of 100 a round, so out of 500 for five angles). Null until one was finished. */
+data class AngleStats(val played: Int, val bestScore: Int?)
+
+/** Dot count: the games played and the best score (out of 100 a round, so out of 500 for five pictures). Null until one was finished. */
+data class DotStats(val played: Int, val bestScore: Int?)
+
+/** Word hunt: the games played and the fastest one (see WordHuntRound for how the time is counted). Null until one was finished. */
+data class WordHuntStats(val played: Int, val bestTimeMs: Long?)
+
+fun computeWordHuntStats(history: List<FinishedRound>): WordHuntStats {
+    val results = history.filter { it.game == GameKind.WordHunt && it.mode == Mode.ENDLESS && !it.assisted }
+    return WordHuntStats(played = results.size, bestTimeMs = results.mapNotNull { it.durationMs }.minOrNull())
+}
+
+/** Exit path: the games played and the best score (100 a box answered right, so out of 500 for five boxes). Null until one was finished. */
+data class ExitStats(val played: Int, val bestScore: Int?)
+
+fun computeExitStats(history: List<FinishedRound>): ExitStats {
+    val results = history.filter { it.game == GameKind.ExitPath && it.mode == Mode.ENDLESS && !it.assisted }
+    return ExitStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
+}
+
+/** Find the country: the games played and the best score (100 a country found, so out of 500 for five). Null until one was finished. */
+data class FindStats(val played: Int, val bestScore: Int?)
+
+fun computeFindStats(history: List<FinishedRound>): FindStats {
+    val results = history.filter { it.game == GameKind.FindCountry && it.mode == Mode.ENDLESS && !it.assisted }
+    return FindStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
+}
+
+/** Which country: the games played and the best score (100 a country named, so out of 500 for five). Null until one was finished. */
+data class WhichStats(val played: Int, val bestScore: Int?)
+
+fun computeWhichStats(history: List<FinishedRound>): WhichStats {
+    val results = history.filter { it.game == GameKind.WhichCountry && it.mode == Mode.ENDLESS && !it.assisted }
+    return WhichStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
+}
+
+/** Fill ratio: the games played and the best score (out of 100 a round, so out of 500 for five pictures). Null until one was finished. */
+data class FillStats(val played: Int, val bestScore: Int?)
+
+fun computeFillStats(history: List<FinishedRound>): FillStats {
+    val results = history.filter { it.game == GameKind.FillRatio && it.mode == Mode.ENDLESS && !it.assisted }
+    return FillStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
+}
+
+fun computeDotStats(history: List<FinishedRound>): DotStats {
+    val results = history.filter { it.game == GameKind.DotCount && it.mode == Mode.ENDLESS && !it.assisted }
+    return DotStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
+}
+
+fun computeAngleStats(history: List<FinishedRound>): AngleStats {
+    val results = history.filter { it.game == GameKind.AngleSense && it.mode == Mode.ENDLESS && !it.assisted }
+    return AngleStats(played = results.size, bestScore = results.maxOfOrNull { it.moveCount })
+}
+
 /** What the statistics screen shows for odd one out: a run's result is the number of questions answered right. */
 data class OddStats(
     val played: Int,
@@ -449,6 +505,30 @@ data class OddStats(
 fun computeOddStats(history: List<FinishedRound>): OddStats {
     val results = history.filter { it.game == GameKind.OddOne && it.mode == Mode.ENDLESS && !it.assisted }
     return OddStats(played = results.size, bestRounds = results.maxOfOrNull { it.moveCount })
+}
+
+/** What the statistics screen shows for letter swap. Every result is a win (the game cannot be lost). */
+data class LetterSwapStats(
+    val played: Int,
+    /** The fastest game (see LetterSwapRound for how the time is counted). Null until one was finished. */
+    val bestTimeMs: Long?,
+)
+
+fun computeLetterSwapStats(history: List<FinishedRound>): LetterSwapStats {
+    val results = history.filter { it.game == GameKind.LetterSwap && it.mode == Mode.ENDLESS && !it.assisted }
+    return LetterSwapStats(played = results.size, bestTimeMs = results.mapNotNull { it.durationMs }.minOrNull())
+}
+
+/** What the statistics screen shows for word ladder. Every result is a win (the game cannot be lost). */
+data class WordLadderStats(
+    val played: Int,
+    /** The fastest game (see WordLadderRound for how the time is counted). Null until one was finished. */
+    val bestTimeMs: Long?,
+)
+
+fun computeWordLadderStats(history: List<FinishedRound>): WordLadderStats {
+    val results = history.filter { it.game == GameKind.WordLadder && it.mode == Mode.ENDLESS && !it.assisted }
+    return WordLadderStats(played = results.size, bestTimeMs = results.mapNotNull { it.durationMs }.minOrNull())
 }
 
 fun computeMirrorStats(history: List<FinishedRound>): MirrorStats {

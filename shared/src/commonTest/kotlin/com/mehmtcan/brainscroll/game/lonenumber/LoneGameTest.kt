@@ -247,4 +247,14 @@ class LoneGameTest {
         assertNull(LoneRound.restore(0, stored.copy(guesses = listOf("n1", "m11")), { 0L }), "a mark for every cell is needed")
         assertNotNull(LoneRound.restore(0, stored, { 0L }))
     }
+
+    @Test
+    fun shadedCellsThatWallACornerInAreReportedAsCutOff() {
+        // The two cells next to the corner touch each other only by a corner, so shading both is allowed, and the corner is walled in.
+        val walls = setOf(1, n)
+        assertTrue(LoneRules.touching(puzzle, walls).isEmpty())
+        assertEquals(setOf(0), LoneRules.cutOff(puzzle, walls))
+        assertTrue(LoneRules.cutOff(puzzle, solution.toSet()).isEmpty(), "the answer leaves one piece")
+        assertTrue(LoneRules.cutOff(puzzle, emptySet()).isEmpty())
+    }
 }

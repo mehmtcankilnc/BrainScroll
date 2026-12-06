@@ -67,3 +67,17 @@ select date_trunc('day', at) as day, name, count(*) from app_event group by 1, 2
 -- remove what is older than 90 days (the privacy policy promises this; run it now and then)
 select purge_telemetry();
 ```
+
+## Player reports (report-player function)
+
+Players report cheaters and bad usernames from the ranks and friends pages; support gets a mail through Resend. Once:
+
+```bash
+npx supabase db push                                   # the player_report table and report_player()
+npx supabase secrets set RESEND_API_KEY=re_xxxxxxxx    # Resend > API Keys (sending access)
+npx supabase functions deploy report-player
+```
+
+Optional secrets: `REPORT_TO` (default support@playbrainscroll.com), `REPORT_FROM` (default `BrainScroll Reports <reports@playbrainscroll.com>`;
+the domain must be verified in Resend: Domains > Add domain, then the DNS records it shows). Reports are in `player_report`; a mail that
+could not be sent is in the function logs (Dashboard > Edge Functions > report-player > Logs), the report itself is kept either way.

@@ -41,7 +41,7 @@ import brainscroll.shared.generated.resources.stats_not_played
 import brainscroll.shared.generated.resources.stats_played_count
 import brainscroll.shared.generated.resources.stats_your_games
 import com.mehmtcan.brainscroll.ui.components.PillSegmented
-import com.mehmtcan.brainscroll.ui.home.GameThumbnail
+import com.mehmtcan.brainscroll.ui.home.GameThumbnailImage
 import androidx.compose.foundation.border
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.font.FontWeight
@@ -175,6 +175,18 @@ import brainscroll.shared.generated.resources.stats_lasers
 import brainscroll.shared.generated.resources.stats_untangle
 import brainscroll.shared.generated.resources.stats_codebreaker
 import brainscroll.shared.generated.resources.stats_fences
+import brainscroll.shared.generated.resources.stats_letterswap
+import brainscroll.shared.generated.resources.stat_best_score
+import brainscroll.shared.generated.resources.stats_anglesense
+import brainscroll.shared.generated.resources.stats_dotcount
+import brainscroll.shared.generated.resources.stats_exitpath
+import brainscroll.shared.generated.resources.stats_findcountry
+import brainscroll.shared.generated.resources.stats_whichcountry
+import brainscroll.shared.generated.resources.stats_fillratio
+import brainscroll.shared.generated.resources.stats_wordhunt
+import brainscroll.shared.generated.resources.favorite_wordhunt_result
+import brainscroll.shared.generated.resources.favorite_wordhunt_tag
+import brainscroll.shared.generated.resources.stats_wordladder
 import brainscroll.shared.generated.resources.stats_mirror
 import brainscroll.shared.generated.resources.stats_crosssum
 import brainscroll.shared.generated.resources.stats_oddone
@@ -195,6 +207,22 @@ import brainscroll.shared.generated.resources.favorite_cubefold_tag
 import brainscroll.shared.generated.resources.favorite_flashgrid_tag
 import brainscroll.shared.generated.resources.favorite_lonenumber_result
 import brainscroll.shared.generated.resources.favorite_fences_result
+import brainscroll.shared.generated.resources.favorite_letterswap_result
+import brainscroll.shared.generated.resources.favorite_letterswap_tag
+import brainscroll.shared.generated.resources.favorite_anglesense_result
+import brainscroll.shared.generated.resources.favorite_anglesense_tag
+import brainscroll.shared.generated.resources.favorite_dotcount_result
+import brainscroll.shared.generated.resources.favorite_dotcount_tag
+import brainscroll.shared.generated.resources.favorite_exitpath_result
+import brainscroll.shared.generated.resources.favorite_findcountry_result
+import brainscroll.shared.generated.resources.favorite_findcountry_tag
+import brainscroll.shared.generated.resources.favorite_whichcountry_result
+import brainscroll.shared.generated.resources.favorite_whichcountry_tag
+import brainscroll.shared.generated.resources.favorite_exitpath_tag
+import brainscroll.shared.generated.resources.favorite_fillratio_result
+import brainscroll.shared.generated.resources.favorite_fillratio_tag
+import brainscroll.shared.generated.resources.favorite_wordladder_result
+import brainscroll.shared.generated.resources.favorite_wordladder_tag
 import brainscroll.shared.generated.resources.favorite_mirror_result
 import brainscroll.shared.generated.resources.favorite_mirror_tag
 import brainscroll.shared.generated.resources.favorite_oddone_result
@@ -916,7 +944,22 @@ fun StatsPage(
         timed(GameKind.GreaterLess, stringResource(Res.string.stats_greaterless), "statsGreaterLess", profile.greaterLess.played, profile.greaterLess.bestTimeMs),
         timed(GameKind.Fences, stringResource(Res.string.stats_fences), "statsFences", profile.fences.played, profile.fences.bestTimeMs),
         timed(GameKind.Mirror, stringResource(Res.string.stats_mirror), "statsMirror", profile.mirror.played, profile.mirror.bestTimeMs),
+        timed(GameKind.LetterSwap, stringResource(Res.string.stats_letterswap), "statsLetterSwap", profile.letterSwap.played, profile.letterSwap.bestTimeMs),
+        timed(GameKind.WordLadder, stringResource(Res.string.stats_wordladder), "statsWordLadder", profile.wordLadder.played, profile.wordLadder.bestTimeMs),
         timed(GameKind.CrossSum, stringResource(Res.string.stats_crosssum), "statsCrossSum", profile.crossSum.played, profile.crossSum.bestTimeMs),
+        entry(GameKind.AngleSense, stringResource(Res.string.stats_anglesense), "statsAngleSense", profile.angleSense.played,
+            (profile.angleSense.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
+        entry(GameKind.DotCount, stringResource(Res.string.stats_dotcount), "statsDotCount", profile.dotCount.played,
+            (profile.dotCount.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
+        timed(GameKind.WordHunt, stringResource(Res.string.stats_wordhunt), "statsWordHunt", profile.wordHunt.played, profile.wordHunt.bestTimeMs),
+        entry(GameKind.ExitPath, stringResource(Res.string.stats_exitpath), "statsExitPath", profile.exitPath.played,
+            (profile.exitPath.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
+        entry(GameKind.FindCountry, stringResource(Res.string.stats_findcountry), "statsFindCountry", profile.findCountry.played,
+            (profile.findCountry.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
+        entry(GameKind.WhichCountry, stringResource(Res.string.stats_whichcountry), "statsWhichCountry", profile.whichCountry.played,
+            (profile.whichCountry.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
+        entry(GameKind.FillRatio, stringResource(Res.string.stats_fillratio), "statsFillRatio", profile.fillRatio.played,
+            (profile.fillRatio.bestScore?.toString() ?: "-") to stringResource(Res.string.stat_best_score)),
         entry(GameKind.OddOne, stringResource(Res.string.stats_oddone), "statsOddOne", profile.oddOne.played,
             (profile.oddOne.bestRounds?.toString() ?: "-") to stringResource(Res.string.stat_best_rounds)),
         moves(GameKind.CodeBreaker, stringResource(Res.string.stats_codebreaker), "statsCodeBreaker", profile.codeBreaker.played, profile.codeBreaker.bestTimeMs, profile.codeBreaker.fewestMoves),
@@ -1015,7 +1058,7 @@ private fun StatGroup(entry: StatEntry) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            GameThumbnail(
+            GameThumbnailImage(
                 entry.kind,
                 Language.entries.first(),
                 Modifier.size(52.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control),
@@ -1218,7 +1261,16 @@ private fun holdsRecord(profile: ProfileState, round: FinishedRound): Boolean {
         GameKind.GreaterLess -> profile.greaterLess.bestTimeMs
         GameKind.Fences -> profile.fences.bestTimeMs
         GameKind.Mirror -> profile.mirror.bestTimeMs
+        GameKind.LetterSwap -> profile.letterSwap.bestTimeMs
+        GameKind.WordLadder -> profile.wordLadder.bestTimeMs
         GameKind.OddOne -> null
+        GameKind.AngleSense -> null
+        GameKind.DotCount -> null
+        GameKind.FillRatio -> null
+        GameKind.ExitPath -> null
+        GameKind.FindCountry -> null
+        GameKind.WhichCountry -> null
+        GameKind.WordHunt -> profile.wordHunt.bestTimeMs
         GameKind.CrossSum -> profile.crossSum.bestTimeMs
         GameKind.Line -> profile.line.bestTimeMs
     }
@@ -1333,7 +1385,7 @@ private fun FavoriteCard(round: FinishedRound, record: Boolean, onReplay: () -> 
             .padding(Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        GameThumbnail(round.game, round.language, Modifier.size(64.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control))
+        GameThumbnailImage(round.game, round.language, Modifier.size(64.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // A flow: the pills sit beside the name when there is room, and drop under it when the name is long (German, Spanish),
             // so the name never gets squeezed into a column of broken words.
@@ -1410,7 +1462,16 @@ private fun favoriteResult(round: FinishedRound): String {
         round.game == GameKind.GreaterLess -> stringResource(Res.string.favorite_greaterless_result, time)
         round.game == GameKind.Fences -> stringResource(Res.string.favorite_fences_result, time)
         round.game == GameKind.Mirror -> stringResource(Res.string.favorite_mirror_result, time)
+        round.game == GameKind.LetterSwap -> stringResource(Res.string.favorite_letterswap_result, round.moveCount, time)
+        round.game == GameKind.WordLadder -> stringResource(Res.string.favorite_wordladder_result, round.moveCount, time)
         round.game == GameKind.OddOne -> stringResource(Res.string.favorite_oddone_result, round.moveCount)
+        round.game == GameKind.AngleSense -> stringResource(Res.string.favorite_anglesense_result, round.moveCount)
+        round.game == GameKind.DotCount -> stringResource(Res.string.favorite_dotcount_result, round.moveCount)
+        round.game == GameKind.FillRatio -> stringResource(Res.string.favorite_fillratio_result, round.moveCount)
+        round.game == GameKind.ExitPath -> stringResource(Res.string.favorite_exitpath_result, round.moveCount)
+        round.game == GameKind.FindCountry -> stringResource(Res.string.favorite_findcountry_result, round.moveCount)
+        round.game == GameKind.WhichCountry -> stringResource(Res.string.favorite_whichcountry_result, round.moveCount)
+        round.game == GameKind.WordHunt -> stringResource(Res.string.favorite_wordhunt_result, time)
         round.game == GameKind.CrossSum -> stringResource(Res.string.favorite_crosssum_result, time)
         round.game == GameKind.CodeBreaker -> stringResource(Res.string.favorite_codebreaker_result, round.moveCount, time)
         round.game == GameKind.Untangle -> stringResource(Res.string.favorite_untangle_result, time)
@@ -1478,7 +1539,16 @@ private fun favoriteTag(round: FinishedRound): String = when (round.game) {
     GameKind.GreaterLess -> stringResource(Res.string.favorite_greaterless_tag)
     GameKind.Fences -> stringResource(Res.string.favorite_fences_tag)
     GameKind.Mirror -> stringResource(Res.string.favorite_mirror_tag)
+    GameKind.LetterSwap -> stringResource(Res.string.favorite_letterswap_tag)
+    GameKind.WordLadder -> stringResource(Res.string.favorite_wordladder_tag)
     GameKind.OddOne -> stringResource(Res.string.favorite_oddone_tag)
+    GameKind.AngleSense -> stringResource(Res.string.favorite_anglesense_tag)
+    GameKind.DotCount -> stringResource(Res.string.favorite_dotcount_tag)
+    GameKind.FillRatio -> stringResource(Res.string.favorite_fillratio_tag)
+    GameKind.ExitPath -> stringResource(Res.string.favorite_exitpath_tag)
+    GameKind.FindCountry -> stringResource(Res.string.favorite_findcountry_tag)
+    GameKind.WhichCountry -> stringResource(Res.string.favorite_whichcountry_tag)
+    GameKind.WordHunt -> stringResource(Res.string.favorite_wordhunt_tag)
     GameKind.CrossSum -> stringResource(Res.string.favorite_crosssum_tag)
     GameKind.Line -> stringResource(Res.string.favorite_line_tag)
 }

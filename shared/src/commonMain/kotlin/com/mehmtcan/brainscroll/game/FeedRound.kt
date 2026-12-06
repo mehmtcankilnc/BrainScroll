@@ -43,6 +43,15 @@ enum class GameKind(val id: String) {
     CrossSum("crosssum"),
     ColorSeq("colorseq"),
     CubeFold("cubefold"),
+    LetterSwap("letterswap"),
+    WordLadder("wordladder"),
+    AngleSense("anglesense"),
+    DotCount("dotcount"),
+    FillRatio("fillratio"),
+    WordHunt("wordhunt"),
+    ExitPath("exitpath"),
+    FindCountry("findcountry"),
+    WhichCountry("whichcountry"),
 
     /** "Tek Çizgi": the daily puzzle, and a page of the feed (see docs/tek-cizgi-plan.md). */
     Line("line"),
@@ -62,7 +71,7 @@ val FinishedRound.moveCount: Int
     get() = when (game) {
         GameKind.Word -> guesses.size
         GameKind.Memory -> guesses.size / 2
-        GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.Line -> guesses.firstOrNull()?.toIntOrNull() ?: 0
+        GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes, GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum, GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath, GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess, GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold, GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath, GameKind.FindCountry, GameKind.WhichCountry, GameKind.Line -> guesses.firstOrNull()?.toIntOrNull() ?: 0
     }
 
 /**
@@ -116,6 +125,15 @@ interface FeedRound {
      * puzzle is over. The page can ask for it without waiting.
      */
     fun guideTask(): GuideTask?
+
+    /**
+     * True for a game whose guide goes on from step to step on the same board (exit path shows one more stretch of the ball's way
+     * each time): asking again is never "the same step shown again for nothing", it is the next step and costs like one.
+     */
+    val guideAdvances: Boolean get() = false
+
+    /** A step of the guide was paid for (called every time, not only the first: [markAssisted] is the one for the first). */
+    fun onGuideGiven() {}
 
     /** What has to be saved to rebuild this round later. */
     fun toStored(): StoredRound

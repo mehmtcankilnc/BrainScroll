@@ -8,11 +8,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.mehmtcan.brainscroll.account.AccountState
 import com.mehmtcan.brainscroll.account.DeepLinkInbox
@@ -154,9 +157,87 @@ class SocialUiTest {
     }
 
     @Test
-    fun theRanksPageHasAWayToReportAUsername() = runComposeUiTest {
-        openRanks(cloud(member = true, username = "carol"))
-        assertTrue(hasAnyText("Uygunsuz bir kullanıcı adı", "inappropriate username"), "other players' names can be reported (App Store 1.2)")
+    fun otherPlayersHaveThreeDotsThatReportThemAndMyLineHasNone() = runComposeUiTest {
+        val cloud = cloud(member = true, username = "carol") { speedToday = table }
+        openRanks(cloud)
+        waitForText("alice")
+        assertEquals(2, onAllNodesWithTag("reportMore").fetchSemanticsNodes().size, "alice and bob, not me (carol)")
+        onAllNodesWithTag("reportMore")[0].performClick()
+        waitForIdle()
+        snap("490_report_dialog")
+        assertTrue(onAllNodesWithTag("reportDialog").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(hasAnyText("alice oyuncusunu", "reporting alice"), "the dialog names the player")
+
+        // Nothing is sent until a reason is chosen.
+        onNodeWithTag("reportSend").performClick()
+        waitForIdle()
+        assertTrue(cloud.social.reports.isEmpty())
+        onNodeWithTag("reportReasonCheat").performClick()
+        onNodeWithTag("reportSend").performClick()
+        waitUntil(timeoutMillis = 5_000) { cloud.social.reports.isNotEmpty() }
+        assertEquals("alice", cloud.social.reports.single().first)
+        assertEquals(com.mehmtcan.brainscroll.social.ReportReason.Cheat, cloud.social.reports.single().second)
+        assertTrue(cloud.social.reports.single().third!!.contains("Today", ignoreCase = true), "what was on the screen goes along: ${cloud.social.reports.single().third}")
+        waitForText("bildirimin gönderildi", "report was sent")
+        assertTrue(onAllNodesWithTag("reportDialog").fetchSemanticsNodes().isEmpty(), "the dialog closes")
+    }
+
+    @Test
+    fun cancelClosesTheReportDialogAndSendsNothing() = runComposeUiTest {
+        val cloud = cloud(member = true, username = "carol") { speedToday = table }
+        openRanks(cloud)
+        waitForText("bob")
+        onAllNodesWithTag("reportMore")[1].performClick()
+        onNodeWithTag("reportReasonUsername").performClick()
+        onNodeWithTag("reportCancel").performClick()
+        waitForIdle()
+        assertTrue(onAllNodesWithTag("reportDialog").fetchSemanticsNodes().isEmpty())
+        assertTrue(cloud.social.reports.isEmpty())
+    }
+
+    @Test
+    fun aTooNewAccountIsToldToWaitADay() = runComposeUiTest {
+        val cloud = cloud(member = true, username = "carol") { speedToday = table; accountTooNew = true }
+        openRanks(cloud)
+        waitForText("bob")
+        onAllNodesWithTag("reportMore")[1].performClick()
+        onNodeWithTag("reportReasonCheat").performClick()
+        onNodeWithTag("reportSend").performClick()
+        waitForText("çok yeni", "too new")
+        assertTrue(cloud.social.reports.isEmpty())
+    }
+
+    @Test
+    fun pressingAndHoldingALineOpensTheSameDialog() = runComposeUiTest {
+        openRanks(cloud(member = true, username = "carol") { speedToday = table })
+        waitForText("bob")
+        onNode(hasText("bob")).performTouchInput { longClick() }
+        waitForIdle()
+        assertTrue(onAllNodesWithTag("reportDialog").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun aSixteenLetterNameOnASmallScreenWithBigTextKeepsTheNumbersAndTheDotsInReach() = runComposeUiTest {
+        val long = "Abcdefghijklmnop"
+        val cloud = cloud(member = true, username = long) {
+            speedToday = listOf(DailyRow(1, "Zyxwvutsrqponmlk", 2, 30_000), DailyRow(2, long, 3, 12_000, isMe = true))
+        }
+        start(cloud, fontScale = 1.5f, screen = 360 to 640)
+        goHome()
+        // With big text the "See all" of the home page is below the fold.
+        onNode(hasScrollAction()).performScrollToNode(hasText("Tümü") or hasText("See all"))
+        clickAny("Tümü", "See all")
+        waitForIdle()
+        // The filters take most of a small screen with big text: scroll to the table.
+        onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)).onLast().performScrollToNode(hasText("Zyxw", substring = true))
+        waitForIdle()
+        snap("491_ranks_long_names_big_text")
+        val dots = onAllNodesWithTag("reportMore")[0].fetchSemanticsNode().boundsInRoot
+        val rowNumber = onAllNodes(hasText("00:30"), useUnmergedTree = true)[0].fetchSemanticsNode().boundsInRoot
+        val name = onAllNodes(hasText("Zyxw", substring = true), useUnmergedTree = true)[0].fetchSemanticsNode().boundsInRoot
+        assertTrue(dots.right <= 361f && dots.left >= 0f, "the dots stay on the screen: $dots")
+        assertTrue(rowNumber.right <= dots.left + 1f, "the time ends before the dots: $rowNumber $dots")
+        assertTrue(name.right <= rowNumber.left + 1f, "the name is cut short instead of running into the time: $name $rowNumber")
     }
 
     @Test

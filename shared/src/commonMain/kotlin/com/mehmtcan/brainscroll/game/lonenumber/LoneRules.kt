@@ -40,6 +40,31 @@ object LoneRules {
         return seen.size == n * n - shaded.size
     }
 
+    /**
+     * The cells that are not shaded and are cut off from the biggest piece of the cells left: shaded cells walled them in. Empty when the
+     * cells left are one piece.
+     */
+    fun cutOff(puzzle: LonePuzzle, shaded: Set<Int>): Set<Int> {
+        val n = puzzle.size
+        val open = (0 until n * n).filter { it !in shaded }
+        val seen = HashSet<Int>()
+        var biggest = emptyList<Int>()
+        for (start in open) {
+            if (start in seen) continue
+            val piece = ArrayList<Int>()
+            val stack = ArrayDeque<Int>()
+            stack.add(start)
+            seen += start
+            while (stack.isNotEmpty()) {
+                val cell = stack.removeLast()
+                piece += cell
+                for (next in puzzle.neighbours(cell)) if (next !in shaded && seen.add(next)) stack.add(next)
+            }
+            if (piece.size > biggest.size) biggest = piece
+        }
+        return open.filterTo(HashSet()) { it !in biggest }
+    }
+
     /** Whether [shaded] follows the three rules, so the board is solved. */
     fun isSolved(puzzle: LonePuzzle, shaded: Set<Int>): Boolean =
         repeated(puzzle, shaded).isEmpty() && touching(puzzle, shaded).isEmpty() && isJoined(puzzle, shaded)

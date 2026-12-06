@@ -50,6 +50,8 @@ class GuideRingUiTest {
     @Test fun greaterless() = ring(GameKind.GreaterLess, "greaterless", "glCell")
     @Test fun fences() = ring(GameKind.Fences, "fences", "fenceEdge")
     @Test fun mirror() = ring(GameKind.Mirror, "mirror", "mirrorCell")
+    @Test fun letterswap() = ring(GameKind.LetterSwap, "letterswap", "letterSwapTile")
+    @Test fun wordladder() = ring(GameKind.WordLadder, "wordladder", "wordLadderCurrent")
     @Test fun oddone() = ring(GameKind.OddOne, "oddone", "oddNumber")
     @Test fun crosssum() = ring(GameKind.CrossSum, "crosssum", "crossCell")
     @Test fun lonenumber() = ring(GameKind.LoneNumber, "lonenumber", "loneCell")

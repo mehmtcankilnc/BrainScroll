@@ -11,6 +11,15 @@ import brainscroll.shared.generated.resources.game_greaterless
 import brainscroll.shared.generated.resources.game_lamps
 import brainscroll.shared.generated.resources.game_lonenumber
 import brainscroll.shared.generated.resources.game_crosssum
+import brainscroll.shared.generated.resources.game_letterswap
+import brainscroll.shared.generated.resources.game_anglesense
+import brainscroll.shared.generated.resources.game_dotcount
+import brainscroll.shared.generated.resources.game_exitpath
+import brainscroll.shared.generated.resources.game_findcountry
+import brainscroll.shared.generated.resources.game_whichcountry
+import brainscroll.shared.generated.resources.game_fillratio
+import brainscroll.shared.generated.resources.game_wordhunt
+import brainscroll.shared.generated.resources.game_wordladder
 import brainscroll.shared.generated.resources.game_mirror
 import brainscroll.shared.generated.resources.game_oddone
 import brainscroll.shared.generated.resources.game_zerosones
@@ -86,7 +95,16 @@ fun GameKind.displayName(): String = stringResource(
         GameKind.GreaterLess -> Res.string.game_greaterless
         GameKind.Fences -> Res.string.game_fences
         GameKind.Mirror -> Res.string.game_mirror
+        GameKind.LetterSwap -> Res.string.game_letterswap
+        GameKind.WordLadder -> Res.string.game_wordladder
         GameKind.OddOne -> Res.string.game_oddone
+        GameKind.AngleSense -> Res.string.game_anglesense
+        GameKind.DotCount -> Res.string.game_dotcount
+        GameKind.FillRatio -> Res.string.game_fillratio
+        GameKind.ExitPath -> Res.string.game_exitpath
+        GameKind.FindCountry -> Res.string.game_findcountry
+        GameKind.WhichCountry -> Res.string.game_whichcountry
+        GameKind.WordHunt -> Res.string.game_wordhunt
         GameKind.CrossSum -> Res.string.game_crosssum
         GameKind.Line -> Res.string.game_line
     },

@@ -8,6 +8,8 @@
   @font-face { font-family: 'Nunito'; font-weight: 500; src: url('../../shared/src/commonMain/composeResources/font/nunito_medium.ttf'); }
   @font-face { font-family: 'Nunito'; font-weight: 700; src: url('../../shared/src/commonMain/composeResources/font/nunito_bold.ttf'); }
   :root {
+    /* safe layout (video px, 1080x1920): caption y 236-396, timer 400-428, phone 436-1478 (792x1408 scaled). Tune here. */
+    --cap-top: 236px; --cap-h: 160px; --timer-top: 400px; --phone-top: 436px; --phone-scale: 0.74;
     --bg-page: #121212; --bg-surface: #1F1F1F; --bg-raised: #2A2A2A;
     --text-primary: #F5F5F5; --text-secondary: #8C8C8C;
     --correct: #7ED957; --pending: #FFC93C; --error: #FF5A5A; --blue: #4DB8FF; --orange: #FF9F43;
@@ -18,15 +20,15 @@
   svg text { font-family: 'Nunito', sans-serif; }
 
   /* caption band above the phone, timer under it */
-  #cap { left: 60px; top: 52px; width: 960px; height: 168px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 68px; line-height: 80px; letter-spacing: -1px; opacity: 0; }
+  #cap { left: 60px; top: var(--cap-top); width: 960px; height: var(--cap-h); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 68px; line-height: 80px; letter-spacing: -1px; opacity: 0; }
   #cap .g { color: var(--correct); } #cap .y { color: var(--pending); } #cap .b { color: var(--blue); } #cap .o { color: var(--orange); } #cap .r { color: #FF5A5A; }
-  #timer { left: 144px; top: 226px; width: 792px; height: 28px; display: none; align-items: center; gap: 18px; }
+  #timer { left: calc(540px - 396px * var(--phone-scale)); top: var(--timer-top); width: calc(792px * var(--phone-scale)); height: 28px; display: none; align-items: center; gap: 18px; }
   #tnum { width: 44px; text-align: center; font-weight: 700; font-size: 34px; color: var(--pending); }
   #track { flex: 1; height: 12px; border-radius: 6px; background: var(--bg-raised); overflow: hidden; }
   #fill { height: 100%; width: 100%; border-radius: 6px; background: var(--pending); transform-origin: 0 0; }
 
   /* the phone: a 360 x 640 dp screen scaled by 2.2 */
-  #phone { left: 144px; top: 262px; width: 792px; height: 1408px; overflow: hidden; border-radius: 44px; background: var(--bg-page); outline: 3px solid #2A2A2A; outline-offset: 0; opacity: 0; }
+  #phone { left: 144px; top: var(--phone-top); width: 792px; height: 1408px; transform-origin: 50% 0; overflow: hidden; border-radius: 44px; background: var(--bg-page); outline: 3px solid #2A2A2A; outline-offset: 0; opacity: 0; }
   #screen { position: absolute; left: 0; top: 0; width: 360px; height: 640px; transform: scale(2.2); transform-origin: 0 0; }
   .page { position: absolute; left: 0; top: 0; width: 360px; height: 640px; background: var(--bg-page); overflow: hidden; }
   #glow { left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; pointer-events: none; }
@@ -38,7 +40,7 @@
   #mascot { left: 350px; top: 520px; width: 380px; height: 380px; }
   .center { left: 0; width: 1080px; text-align: center; }
   #endWord { top: 950px; font-weight: 700; font-size: 128px; letter-spacing: -2px; } #endWord b { color: var(--correct); font-weight: 700; }
-  #endTag { top: 1110px; font-weight: 500; font-size: 50px; color: var(--text-secondary); }
+  #endTag { top: 1110px; font-weight: 500; font-size: 42px; color: var(--text-secondary); }
   #endPill { left: 50%; transform: translateX(-50%); top: 1230px; height: 84px; padding: 0 44px; border-radius: 999px; background: var(--bg-surface); color: var(--correct); font-weight: 700; font-size: 38px; white-space: nowrap; display: flex; align-items: center; justify-content: center; letter-spacing: 0.5px; }
 </style>
 </head>
@@ -55,15 +57,17 @@
   <div id="endPill" class="abs">Download on the App Store</div>
 </div>
 <script src="shared.js"></script>
+<script src="tr-strings.js"></script>
 <script>
 // =====================================================================================================================
 // Common pieces: the card at the bottom (with a colored title), the feed page frame, text fitting
 // =====================================================================================================================
 const lerpColor = (a, b, p) => mix(a, b, clamp01(p));
 function resultCardC(a, title, line, color) {
+  if (window.NOCARD) return '';   // cover stills: the solved board without the result card (--cover)
   if (a <= 0) return '';
   return box(16, 496 + (1 - a) * 16, 328, 112, `background:${C.surface};border-radius:16px;opacity:${a}`,
-    txt(0, 16, 328, 28, title, '700 22px Nunito', color) + txt(0, 48, 328, 22, line, '400 16px Nunito', C.text) + txt(0, 74, 328, 16, 'Swipe up for the next puzzle', '400 12px Nunito', C.dim)
+    txt(0, 16, 328, 28, title, '700 22px Nunito', color) + txt(0, 48, 328, 22, line, '400 16px Nunito', C.text) + txt(0, 74, 328, 16, tr('Swipe up for the next puzzle', 'Sıradaki bulmaca için yukarı kaydır'), '400 12px Nunito', C.dim)
     + box(280, 0, 48, 48, 'display:flex;align-items:center;justify-content:center', HEART));
 }
 const measureCtx = document.createElement('canvas').getContext('2d');
@@ -225,7 +229,7 @@ function nonogramScene(D) {
         } else inner += box(x, y, cell, cell, `background:${col};border-radius:16px;border:1px solid rgba(140,140,140,.3);opacity:${f1(1 - (isFilled ? 0 : morph))}`);
       }
       o += `<div style="position:absolute;left:0;top:0;width:360px;height:640px;transform-origin:${f1(cx0 + boardSide / 2)}px ${f1(cy0 + boardSide / 2)}px;transform:scale(${f1(1 + 0.2 * z)})">${inner}</div>`;
-      if (t >= settle) o += resultCardC(standard(clamp01((t - settle) / 0.4)), `It is a ${D.name}!`, D.timeText, accent);
+      if (t >= settle) o += resultCardC(standard(clamp01((t - settle) / 0.4)), tr(`It is a ${D.name}!`, `Bu bir ${({ rocket: 'roket' })[D.name] || D.name}!`), D.timeText, accent);
       else {
         o += hint(507, 1, 'Fill the cells to reveal the picture');
         o += roundBtn(112, 541, `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M8.4 8.4 L19.6 19.6 M19.6 8.4 L8.4 19.6" stroke="${C.text}" stroke-width="2.52" stroke-linecap="round" fill="none"/></svg>`)
@@ -247,6 +251,7 @@ function nonogramScene(D) {
 // =====================================================================================================================
 // 3. Topic Groups  (TopicGroupsPage.kt)
 // =====================================================================================================================
+const FLAG_TR = `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#E30A17"/><circle cx="25.8" cy="30" r="15.6" fill="#fff"/><circle cx="29.4" cy="30" r="12.6" fill="#E30A17"/><path d="${[...Array(10).keys()].map((i) => { const r = i % 2 ? 2.4 : 6, a = (-90 + i * 36) * Math.PI / 180; return (i ? 'L' : 'M') + (39.6 + r * Math.cos(a)).toFixed(1) + ' ' + (30 + r * Math.sin(a)).toFixed(1); }).join(' ')}Z" fill="#fff"/></svg>`;
 const FLAG_EN = `<svg width="38" height="38" viewBox="0 0 38 38"><defs><clipPath id="fl"><circle cx="19" cy="19" r="19"/></clipPath></defs><g clip-path="url(#fl)"><rect width="38" height="38" fill="#012169"/><path d="M0 0 L38 38 M38 0 L0 38" stroke="#fff" stroke-width="7.6"/><path d="M0 0 L38 38 M38 0 L0 38" stroke="#C8102E" stroke-width="2.66"/><rect x="15.2" y="0" width="7.6" height="38" fill="#fff"/><rect x="0" y="15.2" width="38" height="7.6" fill="#fff"/><rect x="17.1" y="0" width="3.8" height="38" fill="#C8102E"/><rect x="0" y="17.1" width="38" height="3.8" fill="#C8102E"/></g><circle cx="19" cy="19" r="18" fill="none" stroke="rgba(140,140,140,.6)" stroke-width="2"/></svg>`;
 function topicScene(D) {
   const G = [C.blue, C.green, C.yellow, C.orange];
@@ -288,7 +293,7 @@ function topicScene(D) {
       const found = solves.filter((s) => s.t <= t).length;
       let o = hud('Topic Groups', streak(t, settle, D.streakBefore));
       o += box(16, 56, 328, 32, 'display:flex;gap:8px;align-items:center', chip(`Found ${found}/4`, C.dim) + chip('Mistakes 0', C.dim));
-      o += box(296, 48, 48, 48, 'display:flex;align-items:center;justify-content:center', FLAG_EN);
+      o += box(296, 48, 48, 48, 'display:flex;align-items:center;justify-content:center', LANG === 'tr' ? FLAG_TR : FLAG_EN);
       // tiles
       for (let w = 0; w < 16; w++) {
         const g = Math.floor(w / 4), fT = foundT(w), isFound = t >= fT, pk = pickT[w] != null && t >= pickT[w] && !isFound;
@@ -310,7 +315,7 @@ function topicScene(D) {
       solves.forEach((s, rank) => {
         const sh = standard(clamp01((t - s.t - BDELAY - late(s.g)) / BMS));
         if (sh <= 0) return;
-        const g = D.groups[s.g], title = g.title.toUpperCase(), joined = g.words.join(', ');
+        const g = D.groups[s.g], title = g.title.toLocaleUpperCase(LANG === 'tr' ? 'tr' : 'en'), joined = g.words.join(', ');
         const w = tileW * 4 + 24, y = by + rank * (tileH + 8);
         o += box(bx, y, w, tileH, `background:${G[s.g]};border-radius:12px;opacity:${f1(sh)};z-index:3`,
           txt(0, tileH * 0.17, w, tileH * 0.34, title, `700 ${f1(fitPx(title, 700, w - 16, tileH * 0.27))}px Nunito`, C.page)
@@ -1035,8 +1040,8 @@ function arrowsScene(D) {
     win,
     html(t) {
       const left = D.arrows.filter((_, i) => !(i in tapAt) || tapAt[i] > t).length, done = t >= win;
-      let o = hud('Arrow Escape', streak(t, win, D.streakBefore));
-      o += chipsRow(chip(`Left ${left}`, C.dim), chip('Mistakes 0', C.dim));
+      let o = hud(tr('Arrow Escape', 'Ok Kaçışı'), streak(t, win, D.streakBefore));
+      o += chipsRow(chip(tr(`Left ${left}`, `Kalan ${left}`), C.dim), chip(tr('Mistakes 0', 'Hata 0'), C.dim));
       let svg = `<svg width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" style="position:absolute;left:${BX}px;top:${BY}px;overflow:hidden">`;
       for (let c = 0; c < n * n; c++) svg += `<rect x="${f1((c % n) * cell + 2)}" y="${f1(Math.floor(c / n) * cell + 2)}" width="${f1(cell - 4)}" height="${f1(cell - 4)}" rx="8" fill="${C.surface}" stroke="rgba(140,140,140,.35)" stroke-width="1.5"/>`;
       D.arrows.forEach((a, i) => {
@@ -1047,9 +1052,9 @@ function arrowsScene(D) {
           + `<path d="M${f1(tx)} ${f1(ty)} L${f1(bx - dy * hf)} ${f1(by + dx * hf)} L${f1(bx + dy * hf)} ${f1(by - dx * hf)} Z" fill="${col}" stroke="${col}" stroke-width="${f1(cell * 0.06)}" stroke-linejoin="round"/>`;
       });
       o += svg + '</svg>';
-      if (done) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'All arrows escaped!', `0 mistakes · ${D.timeText}`, C.green);
+      if (done) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('All arrows escaped!', 'Tüm oklar kaçtı!'), tr(`0 mistakes · ${D.timeText}`, `0 hata · ${D.timeText}`), C.green);
       else {
-        o += txt(16, 462, 328, 52, 'Tap an arrow to slide it off the board. It can only leave if nothing is in front of its head', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += txt(16, 462, 328, 52, tr('Tap an arrow to slide it off the board. It can only leave if nothing is in front of its head', 'Bir oka dokun, yolu boyunca kayıp tahtadan çıksın. Ok başının önünde başka ok yoksa çıkabilir'), '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
         o += roundBtn(152, 528, ICON.restart(C.text), { enabled: left > 0 && left < D.arrows.length });
       }
       return o + ripples(t, D.taps.map((k) => { const [cx, cy] = ctr(D.arrows[k.arrow].cells[D.arrows[k.arrow].cells.length - 1]); return { t: k.t, x: BX + cx, y: BY + cy }; }));
@@ -1164,16 +1169,17 @@ function wordScene(D) {
   const TILE = 56, TG = 6, FLIP = 0.5, STAG = 0.1, ROWS = D.maxAttempts, GW = 5 * TILE + 4 * TG, GX = (360 - GW) / 2, GY = 128, KY = 480, KG = 4;
   const win = D.rows[D.rows.length - 1].tEnter + FLIP + 4 * STAG + 0.05, lostW = D.lost || null;
   // the keyboard: rows of the English layout, the width of a key as the app works it out (weights), Enter and delete at the right
-  const LAYOUT = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], WIDEST = 10.4, keys = {};
+  const LAYOUT = LANG === 'tr' ? ['ERTYUIOPĞÜ', 'ASDFGHJKLŞİ', 'ZCVBNMÖÇ'] : ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], keys = {};
+  const WIDEST = Math.max(LAYOUT[0].length, LAYOUT[1].length + 1.4, LAYOUT[2].length + 1.4);   // as WordleKeyboard.kt: Turkish has 11 letters in its second row
   LAYOUT.forEach((letters, ri) => {
     const items = []; const free = WIDEST - letters.length - (ri === 1 ? 1.4 : 0);
     if (ri === 0 && free > 0) items.push({ w: free / 2 });
-    letters.split('').forEach((ch) => items.push({ w: ri === 2 ? (WIDEST - 3.4) / 7 : 1, ch }));
+    letters.split('').forEach((ch) => items.push({ w: ri === 2 ? (WIDEST - 3.4) / letters.length : 1, ch }));
     if (ri === 0 && free > 0) items.push({ w: free / 2 }); else if (ri === 1) items.push({ w: 1.4, ch: '←' }); else if (ri === 2) items.push({ w: 3.4, ch: 'ENTER' });
     const unit = (328 - 8 - KG * (items.length - 1)) / WIDEST; let x = 16 + 4;
     items.forEach((it) => { const w = it.w * unit; if (it.ch) keys[it.ch] = { x, y: KY + ri * (48 + KG), w }; x += w + KG; });
   });
-  const FLAGSVG = `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#012169"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#fff" stroke-width="10"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#C8102E" stroke-width="4"/><path d="M30 0 V60 M0 30 H60" stroke="#fff" stroke-width="16"/><path d="M30 0 V60 M0 30 H60" stroke="#C8102E" stroke-width="9"/></svg>`;
+  const FLAGSVG = LANG === 'tr' ? `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#E30A17"/><circle cx="25.8" cy="30" r="15.6" fill="#fff"/><circle cx="29.4" cy="30" r="12.6" fill="#E30A17"/><path d="${[...Array(10).keys()].map((i) => { const r = i % 2 ? 2.4 : 6, a = (-90 + i * 36) * Math.PI / 180; return (i ? 'L' : 'M') + f1(39.6 + r * Math.cos(a)) + ' ' + f1(30 + r * Math.sin(a)); }).join(' ')}Z" fill="#fff"/></svg>` : `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#012169"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#fff" stroke-width="10"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#C8102E" stroke-width="4"/><path d="M30 0 V60 M0 30 H60" stroke="#fff" stroke-width="16"/><path d="M30 0 V60 M0 30 H60" stroke="#C8102E" stroke-width="9"/></svg>`;
   const tile = (x, y, ch, st, sy = 1, pop = 1) => {
     let fill = 'transparent', col = C.text, bd = `2px solid ${C.strong}`;
     if (st === 'empty') { fill = 'rgba(31,31,31,.75)'; bd = '2px solid rgba(140,140,140,.4)'; }
@@ -1185,7 +1191,7 @@ function wordScene(D) {
   return {
     win,
     html(t) {
-      let o = hud('Word puzzle', streak(t, lostW ? 1e9 : win, D.streakBefore));
+      let o = hud(tr('Word puzzle', 'Kelime bulmacası'), streak(t, lostW ? 1e9 : win, D.streakBefore));
       o += box(296, 48, 48, 48, 'display:flex;align-items:center;justify-content:center;', `<div style="border-radius:50%;box-shadow:0 0 0 2px rgba(140,140,140,.6)">${FLAGSVG}</div>`);
       const known = {};                                        // what the keyboard knows: green over yellow over grey
       D.rows.forEach((r) => { if (t >= r.tEnter) r.word.split('').forEach((ch, i) => { const s = r.res[i], cur = known[ch]; if (!cur || (s === 'g') || (s === 'y' && cur === 'b')) known[ch] = s; }); });
@@ -1201,13 +1207,13 @@ function wordScene(D) {
           else o += tile(x, y, '', 'empty');
         }
       }
-      if (done) o += lostW ? resultCardC(standard(clamp01((t - win) / 0.4)), 'Not solved', `The word was ${lostW.answer} · ${lostW.timeText}`, C.text) : resultCardC(standard(clamp01((t - win) / 0.4)), 'Solved', `${D.rows.length} guesses`, C.green);
+      if (done) o += lostW ? resultCardC(standard(clamp01((t - win) / 0.4)), tr('Not solved', 'Çözülemedi'), tr(`The word was ${lostW.answer} · ${lostW.timeText}`, `Cevap: ${lostW.answer} · ${lostW.timeText}`), C.text) : resultCardC(standard(clamp01((t - win) / 0.4)), tr('Solved', 'Çözüldü'), tr(`${D.rows.length} guesses`, `${D.rows.length} tahmin`), C.green);
       else {
         for (const ch of Object.keys(keys)) {
           const k = keys[ch]; let fill = C.surface, col = C.text, bd = C.surface, font = '500 16px Nunito';
           if (ch === '←') { fill = C.red; bd = C.red; } else if (ch === 'ENTER') { fill = C.green; bd = C.green; col = C.greenOn; font = '400 12px Nunito'; }
           else if (known[ch] === 'g') { fill = C.green; bd = C.green; col = C.greenOn; } else if (known[ch] === 'y') { col = C.yellow; bd = C.yellow; } else if (known[ch] === 'b') col = C.disabled;
-          o += box(k.x, k.y, k.w, 48, `box-sizing:border-box;border-radius:12px;background:${fill};border:2px solid ${bd};display:flex;align-items:center;justify-content:center;font:${font};color:${col}`, ch === '←' ? '←' : ch);
+          o += box(k.x, k.y, k.w, 48, `box-sizing:border-box;border-radius:12px;background:${fill};border:2px solid ${bd};display:flex;align-items:center;justify-content:center;font:${font};color:${col}`, ch === '←' ? '←' : ch === 'ENTER' ? tr('ENTER', 'GİR') : ch);
         }
       }
       const rp = []; D.rows.forEach((r) => { r.word.split('').forEach((ch, i) => { const k = keys[ch]; rp.push({ t: r.tl[i], x: k.x + k.w / 2, y: k.y + 24 }); }); const e = keys.ENTER; rp.push({ t: r.tEnter, x: e.x + e.w / 2, y: e.y + 24 }); });
@@ -1246,8 +1252,8 @@ function flowScene(D) {
       D.strokes.forEach((s) => { const k = s.t.filter((x) => x <= t).length; if (k) { shown[s.color] = D.paths[s.color].slice(0, k); if (k < s.t.length || t < s.t[s.t.length - 1] + 0.12) { active = s.color; head = shown[s.color][k - 1]; } } });
       shown.forEach((p, c) => p.forEach((x) => { owner[x] = c; }));
       const joined = D.pairs.filter((_, c) => shown[c].length === D.paths[c].length).length, covered = owner.filter((x) => x >= 0).length;
-      let o = hud('Color Flow', streak(t, win, D.streakBefore));
-      o += chipsRow(chip(`Joined ${joined} / ${N}`, C.dim), chip(`Filled ${covered} / ${n * n}`, C.dim));
+      let o = hud(tr('Color Flow', 'Renk Akışı'), streak(t, win, D.streakBefore));
+      o += chipsRow(chip(tr(`Joined ${joined} / ${N}`, `Birleşen ${joined} / ${N}`), C.dim), chip(tr(`Filled ${covered} / ${n * n}`, `Dolu ${covered} / ${n * n}`), C.dim));
       let svg = `<svg width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" style="position:absolute;left:${BX}px;top:${BY}px">`;
       for (let c = 0; c < n * n; c++) {
         const x = f1((c % n) * cell + GAP), y = f1(Math.floor(c / n) * cell + GAP), w = f1(cell - 2 * GAP), rx = f1(cell * 0.18);
@@ -1262,9 +1268,9 @@ function flowScene(D) {
           + `<svg x="${f1(mx - sr)}" y="${f1(my - sr)}" width="${f1(2 * sr)}" height="${f1(2 * sr)}" viewBox="0 0 ${f1(2 * sr)} ${f1(2 * sr)}">${symShape(c % 8, 2 * sr, 'rgba(255,255,255,.9)', c * 2 + k)}</svg>`;
       }));
       o += svg + '</svg>';
-      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), 'Every color is joined!', `${N} strokes · ${D.timeText}`, C.green);
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Every color is joined!', 'Bütün renkler birleşti!'), tr(`${N} strokes · ${D.timeText}`, `${N} çizgi · ${D.timeText}`), C.green);
       else {
-        o += txt(16, 466, 328, 52, 'Drag from a dot to the dot of the same color. Fill every cell', '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += txt(16, 466, 328, 52, tr('Drag from a dot to the dot of the same color. Fill every cell', 'Bir noktadan aynı renkli noktaya sürükle. Bütün hücreleri doldur'), '400 15px/21px Nunito', C.dim, 'white-space:normal;text-align:center');
         o += roundBtn(152, 532, ICON.restart(C.text), { enabled: covered > 0 });
       }
       let fing = ''; if (head >= 0 && t < win) { const [hx, hy] = ctr(head); fing = box(BX + hx - 20, BY + hy - 20, 40, 40, 'border-radius:50%;background:rgba(255,255,255,.28);z-index:50'); }
@@ -1814,9 +1820,9 @@ function oddScene(D) {
         o += picked ? txt(16, 372, 328, 30, ruleText, '400 16px/22px Nunito', lostRound ? C.red : C.green, 'white-space:normal;text-align:center')
           : txt(16, 372, 328, 44, 'Four numbers follow a rule and one does not. Find the one that does not', '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
       } else {
-        const a = standard(clamp01((t - win) / 0.4));
-        o += box(16, 472 + (1 - a) * 16, 328, 136, `background:${C.surface};border-radius:16px;opacity:${a}`,
-          txt(0, 12, 328, 28, 'Wrong number', '700 22px Nunito', C.red) + txt(0, 44, 328, 20, ruleText, '400 14px Nunito', C.dim) + txt(0, 68, 328, 22, `${D.cleared} rounds cleared · ${D.timeText}`, '400 16px Nunito', C.text) + txt(0, 100, 328, 16, 'Swipe up for the next puzzle', '400 12px Nunito', C.dim)
+        const a = window.NOCARD ? 0 : standard(clamp01((t - win) / 0.4));
+        if (a > 0) o += box(16, 472 + (1 - a) * 16, 328, 136, `background:${C.surface};border-radius:16px;opacity:${a}`,
+          txt(0, 12, 328, 28, 'Wrong number', '700 22px Nunito', C.red) + txt(0, 44, 328, 20, ruleText, '400 14px Nunito', C.dim) + txt(0, 68, 328, 22, `${D.cleared} rounds cleared · ${D.timeText}`, '400 16px Nunito', C.text) + txt(0, 100, 328, 16, tr('Swipe up for the next puzzle', 'Sıradaki bulmaca için yukarı kaydır'), '400 12px Nunito', C.dim)
           + box(280, 0, 48, 48, 'display:flex;align-items:center;justify-content:center', HEART));
       }
       return o + ripples(t, D.picks.map((p, r) => ({ t: p, x: tx(r === n - 1 ? D.wrongIndex : R[r].oddIndex) + TW / 2, y: TY + TW / 2 })));
@@ -2152,27 +2158,59 @@ function wallRender(t) {
 }
 
 window.initPlay = function (timeline, mascotSvg) {
-  TL = timeline;
+  TL = timeline; LANG = timeline.lang || 'en';
+  window.NOCARD = !!timeline.nocard;
+  $('endTag').textContent = tr('Brain games of every kind. One feed.', 'Her türden zeka oyunu. Tek akış.');
   $('mascot').innerHTML = mascotSvg;
   $('mascot').firstElementChild.setAttribute('width', '380');
   $('mascot').firstElementChild.setAttribute('height', '380');
   SC = sceneMap()[TL.kind](TL.data);
   if (TL.data && TL.data.wall) buildWall();
-  $('endPill').textContent = TL.endText || 'Download on the App Store';
+  $('endPill').textContent = TL.endText || tr('Download on the App Store', "App Store'dan indir");
   // the glow behind the finished picture (nonogram only)
-  if (TL.kind === 'nonogram') $('glow').style.background = `radial-gradient(circle at 540px 930px, ${TL.data.accent}55 0%, ${TL.data.accent}00 46%)`;
+  if (TL.kind === 'nonogram') $('glow').style.background = `radial-gradient(circle at 540px 957px, ${TL.data.accent}55 0%, ${TL.data.accent}00 46%)`;
   render(0);
 };
 
+// --lang=tr: the app's own Turkish strings (tr-strings.js, made from values-tr/strings.xml) replace the English text nodes of a scene; texts that match nothing are collected in window.UNTR
+const TR_CACHE = new Map(), TR_RX = [];
+window.UNTR = new Set();
+function trText(en) {
+  const k = en.trim(); if (!k || /^[\d\s:.,·%+\-–—×÷=/→←↑↓✓✕x]+$/.test(k)) return en;
+  if (TR_CACHE.has(k)) return en.replace(k, TR_CACHE.get(k));
+  let out = TR_EXACT[k];
+  { const lm = k.match(/^(\d+) lights$/); if (lm) out = lm[1] + ' ışık'; const AL = { 'Cross Sum': 'Çapraz Toplam', 'Cube Fold': 'Küp Katlama', 'Greater / Less': 'Büyük-Küçük', 'Lamps': 'Ampuller', 'Lights Out': 'Işıkları söndür' }; if (AL[k]) out = AL[k]; const tm = k.match(/^(\d+) tiles held$/); if (tm) out = tm[1] + ' kare hatırlandı'; }   // reel wording that differs from the app's English strings
+  { const sm = k.match(/^Solved in (\d+:\d\d)$/); if (sm) out = sm[1] + ' sürede çözüldü'; }   // reels show a time here; the app's result_won string means guesses (word game)
+  if (out == null) {
+    if (!TR_RX.length) for (const [e, t] of TR_PAT) {
+      let i = 0; const idx = [];
+      const ph = /%(\d)\$[sd]|%[sd]/g, esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      let rxs = '', last = 0, m; ph.lastIndex = 0;
+      while ((m = ph.exec(e))) { idx.push(m[1] ? +m[1] : ++i); rxs += esc(e.slice(last, m.index)) + '(.+?)'; last = m.index + m[0].length; }
+      const rx = new RegExp('^' + rxs + esc(e.slice(last)) + '$');
+      TR_RX.push([rx, t.replace(/%(\d)\$[sd]|%[sd]/g, (m, n) => '{' + (n ? n : 1) + '}'), idx]);
+    }
+    for (const [rx, t, idx] of TR_RX) { const m = k.match(rx); if (m) { out = t.replace(/\{(\d)\}/g, (_, n) => { const x = m[1 + idx.indexOf(+n)] ?? ''; return TR_EXACT[x] ?? x; }); break; } }
+  }
+  if (out == null && (k.includes(' · ') || k.endsWith(' ›'))) {   // compound texts: "B · Goal", "Share result ›"
+    const tail = k.endsWith(' ›') ? ' ›' : '', body = tail ? k.slice(0, -2) : k;
+    const parts = body.split(' · ').map((x) => trText(x));
+    out = parts.join(' · ') + tail;
+  }
+  if (out == null) { if (/[A-Za-z]{3}/.test(k)) UNTR.add(k); out = k; }
+  TR_CACHE.set(k, out); return en.replace(k, out);
+}
+function trHtml(h) { return LANG === 'tr' ? h.replace(/>([^<>]+)</g, (m, x) => '>' + trText(x) + '<') : h; }
+const PHONE_SCALE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--phone-scale'));
 window.render = function (t) {
   const T = TL.t;
   // phone
   const pin = standard(clamp01((t - T.phoneIn) / 0.45)), fe = standard(clamp01((t - T.endStart) / 0.45));
   const ph = $('phone');
   ph.style.opacity = pin * (1 - fe);
-  ph.style.transform = `translateY(${(1 - pin) * 60}px)`;
+  ph.style.transform = `translateY(${(1 - pin) * 60}px) scale(${PHONE_SCALE})`;
   ph.style.display = fe >= 1 ? 'none' : 'block';
-  $('pg').innerHTML = SC.html(Math.max(0, t - T.phoneIn));
+  $('pg').innerHTML = trHtml(SC.html(Math.max(0, t - T.phoneIn)));
   if (wallIcons.length) wallRender(t);
   // caption: the item whose time range holds t, faded in and out
   let cap = null;

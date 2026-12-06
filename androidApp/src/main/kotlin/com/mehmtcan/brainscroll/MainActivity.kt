@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.mehmtcan.brainscroll.account.CurrentActivity
 import com.mehmtcan.brainscroll.account.DeepLinkInbox
+import com.mehmtcan.brainscroll.ui.appicon.AppIconDeferral
 import com.mehmtcan.brainscroll.ui.appicon.runAppIconWorkNow
 import com.mehmtcan.brainscroll.ui.appicon.scheduleAppIconWork
 
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         CurrentActivity.set(this)
+        AppIconDeferral.foreground = true
 
         // Only on a real start. After a rotation the same intent is still here, and a login code works once.
         if (savedInstanceState == null) deliverLoginLink(intent)
@@ -39,6 +41,18 @@ class MainActivity : ComponentActivity() {
                 runIconWorkNow = { runAppIconWorkNow(applicationContext) },
             )
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppIconDeferral.foreground = true
+    }
+
+    override fun onStop() {
+        // An icon change waits until the app is out of sight: making it while the screen is open closes the app.
+        AppIconDeferral.foreground = false
+        if (!isChangingConfigurations) AppIconDeferral.flush(applicationContext)
+        super.onStop()
     }
 
     override fun onDestroy() {

@@ -421,3 +421,7 @@ verify_jwt = false
 # Only a signed-in player may call it (a player's own session token is the proof).
 [functions.apple-token]
 verify_jwt = true
+
+# Only a signed-in player may call it (their own session token is the proof); the database function then checks they are a member.
+[functions.report-player]
+verify_jwt = true
