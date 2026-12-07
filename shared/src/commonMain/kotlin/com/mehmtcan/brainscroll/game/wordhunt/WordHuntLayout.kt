@@ -58,7 +58,7 @@ class WordHuntLayout(val rows: Int, val cols: Int, val letters: String, val path
             val paths = packer.pack() ?: return null
             val letters = CharArray(area)
             for ((i, path) in paths.withIndex()) for ((k, cell) in path.withIndex()) letters[cell] = words[i][k]
-            return WordHuntLayout(rows, cols, String(letters), paths)
+            return WordHuntLayout(rows, cols, letters.concatToString(), paths)
         }
 
         /** True when [word] can be spelled on [letters] along a path of neighbouring cells (each cell once), in the direction it is written. */

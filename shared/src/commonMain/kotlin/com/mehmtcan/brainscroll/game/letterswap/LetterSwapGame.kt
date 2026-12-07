@@ -60,7 +60,7 @@ class LetterSwapGame(private val puzzle: LetterSwapPuzzle) {
 
     val isFinished: Boolean get() = won
 
-    val state: LetterSwapState get() = LetterSwapState(puzzle, String(letters), moves, if (won) LetterSwapStatus.Won else LetterSwapStatus.Playing)
+    val state: LetterSwapState get() = LetterSwapState(puzzle, letters.concatToString(), moves, if (won) LetterSwapStatus.Won else LetterSwapStatus.Playing)
 
     val canUndo: Boolean get() = !won && history.isNotEmpty()
 

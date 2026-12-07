@@ -51,7 +51,7 @@ class LetterSwapPuzzle(val language: Language, val solution: String, val scrambl
     val solutionBoard: CharArray by lazy { board(solution) }
 
     /** The six words of the solution, in the order of [LetterSwapGrid.words]. */
-    val solutionWords: List<String> by lazy { LetterSwapGrid.words.map { cells -> String(CharArray(cells.size) { solutionBoard[cells[it]] }) } }
+    val solutionWords: List<String> by lazy { LetterSwapGrid.words.map { cells -> CharArray(cells.size) { solutionBoard[cells[it]] }.concatToString() } }
 
     /** The fewest swaps that bring [start] to the solution. */
     val par: Int by lazy { LetterSwapSolver.minSwaps(board(start), solutionBoard) }
@@ -76,7 +76,7 @@ class LetterSwapPuzzle(val language: Language, val solution: String, val scrambl
         }
 
         /** The 21 letters of a board of 25. */
-        fun text(board: CharArray): String = String(CharArray(LetterSwapGrid.cells.size) { board[LetterSwapGrid.cells[it]] })
+        fun text(board: CharArray): String = CharArray(LetterSwapGrid.cells.size) { board[LetterSwapGrid.cells[it]] }.concatToString()
 
         /**
          * [solution] with [swaps] swaps of two different letters of the movable cells, drawn from [seed]. Each swap is one that makes the board
