@@ -156,7 +156,8 @@ private fun AccountHeader(title: String, text: String?) {
         LineIcon(LineIcon.Person, colors.textPrimary, size = 24.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BasicText(title, style = type.heading.copy(color = colors.textPrimary))
-            if (text != null) BasicText(text, style = type.body.copy(color = colors.textSoft))
+            // One line, and a size smaller than the body: an e-mail address on two lines looks broken.
+            if (text != null) BasicText(text, style = type.caption.copy(color = colors.textSoft), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

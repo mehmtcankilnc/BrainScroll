@@ -6,6 +6,8 @@ import com.mehmtcan.brainscroll.game.PendingRound
 import com.mehmtcan.brainscroll.game.GameLevels
 import com.mehmtcan.brainscroll.game.FeedRound
 import com.mehmtcan.brainscroll.game.GameKind
+import com.mehmtcan.brainscroll.game.GameAffinity
+import com.mehmtcan.brainscroll.game.PageOutcome
 import com.mehmtcan.brainscroll.game.PageSnapshot
 import com.mehmtcan.brainscroll.game.memory.FlipResult
 import com.mehmtcan.brainscroll.game.hanoi.HanoiGenerator
@@ -204,7 +206,19 @@ class EndlessFeed(
     private val buildInBackground: Boolean = false,
     /** The countries of the map games (find the country); empty where no such game is in the feed. */
     private val worldMap: WorldMap = WorldMap.Empty,
+    /**
+     * What the feed has learned about the games the player likes. With it the next game is chosen by weighted dice, and the
+     * pages the player leaves behind teach it; without it (the default) the games come one after the other in the order of [games].
+     */
+    private val affinity: GameAffinity? = null,
+    /**
+     * Games the player did not switch on that may still show up now and then as suggestions (only with [affinity]; the ones the
+     * player seems to like come more often). Empty: only the games that are on.
+     */
+    suggested: List<GameKind> = emptyList(),
 ) {
+    private var suggested: List<GameKind> = suggested
+
     /** Every game this feed can show, in order. [games] is the part of it the player switched on. */
     private val allGames: List<GameKind> = games
     private var games: List<GameKind> = games
@@ -307,9 +321,19 @@ class EndlessFeed(
      * last page (not by the page number) keeps the order right after a restart, when only the started puzzles are
      * brought back and they are numbered again from zero.
      */
-    private fun nextKind(): GameKind = kindAfter(rounds.lastOrNull()?.kind)
+    private fun nextKind(): GameKind = chooseKind(rounds.lastOrNull()?.kind, rounds.takeLast(RECENT_PAGES).map { it.kind }, opening = rounds.isEmpty())
 
-    private fun kindAfter(previous: GameKind?): GameKind {
+    private fun kindAfter(previous: GameKind?): GameKind = chooseKind(previous, emptyList(), opening = previous == null)
+
+    /** With [affinity] a weighted draw (the first page of a feed leans harder on what the player likes); without it the next game of the list. */
+    private fun chooseKind(previous: GameKind?, recent: List<GameKind>, opening: Boolean): GameKind {
+        if (affinity != null) {
+            // Now and then a game the player did not switch on, but never as the first page of a feed.
+            if (suggested.isNotEmpty() && !opening && random.nextDouble() < SUGGESTION_RATE) {
+                return affinity.pick(suggested, previous, random, recent)
+            }
+            return affinity.pick(games, previous, random, recent, sharpen = if (opening) OPENING_SHARPEN else 1.0)
+        }
         if (previous == null) return games.first()
         val at = games.indexOf(previous)
         return if (at < 0) games.first() else games[(at + 1) % games.size]
@@ -354,7 +378,22 @@ class EndlessFeed(
         games = next
         for (i in fromIndex.coerceAtLeast(0) until rounds.size) {
             val round = rounds[i]
-            if (round.isUntouched && !round.assisted && round.kind !in games) {
+            if (round.isUntouched && !round.assisted && round.kind !in games && round.kind !in suggested) {
+                rounds[i] = newRound(i, kindAfter(rounds.getOrNull(i - 1)?.kind))
+            }
+        }
+    }
+
+    /**
+     * Sets the games that may be suggested besides the ones that are on (see the constructor). Untouched pages from [fromIndex] on
+     * of a game that is neither on nor suggested any more are replaced.
+     */
+    fun setSuggested(list: List<GameKind>, fromIndex: Int) {
+        if (list == suggested) return
+        suggested = list
+        for (i in fromIndex.coerceAtLeast(0) until rounds.size) {
+            val round = rounds[i]
+            if (round.isUntouched && !round.assisted && round.kind !in games && round.kind !in suggested) {
                 rounds[i] = newRound(i, kindAfter(rounds.getOrNull(i - 1)?.kind))
             }
         }
@@ -1286,23 +1325,44 @@ class EndlessFeed(
 
     /** The page [index] is on the screen now: the page that was on show before it is left, and the clock of a timed game starts. */
     fun pageShown(index: Int) {
-        if (shownPage != index) shownPage?.let { leave(it) }
+        if (shownPage != index) shownPage?.let { leave(it, moved = true) }
         shownPage = index
         rounds.getOrNull(index)?.onShown()
     }
 
     /** The feed is not on the screen any more (another tab, the app in the background): the page that was on show is left. */
     fun pagesHidden() {
-        shownPage?.let { leave(it) }
+        shownPage?.let { leave(it, moved = false) }
         shownPage = null
     }
 
     /** The clock of the round on page [index] stops, and what it has counted is saved. */
-    private fun leave(index: Int) {
+    private fun leave(index: Int, moved: Boolean) {
         val round = rounds.getOrNull(index) ?: return
         round.onHidden()
+        learnFrom(round, moved)
         // A page that was not touched is not saved (a puzzle that was only looked at is not worth a place in the store).
         if (!round.isUntouched) persist(round)
+    }
+
+    /** The pages that already taught [affinity] something: a page counts once as played, once as finished, and once as skipped. */
+    private val taught = mutableSetOf<String>()
+
+    /**
+     * The player left [round] behind. A page that was touched is "played" (and "finished" once its puzzle is); a page that was
+     * swiped past without a touch is "skipped", but only when the player moved to another page ([moved]): the app going to the
+     * background is not a skip. A page that is still being made, or was finished earlier and only looked at again, teaches nothing.
+     */
+    private fun learnFrom(round: FeedRound, moved: Boolean) {
+        val a = affinity ?: return
+        if (round is PendingRound || round.id in replays) return
+        val kind = round.kind
+        if (!round.isUntouched) {
+            if (taught.add("played:${round.id}")) a.record(kind, PageOutcome.Played)
+            if (round.isFinished && taught.add("finished:${round.id}")) a.recordFinished(kind)
+        } else if (moved && !round.isFinished && taught.add("skipped:${round.id}")) {
+            a.record(kind, PageOutcome.Skipped)
+        }
     }
 
     /** The first page whose puzzle was started and is not finished, or null. The feed "to go on with". */
@@ -1467,3 +1527,12 @@ class EndlessFeed(
 
 /** How many of the latest word hunts a new one must differ from in topic. */
 private const val RECENT_TOPICS = 6
+
+/** The games of this many last pages count for half when the next game is drawn (see [GameAffinity.pick]). */
+private const val RECENT_PAGES = 3
+
+/** The first page of a new feed leans harder on the games the player likes (see [GameAffinity.pick]). */
+private const val OPENING_SHARPEN = 2.0
+
+/** How often a page is a suggested game instead of one of the games that are on: about one page in seven. */
+private const val SUGGESTION_RATE = 0.15

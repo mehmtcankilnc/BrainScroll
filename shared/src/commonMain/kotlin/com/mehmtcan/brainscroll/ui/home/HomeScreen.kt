@@ -390,7 +390,8 @@ private fun DailyCard(phase: DailyPhase, language: Language, gameUi: DailyGameUi
             if (game == GameKind.Word) Chip(text = language.nativeName(), textColor = colors.textSoft)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
-            GameThumbnail(game, language, Modifier.size(DAILY_THUMBNAIL))
+            // The picture gives room to the words when the text is set big (the numbers beside it would break into pieces).
+            GameThumbnail(game, language, Modifier.size(DAILY_THUMBNAIL / maxOf(1f, LocalDensity.current.fontScale)))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 BasicText(game.displayName(), style = type.heading.copy(color = colors.textPrimary), modifier = Modifier.testTag("dailyCardGame"))
                 if (game == GameKind.Word) {

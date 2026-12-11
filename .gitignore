@@ -63,3 +63,5 @@ tools/reels/.elevenlabs-key
 tools/reels/out/voice-cache/
 
 tools/reels-tracker/
+
+docs/design-demo/

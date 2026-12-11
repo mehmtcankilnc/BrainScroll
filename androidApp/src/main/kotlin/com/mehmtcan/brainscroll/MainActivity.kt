@@ -1,5 +1,6 @@
 package com.mehmtcan.brainscroll
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
@@ -7,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -15,8 +17,16 @@ import com.mehmtcan.brainscroll.account.DeepLinkInbox
 import com.mehmtcan.brainscroll.ui.appicon.AppIconDeferral
 import com.mehmtcan.brainscroll.ui.appicon.runAppIconWorkNow
 import com.mehmtcan.brainscroll.ui.appicon.scheduleAppIconWork
+import com.mehmtcan.brainscroll.ui.reminder.NotificationPermission
 
 class MainActivity : ComponentActivity() {
+    /** Whoever asked for the notification permission is waiting for the answer here. */
+    private var notificationAnswer: ((Boolean) -> Unit)? = null
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationAnswer?.invoke(granted)
+        notificationAnswer = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The app is dark-only for now, so force dark system bars (light icons)
         // instead of following the device's light/dark mode.
@@ -26,6 +36,10 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         CurrentActivity.set(this)
+        NotificationPermission.request = { answer ->
+            notificationAnswer = answer
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         AppIconDeferral.foreground = true
 
         // Only on a real start. After a rotation the same intent is still here, and a login code works once.
@@ -57,6 +71,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (CurrentActivity.get() === this) CurrentActivity.set(null)
+        NotificationPermission.request = null
         super.onDestroy()
     }
 

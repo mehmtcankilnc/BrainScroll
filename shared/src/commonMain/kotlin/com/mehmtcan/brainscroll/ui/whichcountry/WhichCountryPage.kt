@@ -144,6 +144,19 @@ fun WhichCountryPage(
             text = stringResource(Res.string.whichcountry_round, round, state.puzzle.rounds, state.total),
             textColor = if (over) colors.correctFill else colors.textSecondary,
         )
+        // What to do is at the top, big and in the colour of the game: the capital and the country games look alike, and under the names
+        // it was too easy to take for a caption of the answers.
+        if (reveal == null && !over) {
+            Spacer(Modifier.height(Spacing.sm))
+            BasicText(
+                text = message,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("whichMessage")
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                style = type.title.copy(color = world, textAlign = TextAlign.Center),
+            )
+        }
         Spacer(Modifier.height(Spacing.sm))
 
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -181,14 +194,16 @@ fun WhichCountryPage(
                 WhichResultCard(page, isFavorite, onToggleFavorite, Modifier.bounceIn(justFinished))
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    BasicText(
-                        text = message,
-                        modifier = Modifier
-                            .padding(horizontal = Spacing.md)
-                            .testTag("whichMessage")
-                            .semantics { liveRegion = LiveRegionMode.Polite },
-                        style = type.body.copy(color = messageColor, textAlign = TextAlign.Center),
-                    )
+                    if (reveal != null) {
+                        BasicText(
+                            text = message,
+                            modifier = Modifier
+                                .padding(horizontal = Spacing.md)
+                                .testTag("whichMessage")
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                            style = type.body.copy(color = messageColor, textAlign = TextAlign.Center),
+                        )
+                    }
                     if (reveal != null && !over) {
                         ActionButton(stringResource(Res.string.whichcountry_next), world, Modifier.testTag("whichNext")) {
                             if (onNext()) haptics.perform(HapticKind.Light)

@@ -776,15 +776,15 @@
     <string name="favorite_matchsticks_result">%1$s</string>
     <string name="guide_matchsticks_move">Coge la cerilla iluminada y colócala en el sitio punteado.</string>
     <string name="guide_matchsticks_undo">Vuelve a poner primero la cerilla y prueba otra vez.</string>
-    <string name="matchsticks_hint">Mueve una cerilla para que la suma sea correcta. Toca una cerilla y luego un sitio vacío</string>
+    <string name="matchsticks_hint">Mueve una cerilla para que la operación sea correcta. Toca una cerilla y luego un sitio vacío</string>
     <string name="matchsticks_wrong">Sigue mal. Devuelve la cerilla y prueba otra vez</string>
-    <string name="matchsticks_won">¡La suma es correcta!</string>
+    <string name="matchsticks_won">¡La operación es correcta!</string>
     <string name="matchsticks_result">Resuelto en %1$s</string>
-    <string name="a11y_matchsticks_board">Suma de cerillas: %1$s</string>
+    <string name="a11y_matchsticks_board">Operación de cerillas: %1$s</string>
     <string name="a11y_matchsticks_undo">Devolver la cerilla</string>
     <string name="howto_card_matchsticks_1">Toca una cerilla para cogerla.</string>
     <string name="howto_card_matchsticks_2">Toca un sitio vacío punteado: la cerilla va allí.</string>
-    <string name="howto_card_matchsticks_3">Mueve solo una cerilla para que la suma sea correcta.</string>
+    <string name="howto_card_matchsticks_3">Mueve solo una cerilla para que la operación sea correcta.</string>
     <string name="game_lasers">Espejos láser</string>
     <string name="stats_lasers">Espejos láser</string>
     <string name="favorite_lasers_tag">Espejos láser</string>
@@ -1110,6 +1110,81 @@
     <string name="a11y_flashgrid_restart">Empezar de nuevo con casillas nuevas</string>
     <string name="a11y_flashgrid_start">Empezar: iluminar las casillas</string>
     <string name="editor_select_all">Seleccionar todo</string>
+    <string name="editor_suggest_title">Sugerir otros juegos</string>
+    <string name="editor_suggest_subtitle">De vez en cuando un juego que no elegiste, según lo que te gusta</string>
+    <string name="feed_strip_waiting">El puzle de hoy te espera</string>
+    <string name="feed_strip_keep">Mantén tu racha de %1$d días</string>
+    <string name="feed_strip_start">Empieza una racha hoy</string>
+    <string name="feed_strip_done_sub">Racha de %1$d días · mañana, un puzle nuevo</string>
+    <string name="feed_exit_hint">Pulsa atrás otra vez para salir</string>
+    <string name="rank_apprentice">Aprendiz cerebral</string>
+    <string name="rank_journeyman">Oficial cerebral</string>
+    <string name="rank_expert">Experto cerebral</string>
+    <string name="rank_master">Maestro cerebral</string>
+    <string name="rank_grandmaster">Gran cerebro</string>
+    <string name="level_title">Nivel %1$d</string>
+    <string name="xp_gain">+%1$d XP</string>
+    <string name="level_up">¡Nivel %1$d!</string>
+    <string name="level_xp">%1$d / %2$d XP</string>
+    <string name="level_next">Unos %1$d puzles para el siguiente nivel</string>
+    <string name="level_next_short">~%1$d puzles</string>
+    <string name="badges_section">Insignias · %1$d / %2$d</string>
+    <string name="badges_all">Todas ›</string>
+    <string name="badges_title">Insignias</string>
+    <string name="badges_hidden_toast">Insignia oculta: sigue jugando para descubrirla</string>
+    <string name="badges_worn">Puesta</string>
+    <string name="badge_streak_name">Racha</string>
+    <string name="badge_streak_hidden">Calentando</string>
+    <string name="badge_streak_desc">Termina el puzle diario %1$d días seguidos</string>
+    <string name="badge_dailycount_name">Puzles diarios</string>
+    <string name="badge_dailycount_hidden">Como un reloj</string>
+    <string name="badge_dailycount_desc">Termina %1$d puzles diarios</string>
+    <string name="badge_fullweek_name">Semana completa</string>
+    <string name="badge_fullweek_hidden">Siete días, siete noches</string>
+    <string name="badge_fullweek_desc">Termina el puzle diario cada día, de lunes a domingo: %1$d semanas</string>
+    <string name="badge_fullmonth_name">Mes completo</string>
+    <string name="badge_fullmonth_hidden">Cuento de invierno</string>
+    <string name="badge_fullmonth_desc">Termina el puzle diario cada día de un mes: %1$d meses</string>
+    <string name="badge_wins_name">Puzles resueltos</string>
+    <string name="badge_wins_hidden">Club de caballeros</string>
+    <string name="badge_wins_desc">Resuelve %1$d puzles sin la guía</string>
+    <string name="badge_hardmaster_name">Maestro de lo difícil</string>
+    <string name="badge_hardmaster_hidden">Sangre fría</string>
+    <string name="badge_hardmaster_desc">Resuelve %1$d puzles en Difícil</string>
+    <string name="badge_sudokumaster_name">Maestro del Sudoku</string>
+    <string name="badge_sudokumaster_hidden">Susurrador de números</string>
+    <string name="badge_sudokumaster_desc">Resuelve %1$d Sudokus</string>
+    <string name="badge_wordmaster_name">Maestro de palabras</string>
+    <string name="badge_wordmaster_hidden">En la punta de la lengua</string>
+    <string name="badge_wordmaster_desc">Resuelve %1$d puzles de palabras</string>
+    <string name="badge_traveler_name">Viajero</string>
+    <string name="badge_traveler_hidden">Muy lejos</string>
+    <string name="badge_traveler_desc">Resuelve %1$d puzles de países y capitales</string>
+    <string name="badge_flowmaster_name">Maestro del flujo</string>
+    <string name="badge_flowmaster_hidden">Sin parar</string>
+    <string name="badge_flowmaster_desc">Resuelve %1$d puzles seguidos en un feed</string>
+    <string name="badge_explorer_name">Prueba todos los juegos</string>
+    <string name="badge_explorer_hidden">Experimentos de cocina</string>
+    <string name="badge_explorer_desc">Juega al menos una vez a %1$d juegos del feed</string>
+    <string name="badge_nightowl_name">Búho nocturno</string>
+    <string name="badge_nightowl_hidden">¿Quién está despierto?</string>
+    <string name="badge_nightowl_desc">Termina %1$d puzles entre la medianoche y las 5 de la mañana</string>
+    <string name="badge_earlybird_name">Madrugador</string>
+    <string name="badge_earlybird_hidden">Antes del gallo</string>
+    <string name="badge_earlybird_desc">Termina %1$d puzles entre las 5 y las 9 de la mañana</string>
+    <string name="badge_weekendwarrior_name">Guerrero del fin de semana</string>
+    <string name="badge_weekendwarrior_hidden">Modo vacaciones</string>
+    <string name="badge_weekendwarrior_desc">Termina puzles el sábado y el domingo: %1$d fines de semana</string>
+    <string name="badge_leader_name">Líder n.º 1</string>
+    <string name="badge_leader_hidden">Cerebro en lo alto</string>
+    <string name="badge_leader_desc">Sé el primero en una clasificación</string>
+    <string name="tier_bronze">Bronce</string>
+    <string name="tier_silver">Plata</string>
+    <string name="tier_gold">Oro</string>
+    <string name="badge_maxed">Todos los niveles completados</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_wear">Ponérselo a la mascota</string>
+    <string name="badge_unwear">Quitar</string>
     <string name="editor_search_hint">Buscar por nombre o tema</string>
     <string name="editor_no_match">Ningún juego coincide con tu búsqueda</string>
     <string name="a11y_editor_search">Buscar juegos</string>
@@ -1728,4 +1803,33 @@
     <string name="howto_findcapital_tech">Primero nombra el país por su forma y luego piensa en su capital. Si solo conoces la zona, descarta las capitales que sabes que están en otro sitio.</string>
     <string name="howto_findcapital_start">Empieza por el país: ponle nombre y busca su capital entre las cuatro. Descarta las que sabes que son de otro país.</string>
     <string name="guide_findcapital_country">Este país es %1$s.</string>
+    <string name="reminder_title">BrainScroll</string>
+    <string name="reminder_setting">Recordatorio diario</string>
+    <string name="reminder_ask">¿Te recordamos el puzle diario y tu racha?</string>
+    <string name="reminder_ask_yes">Sí, recuérdamelo</string>
+    <string name="reminder_ask_no">Ahora no</string>
+    <string name="reminder_hour">Hora del recordatorio</string>
+    <string name="reminder_denied">Las notificaciones de la app están desactivadas. Actívalas en los ajustes del teléfono.</string>
+    <string-array name="reminder_plain">
+        <item>🧠 Tu cerebro aún no ha calentado hoy. ¿Un puzle?</item>
+        <item>El puzle de hoy está listo. Solo lleva un minuto 😉</item>
+        <item>Qué silencio… tu cerebro te espera 🧩</item>
+        <item>Un puzle, una sonrisa. ¡Vamos!</item>
+    </string-array>
+    <string-array name="reminder_streak">
+        <item>🔥 ¡Tu racha de {n} días está en peligro! Un puzle basta.</item>
+        <item>Tu racha está a punto de llorar… que no se pierdan {n} días 🥺</item>
+        <item>Llevas {n} días seguidos. Hoy no pares 💪</item>
+        <item>Tu mascota te espera. ¡Que no se acabe la racha de {n} días!</item>
+    </string-array>
+    <string-array name="reminder_back">
+        <item>¡Te echamos de menos! Tu cerebro se oxida 🥲</item>
+        <item>Seguimos aquí. ¿Vuelves por un puzle?</item>
+        <item>Tu mascota cerebro te espera en la puerta 🧠</item>
+    </string-array>
+    <string name="qa_remove">😱 ¿Vas a borrar BrainScroll?</string>
+    <string name="qa_remove_sub">Tu mascota no lo superará.</string>
+    <string name="qa_remove_sub_streak">Tu racha de %1$d días llorará.</string>
+    <string name="qa_play">⭐ ¡Resuelve un puzle rápido!</string>
+    <string name="qa_play_sub">Solo lleva un minuto.</string>
 </resources>

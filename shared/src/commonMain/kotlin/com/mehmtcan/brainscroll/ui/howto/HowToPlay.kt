@@ -43,11 +43,17 @@ fun HowToIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /** A small circle with a question mark, drawn with text so it follows the text color. */
 @Composable
 private fun QuestionMark(color: Color) {
-    Box(
-        modifier = Modifier.size(18.dp).border(1.5.dp, color, CircleShape),
-        contentAlignment = Alignment.Center,
+    // The mark is a picture of fixed size: its "?" keeps its size when the system text is big, so it stays inside the circle.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, fontScale = 1f),
     ) {
-        BasicText("?", style = BrainScrollTheme.typography.caption.copy(color = color))
+        Box(
+            modifier = Modifier.size(20.dp).border(1.5.dp, color, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText("?", style = BrainScrollTheme.typography.caption.copy(color = color))
+        }
     }
 }
 

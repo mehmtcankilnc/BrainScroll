@@ -92,6 +92,8 @@ import brainscroll.shared.generated.resources.favorites_title
 import brainscroll.shared.generated.resources.stats_title
 import brainscroll.shared.generated.resources.tab_feed
 import brainscroll.shared.generated.resources.tab_home
+import brainscroll.shared.generated.resources.feed_exit_hint
+import brainscroll.shared.generated.resources.badges_title
 import brainscroll.shared.generated.resources.tab_profile
 import com.mehmtcan.brainscroll.account.AccountEvent
 import com.mehmtcan.brainscroll.account.AccountState
@@ -121,6 +123,12 @@ import com.mehmtcan.brainscroll.game.GameKind
 import com.mehmtcan.brainscroll.ui.home.FeedEditorScreen
 import com.mehmtcan.brainscroll.ui.home.HomeScreen
 import com.mehmtcan.brainscroll.ui.feed.FeedScreen
+import com.mehmtcan.brainscroll.ui.feed.DailyStripUi
+import com.mehmtcan.brainscroll.ui.feed.FeedTestFlags
+import com.mehmtcan.brainscroll.ui.motion.RareEffect
+import com.mehmtcan.brainscroll.ui.motion.durationMillis
+import com.mehmtcan.brainscroll.ui.daily.DailyGamePhase
+import com.mehmtcan.brainscroll.ui.daily.DailyPhase
 import com.mehmtcan.brainscroll.ui.feed.FeedViewModel
 import com.mehmtcan.brainscroll.ui.profile.AccountUi
 import com.mehmtcan.brainscroll.ui.profile.PrivacyUi
@@ -149,7 +157,7 @@ private enum class Tab(val label: StringResource) {
 }
 
 /** Pages that open over the tabs with a back button (docs/decisions.md, Sadeleştirme). They are not tabs. */
-private enum class SubPage { Daily, Ranks, Friends, Stats, Favorites, Settings, AppIcon, FeedEditor, LineReplay }
+private enum class SubPage { Daily, Ranks, Friends, Stats, Favorites, Settings, AppIcon, Badges, FeedEditor, LineReplay }
 
 /** The screen frame: the current tab on top and the bottom tab bar (docs/design.md section 7). */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -162,7 +170,8 @@ fun AppShell(
     appLanguage: AppLanguage? = null,
 ) {
     val colors = BrainScrollTheme.colors
-    var tab by remember { mutableStateOf(Tab.Home) }
+    // The app opens on the feed, where the puzzles are. A player who has never played yet starts on the home tab, where the short tour is.
+    var tab by remember { mutableStateOf(if (viewModel.shouldShowHomeTour()) Tab.Home else Tab.Feed) }
     var subPage by remember { mutableStateOf<SubPage?>(null) }
     // Which screens are used (only the name of the screen, nothing about the player).
     LaunchedEffect(tab, subPage) {
@@ -244,6 +253,26 @@ fun AppShell(
             dailyViewModel.onShown()
         }
     }
+    // The strip under the bar of the feed: today's puzzle and the day streak. The daily puzzles are looked at when the feed is shown
+    // (the home tab does it too), and again when a page over it closes, so the strip is right after the puzzle was played.
+    val daily by dailyViewModel.ui.collectAsStateWithLifecycle()
+    val dailyGame by dailyGameViewModel.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(tab, subPage) {
+        if (tab == Tab.Feed && subPage == null) {
+            dailyViewModel.onShown()
+            dailyGameViewModel.refresh()
+        }
+    }
+    val dailyStrip: DailyStripUi? = run {
+        val wordDay = dailyGame.game == GameKind.Word
+        // The word puzzle needs the server to say how it went: no strip until it has answered.
+        if (FeedTestFlags.stripPending) DailyStripUi(doneToday = false, streak = profileState.dayStreak.current)
+        else if (wordDay && daily.phase == DailyPhase.Loading) null
+        else DailyStripUi(
+            doneToday = if (wordDay) daily.phase == DailyPhase.Finished else dailyGame.phase == DailyGamePhase.Finished,
+            streak = profileState.dayStreak.current,
+        )
+    }
     var replaying by remember { mutableStateOf<FinishedRound?>(null) }
     // One Line is not in the feed, so a favorite of it is played again on a page of its own.
     val lineReplay = remember {
@@ -261,8 +290,19 @@ fun AppShell(
 
     // The system back button (Android, and the back gesture) does what the on-screen back button does: close the page,
     // or leave the feed for the home tab. On the home tab and the other tabs it keeps its usual job.
-    BackHandler(enabled = subPage != null || tab == Tab.Feed) {
-        if (subPage != null) subPage = null else tab = Tab.Home
+    // On the feed the first press of back does not leave: a short line says that another press does. Once it has been pressed the
+    // handler steps aside, so the second press is the system's (the app closes); if it does not come the line goes away and the
+    // player stays in the feed. The player never lands on the home tab by going back.
+    var exitHint by remember { mutableStateOf(false) }
+    LaunchedEffect(exitHint, tab, subPage) {
+        if (exitHint) {
+            delay(EXIT_HINT_MILLIS)
+            exitHint = false
+        }
+    }
+    LaunchedEffect(tab, subPage) { exitHint = false }
+    BackHandler(enabled = subPage != null || (tab == Tab.Feed && !exitHint)) {
+        if (subPage != null) subPage = null else exitHint = true
     }
 
     // The sub pages have no tab bar, so then the content keeps clear of the bottom edge itself. The feed keeps it.
@@ -300,6 +340,7 @@ fun AppShell(
                                 SubPage.Favorites -> stringResource(Res.string.favorites_title)
                                 SubPage.Settings -> stringResource(Res.string.profile_settings)
                                 SubPage.AppIcon -> stringResource(Res.string.app_icon_title)
+                                SubPage.Badges -> stringResource(Res.string.badges_title)
                                 else -> null
                             },
                         )
@@ -382,6 +423,7 @@ fun AppShell(
                                     onPro = { openPaywall(PaywallSource.Theme) },
                                 ) else null,
                             )
+                            SubPage.Badges -> com.mehmtcan.brainscroll.ui.profile.BadgesPage(profileState.progress, onWear = viewModel::wearBadge)
                             SubPage.AppIcon -> appIcon?.let { controller ->
                                 val icon by controller.state.collectAsStateWithLifecycle()
                                 AppIconPage(AppIconUi(active = icon.active, auto = icon.auto, chosen = icon.chosen, best = icon.best, onAuto = controller::setAuto, onChoose = controller::choose, ios = controller.showsSystemNotice))
@@ -413,7 +455,7 @@ fun AppShell(
                         tab = Tab.Feed
                     },
                 )
-                Tab.Feed -> FeedScreen(viewModel, onHome = { tab = Tab.Home })
+                Tab.Feed -> FeedScreen(viewModel, onHome = { tab = Tab.Home }, strip = dailyStrip, onOpenDaily = { subPage = SubPage.Daily })
                 Tab.Profile -> {
                     // A daily result or a favorite may have changed while another tab was open.
                     LaunchedEffect(Unit) { viewModel.refreshProfile() }
@@ -421,6 +463,7 @@ fun AppShell(
                     LaunchedEffect(social.access) { socialViewModel.refreshFriends() }
                     ProfileScreen(
                         profile = profileState,
+                        onWearBadge = viewModel::wearBadge,
                         account = accountState,
                         username = social.username,
                         friends = social.friends,
@@ -441,6 +484,7 @@ fun AppShell(
                                 ProfileTarget.Ranks -> SubPage.Ranks
                                 ProfileTarget.Friends -> SubPage.Friends
                                 ProfileTarget.AppIcon -> SubPage.AppIcon
+                                ProfileTarget.Badges -> SubPage.Badges
                             }
                         },
                     )
@@ -450,6 +494,13 @@ fun AppShell(
                 val text = if (notice.name != null) stringResource(notice.text, notice.name) else stringResource(notice.text)
                 // At the bottom, just over the tab bar, as wide as the cards of the profile.
                 NoticePill(text, Modifier.align(Alignment.BottomCenter).padding(horizontal = Spacing.lg, vertical = Spacing.md).fillMaxWidth(), notice.reason?.let { stringResource(it) }, onDismiss = { accountNotice = null })
+            }
+            if (exitHint) {
+                NoticePill(
+                    stringResource(Res.string.feed_exit_hint),
+                    Modifier.align(Alignment.BottomCenter).padding(horizontal = Spacing.lg, vertical = Spacing.md).fillMaxWidth().testTag("exitHint"),
+                    onDismiss = { exitHint = false },
+                )
             }
         }
         if (showTabBar) {
@@ -486,6 +537,17 @@ fun AppShell(
         }
     }
     OverlayLayers(overlayHost)
+    // Test tools only: a rare effect played by hand from the settings.
+    FeedTestFlags.preview?.let { kind ->
+        val token = FeedTestFlags.previewToken
+        key(token) {
+            RareEffect(kind)
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(kind.durationMillis)
+                if (FeedTestFlags.previewToken == token) FeedTestFlags.preview = null
+            }
+        }
+    }
     }
     }
     }
@@ -536,6 +598,9 @@ private fun noticeFor(kind: SocialEvent.Kind): StringResource = when (kind) {
 }
 
 private const val ACCOUNT_NOTICE_MILLIS = 2_500L
+
+/** How long "press back again to exit" stays: a second press within this time closes the app. */
+private const val EXIT_HINT_MILLIS = 2_500L
 private const val ACCOUNT_NOTICE_FAILED_MILLIS = 6_000L
 
 /**

@@ -118,6 +118,11 @@ import com.mehmtcan.brainscroll.ui.feed.BoltIcon
 import com.mehmtcan.brainscroll.ui.streak.StreakInfoSheet
 import com.mehmtcan.brainscroll.ui.streak.StreakKind
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.heightIn
@@ -140,6 +145,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -156,7 +162,7 @@ import com.mehmtcan.brainscroll.ui.pro.LocalPro
 import brainscroll.shared.generated.resources.pro_badge
 import brainscroll.shared.generated.resources.profile_get_pro
 import com.mehmtcan.brainscroll.ui.pro.PaywallSource
-import com.mehmtcan.brainscroll.ui.pro.StoreButton
+import com.mehmtcan.brainscroll.ui.pro.Crown
 import com.mehmtcan.brainscroll.ui.theme.Accent
 import com.mehmtcan.brainscroll.ui.theme.LocalBrainScrollColors
 import com.mehmtcan.brainscroll.ui.theme.withAccent
@@ -370,7 +376,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /** Where the profile can lead. Each is a page of its own with a back button (docs/decisions.md, Sadeleştirme). */
-enum class ProfileTarget { Stats, Favorites, Settings, Ranks, Friends, AppIcon }
+enum class ProfileTarget { Stats, Favorites, Settings, Ranks, Friends, AppIcon, Badges }
 
 /**
  * The profile tab, top to bottom: the title, who you are (an avatar, the name and a way to edit it; for a guest, a line that
@@ -400,6 +406,8 @@ fun ProfileScreen(
     inviteCode: String? = null,
     /** The icon of the home screen can be changed on this device: the row to its page is shown. */
     showAppIcon: Boolean = false,
+    /** Puts the accessory of an earned badge on the mascot of the level card (null takes it off). */
+    onWearBadge: (com.mehmtcan.brainscroll.progress.Badge?) -> Unit = {},
 ) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
@@ -420,9 +428,10 @@ fun ProfileScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
+            // On a tablet the cards stay phone-wide in the middle instead of stretching across the screen.
+            modifier = Modifier.widthIn(max = 600.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Spacer(Modifier.height(Spacing.sm))
@@ -432,65 +441,78 @@ fun ProfileScreen(
                     style = type.display.copy(color = colors.textPrimary, fontWeight = FontWeight.Bold),
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                StoreButton()
+                // The day streak, small, next to the store: it opens the same explanation the big tile did.
+                val streakDescription = stringResource(Res.string.a11y_day_streak, profile.dayStreak.current)
+                Row(
+                    modifier = Modifier
+                        .testTag("dayStreakTile")
+                        .heightIn(min = 48.dp)
+                        .semantics(mergeDescendants = true) { contentDescription = streakDescription }
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { streakInfo = StreakKind.Daily }
+                        .padding(horizontal = Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FlameIcon(colors.streakDay, 20.dp)
+                    BasicText(profile.dayStreak.current.toString(), style = type.title.copy(color = colors.streakDay))
+                }
+                val settingsLabel = stringResource(Res.string.profile_settings)
+                Box(
+                    modifier = Modifier
+                        .testTag("settingsGear")
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button) { onOpen(ProfileTarget.Settings) }
+                        .semantics { contentDescription = settingsLabel },
+                    contentAlignment = Alignment.Center,
+                ) { LineIcon(LineIcon.Gear, colors.textPrimary, size = 26.dp) }
             }
-            ProfileHeader(account, username, onPro)
-            if (!named) SignInCard(offline = account !is AccountState.SignedIn, onSignIn = askSignIn) else {
-                // A guest has one card (above) for both: keeping the games and playing with friends need the same sign-in.
-                FriendsCard(friends, inviteCode, onOpenFriends = { onOpen(ProfileTarget.Friends) })
+            run {
+                val pro = LocalPro.current
+                val isPro by pro.isPro.collectAsStateWithLifecycle()
+                // One wide button over the card for a player who can still buy Pro (the store icon of the other tabs is not here).
+                if (pro.available && !isPro) ProBanner(onOpen = { onPro(PaywallSource.Profile) })
+                val signedIn = account as? AccountState.SignedIn
+                val provider = when {
+                    signedIn == null -> stringResource(Res.string.account_offline_short)
+                    signedIn.kind == AccountState.SignedIn.Kind.Google -> stringResource(Res.string.account_google)
+                    signedIn.kind == AccountState.SignedIn.Kind.Apple -> stringResource(Res.string.account_apple)
+                    else -> stringResource(Res.string.account_guest)
+                }
+                val name = if (named) username ?: signedIn?.email ?: provider else stringResource(Res.string.profile_guest_title)
+                ProfileHero(
+                    name = name, named = named, progress = profile.progress,
+                    // Only the golden PRO pill of a Pro player: the store icon at the top is the way to buy, so no second "Get Pro" here.
+                    pro = { if (pro.available && isPro) ProPill(true, onOpen = { onPro(PaywallSource.Profile) }) },
+                )
             }
 
+            // A guest's card stays right under the hero: keeping the games is the thing most worth seeing.
+            if (!named) SignInCard(offline = account !is AccountState.SignedIn, onSignIn = askSignIn)
+
+            // The three pages the player comes back to most, one tap away.
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
-                StreakTile(
-                    kind = StreakKind.Daily,
-                    title = stringResource(Res.string.home_streaks_day),
-                    current = profile.dayStreak.current,
-                    best = profile.dayStreak.best,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    onClick = { streakInfo = StreakKind.Daily },
-                )
-                // The most puzzles solved in one feed: the number itself starts from zero with every feed, so only the record is here.
-                StreakTile(
-                    kind = StreakKind.Win,
-                    title = stringResource(Res.string.home_streaks_answer),
-                    current = profile.bestFlow,
-                    best = null,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    onClick = { streakInfo = StreakKind.Win },
-                )
-            }
-
-            // Before the first game there is no rate to speak of: a dash, not "0%".
-            val rate = if (played == 0) "–" else "${(won.toFloat() / played * 100).roundToInt()}%"
-            Row(
-                modifier = Modifier.fillMaxWidth().background(colors.bgSurface, Radius.card).padding(vertical = Spacing.lg),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SummaryNumber(played.toString(), stringResource(Res.string.stat_played), Modifier.weight(1f))
-                SummaryDivider()
-                SummaryNumber(rate, stringResource(Res.string.stat_win_rate), Modifier.weight(1f))
-                SummaryDivider()
-                SummaryNumber(won.toString(), stringResource(Res.string.stat_won), Modifier.weight(1f))
-            }
-
-            ProfileGroup(stringResource(Res.string.profile_section_activity)) {
-                ProfileRow(LineIcon.Bars, stringResource(Res.string.stats_title), stringResource(Res.string.profile_stats_hint)) { onOpen(ProfileTarget.Stats) }
-                ProfileRow(
-                    LineIcon.Heart,
-                    stringResource(Res.string.favorites_title),
-                    stringResource(Res.string.profile_favorites_hint),
-                    value = profile.favorites.size.takeIf { it > 0 }?.toString(),
-                ) { onOpen(ProfileTarget.Favorites) }
-                ProfileRow(LineIcon.Trophy, stringResource(Res.string.tab_ranks), stringResource(Res.string.profile_ranks_hint), last = true) {
+                ShortcutTile(LineIcon.Bars, stringResource(Res.string.stats_title), "tileStats", Modifier.weight(1f).fillMaxHeight()) { onOpen(ProfileTarget.Stats) }
+                ShortcutTile(LineIcon.Heart, stringResource(Res.string.favorites_title), "tileFavorites", Modifier.weight(1f).fillMaxHeight()) { onOpen(ProfileTarget.Favorites) }
+                ShortcutTile(LineIcon.Trophy, stringResource(Res.string.tab_ranks), "tileRanks", Modifier.weight(1f).fillMaxHeight()) {
                     // The tables are for signed-in players: a guest is asked to sign in instead of seeing them.
                     if (named || account !is AccountState.SignedIn) onOpen(ProfileTarget.Ranks) else askSignIn()
                 }
             }
-            ProfileGroup(stringResource(Res.string.profile_section_social)) {
-                if (showAppIcon) {
-                    ProfileRow(LineIcon.Sparkle, stringResource(Res.string.app_icon_title), stringResource(Res.string.app_icon_hint)) { onOpen(ProfileTarget.AppIcon) }
+
+            BadgeRow(
+                profile.progress,
+                onWear = onWearBadge,
+                onOpenAll = { onOpen(ProfileTarget.Badges) },
+            )
+
+            // Under the badges on purpose: the card is cut by the bottom bar, which tells that the page goes on.
+            if (named) FriendsCard(friends, inviteCode, onOpenFriends = { onOpen(ProfileTarget.Friends) })
+
+            if (showAppIcon) {
+                ProfileGroup(stringResource(Res.string.profile_section_social)) {
+                    ProfileRow(LineIcon.Sparkle, stringResource(Res.string.app_icon_title), stringResource(Res.string.app_icon_hint), last = true) { onOpen(ProfileTarget.AppIcon) }
                 }
-                ProfileRow(LineIcon.Gear, stringResource(Res.string.profile_settings), stringResource(Res.string.profile_settings_hint), last = true) { onOpen(ProfileTarget.Settings) }
             }
             Spacer(Modifier.height(Spacing.xl))
         }
@@ -506,6 +528,36 @@ fun ProfileScreen(
             null -> Unit
         }
         if (signInSheet && signIn != null) SignInSheet(signIn, onDismiss = { signInSheet = false })
+    }
+}
+
+/**
+ * The wide, loud "Get Pro" button over the hero card: it should make a player want to look at the store. A band of light sweeps across
+ * it every two seconds (parked with reduced motion).
+ */
+@Composable
+private fun ProBanner(onOpen: () -> Unit) {
+    val colors = BrainScrollTheme.colors
+    val type = BrainScrollTheme.typography
+    val shine = rememberShine(cycleMillis = 2400)
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Row(
+            modifier = Modifier
+                .testTag("proCard")
+                .fillMaxWidth()
+                .heightIn(min = 60.dp)
+                .clip(Radius.pill)
+                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(colors.accent, androidx.compose.ui.graphics.lerp(colors.accent, Color.White, 0.3f), colors.accent)))
+                .shine { shine.value }
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Crown(width = 30.dp, tint = colors.accentOn)
+            Spacer(Modifier.width(Spacing.sm))
+            BasicText(stringResource(Res.string.profile_get_pro), style = type.title.copy(color = colors.accentOn, fontWeight = FontWeight.Bold))
+        }
     }
 }
 
@@ -566,6 +618,33 @@ private fun ProfileHeader(account: AccountState, username: String?, onPro: (Payw
 private fun SignInCard(offline: Boolean, onSignIn: () -> Unit) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
+    // With big text the button goes under the words instead of squeezing them into one word per line.
+    val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f
+    val signInButton: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .testTag("profileSignIn")
+                .heightIn(min = 48.dp)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onSignIn),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier.heightIn(min = 36.dp).border(1.5.dp, colors.accent, Radius.pill).padding(horizontal = Spacing.md),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(stringResource(Res.string.profile_sign_in), style = type.label.copy(color = colors.accent))
+            }
+        }
+    }
+    val words: @Composable (Modifier) -> Unit = { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            BasicText(stringResource(Res.string.profile_keep_title), style = type.heading.copy(color = colors.textPrimary))
+            BasicText(
+                text = stringResource(if (offline) Res.string.account_offline else Res.string.profile_keep_text),
+                style = type.caption.copy(color = colors.textSoft),
+            )
+        }
+    }
     Row(
         modifier = Modifier
             .testTag("signInCard")
@@ -577,28 +656,14 @@ private fun SignInCard(offline: Boolean, onSignIn: () -> Unit) {
     ) {
         LineIcon(LineIcon.Cloud, colors.textPrimary, size = 28.dp)
         Box(Modifier.width(1.dp).height(40.dp).background(colors.borderSubtle))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            BasicText(stringResource(Res.string.profile_keep_title), style = type.heading.copy(color = colors.textPrimary))
-            BasicText(
-                text = stringResource(if (offline) Res.string.account_offline else Res.string.profile_keep_text),
-                style = type.caption.copy(color = colors.textSoft),
-            )
-        }
-        if (!offline) {
-            Box(
-                modifier = Modifier
-                    .testTag("profileSignIn")
-                    .heightIn(min = 48.dp)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onSignIn),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier.heightIn(min = 36.dp).border(1.5.dp, colors.accent, Radius.pill).padding(horizontal = Spacing.md),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText(stringResource(Res.string.profile_sign_in), style = type.label.copy(color = colors.accent))
-                }
+        if (stacked) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                words(Modifier)
+                if (!offline) signInButton()
             }
+        } else {
+            words(Modifier.weight(1f))
+            if (!offline) signInButton()
         }
     }
 }
@@ -781,6 +846,35 @@ private fun StreakTile(kind: StreakKind, title: String, current: Int, best: Int?
             }
         }
         BasicText(note, style = type.caption.copy(color = colors.textSoft))
+    }
+}
+
+/** A tile that opens a page of the profile: an icon over a name. */
+@Composable
+private fun ShortcutTile(icon: LineIcon, label: String, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val colors = BrainScrollTheme.colors
+    val type = BrainScrollTheme.typography
+    Column(
+        modifier = modifier
+            .testTag(tag)
+            .background(colors.bgSurface, Radius.card)
+            .clip(Radius.card)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = Spacing.md, horizontal = Spacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        LineIcon(icon, colors.textPrimary, size = 28.dp)
+        // One line, shrunk until the word fits: "Leaderboards" is long in some languages and on big text.
+        var size by remember(label) { mutableStateOf(14f) }
+        BasicText(
+            label,
+            style = type.label.copy(color = colors.textPrimary, textAlign = TextAlign.Center, fontSize = size.sp),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow && size > 6f) size -= 0.5f },
+        )
     }
 }
 
@@ -1066,7 +1160,9 @@ private fun StatGroup(entry: StatEntry) {
             GameThumbnailImage(
                 entry.kind,
                 Language.entries.first(),
-                Modifier.size(52.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control),
+                // The pictures are 5:4 (65 x 52): shown at that shape, smaller, and not squeezed into a square. A fixed size: an aspect ratio under the
+                // card's intrinsic height made the cards of the favorites several screens tall.
+                Modifier.size(width = 65.dp, height = 52.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control),
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 BasicText(entry.title, style = type.heading.copy(color = colors.textPrimary))
@@ -1303,6 +1399,10 @@ fun SettingsPage(account: AccountUi, privacy: PrivacyUi, language: LanguageUi, s
                     LanguageRow(language)
                     Box(Modifier.fillMaxWidth().padding(start = Spacing.lg + 24.dp + Spacing.md).height(1.dp).background(colors.borderSubtle))
                     SoundRow(sound)
+                    com.mehmtcan.brainscroll.ui.reminder.LocalReminders.current?.let { reminders ->
+                        Box(Modifier.fillMaxWidth().padding(start = Spacing.lg + 24.dp + Spacing.md).height(1.dp).background(colors.borderSubtle))
+                        com.mehmtcan.brainscroll.ui.reminder.ReminderRow(reminders)
+                    }
                 }
             }
             if (look != null) {
@@ -1320,6 +1420,9 @@ fun SettingsPage(account: AccountUi, privacy: PrivacyUi, language: LanguageUi, s
                 val tools = com.mehmtcan.brainscroll.ui.appicon.LocalIconTestTools.current
                 val controller = com.mehmtcan.brainscroll.ui.appicon.LocalAppIcon.current
                 if (tools != null && controller != null) com.mehmtcan.brainscroll.ui.appicon.IconTestPanel(controller, tools)
+            }
+            item {
+                if (com.mehmtcan.brainscroll.ui.appicon.LocalIconTestTools.current != null) com.mehmtcan.brainscroll.ui.feed.FeedTestPanel()
             }
             item { Spacer(Modifier.height(Spacing.xl)) }
         }
@@ -1376,46 +1479,55 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
 }
 
 /**
- * One favorite as a card: the picture of its game on the left; the name (the word, for a word puzzle) with the level and "daily" as
- * small pills beside it, the result and the date in the middle; at the right the heart at the top and "Play again" at the bottom.
+ * One favorite as a card, in two bands. The top: the picture of its game, the name (the word, for a word puzzle) with the level and
+ * "daily" as small pills, the result, and the heart at the right. The bottom, across the whole card: the date on the left and
+ * "Play again" on the right, so the button does not take a tall column of its own and the text has the width beside the picture.
  */
 @Composable
 private fun FavoriteCard(round: FinishedRound, record: Boolean, onReplay: () -> Unit, onRemove: () -> Unit) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
             .background(colors.bgSurface, Radius.card)
-            .padding(Spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            .padding(start = Spacing.md, end = Spacing.md, top = Spacing.md, bottom = Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        GameThumbnailImage(round.game, round.language, Modifier.size(64.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            // A flow: the pills sit beside the name when there is room, and drop under it when the name is long (German, Spanish),
-            // so the name never gets squeezed into a column of broken words.
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                BasicText(text = favoriteTag(round), style = type.heading.copy(color = colors.textPrimary))
-                if (round.difficulty != Difficulty.Medium) Pill(difficultyName(round.difficulty))
-                if (round.mode == Mode.DAILY) Pill(stringResource(Res.string.favorites_pill_daily))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            GameThumbnailImage(round.game, round.language, Modifier.size(width = 80.dp, height = 64.dp).clip(Radius.control).border(1.dp, colors.borderSubtle, Radius.control))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // A flow: the pills sit beside the name when there is room, and drop under it when the name is long (German, Spanish),
+                // so the name never gets squeezed into a column of broken words.
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(text = favoriteTag(round), style = type.heading.copy(color = colors.textPrimary))
+                    if (round.difficulty != Difficulty.Medium) Pill(difficultyName(round.difficulty))
+                    if (round.mode == Mode.DAILY) Pill(stringResource(Res.string.favorites_pill_daily))
+                }
+                if (round.game == GameKind.Word) {
+                    BasicText(GameKind.Word.displayName(), style = type.caption.copy(color = colors.textSoft))
+                }
+                BasicText(favoriteResult(round), style = type.body.copy(color = colors.textSoft))
             }
-            if (round.game == GameKind.Word) {
-                BasicText(GameKind.Word.displayName(), style = type.caption.copy(color = colors.textSoft))
-            }
-            BasicText(favoriteResult(round), style = type.body.copy(color = colors.textSoft))
-            BasicText(favoriteDate(round.dayIndex), style = type.caption.copy(color = colors.textSoft))
-            if (record) {
-                BasicText(stringResource(Res.string.favorites_record), style = type.label.copy(color = colors.pendingFill), modifier = Modifier.testTag("favoriteRecord"))
-            }
-        }
-        Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.SpaceBetween) {
             HeartButton(filled = true, onClick = onRemove, tint = colors.accent, modifier = Modifier.offset(x = 12.dp, y = (-12).dp))
+        }
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                BasicText(favoriteDate(round.dayIndex), style = type.caption.copy(color = colors.textSoft))
+                if (record) {
+                    BasicText(stringResource(Res.string.favorites_record), style = type.label.copy(color = colors.pendingFill), modifier = Modifier.testTag("favoriteRecord"))
+                }
+            }
             AppTextButton(stringResource(Res.string.favorites_replay), onReplay, Modifier.testTag("favoriteReplay"))
         }
     }

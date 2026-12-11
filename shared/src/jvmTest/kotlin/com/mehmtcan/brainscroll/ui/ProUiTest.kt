@@ -155,7 +155,7 @@ class ProUiTest {
         // With the Pro card on the page the settings row is below the fold of the small screen: scroll to it.
         openTab("Profil", "Profile")
         waitForIdle()
-        onAllNodesWithText(if (hasAnyText("Ayarlar")) "Ayarlar" else "Settings")[0].performScrollTo().performClick()
+        onNodeWithTag("settingsGear").performClick()
         waitForIdle()
         // Cosmetics are on hold (COSMETICS_ENABLED): the page opens, but there is no color picker on it.
         assertTrue(!has("accent_blue"))

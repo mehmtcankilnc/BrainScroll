@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +31,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -300,6 +310,8 @@ private class PaywallUi(
 private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, MAX_STORE_FONT_SCALE))) {
     // The bar: close on the left, the title in the middle, the hints bought so far on the right (only once there are some).
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         CloseButton(close, modifier = Modifier.align(Alignment.CenterStart), tag = "paywallClose")
@@ -310,16 +322,18 @@ private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
         )
         if (ui.bought > 0) HintChip(ui.bought, Modifier.align(Alignment.CenterEnd))
     }
-    // Everything a buyer decides on (both prices) is meant to be on screen at once on any phone, so the page fits itself to the room it
-    // has: bigger pictures where there is space, no pictures on a small screen. The scroll is only a way out for a very large font.
+    // Everything a buyer decides on (all three offers) has to be on screen at once, on any phone and with any system text size. So the text
+    // of the store is held at a size that still reads (1.15 times), and what is still too tall for the room is shrunk as one piece
+    // (see FitToHeight) instead of scrolling. The scroll used to hide the packs under the footer.
     BoxWithConstraints(Modifier.weight(1f)) {
     val fit = when {
         maxHeight < 470.dp -> StoreFit.Tight
         maxHeight >= 600.dp -> StoreFit.Roomy
         else -> StoreFit.Normal
     }
+    FitToHeight(Modifier.fillMaxWidth()) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         if (ui.isPro) {
@@ -328,10 +342,13 @@ private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
             ProCard(ui, fit)
             if (ui.packs.isNotEmpty() || ui.packsLoading) {
                 val free = ui.quota?.freeLeft ?: 0
-                Row(
+                // On a big font the two do not fit side by side: the note goes under the title instead of over it.
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
                     Modifier.fillMaxWidth().padding(top = Spacing.xs),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    itemVerticalAlignment = Alignment.Bottom,
                 ) {
                     BasicText(
                         stringResource(Res.string.pack_title),
@@ -358,7 +375,8 @@ private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
                 val saving = if (ui.packs.size > 1) packSaving(ui.packs.first(), ui.packs.last()) else null
                 ui.packs.chunked(2).forEach { line ->
                     // A little room above: the tag of the best pack sits on the top edge of its card.
-                    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    // The cards of a row are as tall as the taller one, so the two prices line up.
+                    Row(Modifier.padding(top = 10.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                         line.forEach { pack ->
                             val best = ui.packs.size > 1 && pack == ui.packs.last()
                             PackCard(
@@ -369,7 +387,7 @@ private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
                                 fit = fit,
                                 enabled = !ui.busy,
                                 onClick = { ui.buyPack(pack) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
                         if (line.size == 1) Spacer(Modifier.weight(1f))
@@ -379,10 +397,49 @@ private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
         }
     }
     }
-    if (!ui.isPro) TrustStrip()
-    if (ui.isPro) AppButton(stringResource(Res.string.howto_done), onClick = close, primary = true)
-    Footer(ui)
+    }
+    // The notes and the links are small marks at the bottom: they keep their size when the system text is big, and take little room.
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, 1f))) {
+        if (!ui.isPro) TrustStrip()
+        if (ui.isPro) AppButton(stringResource(Res.string.howto_done), onClick = close, primary = true)
+        Footer(ui)
+    }
+    }
 }
+
+/**
+ * Lays its content out as it is, and when it is taller than the room it gets, shrinks it as one piece (down to about half) so that all of
+ * it shows: the content is laid out in a wider box and drawn smaller, so it keeps its shape. It never scrolls.
+ */
+@Composable
+private fun FitToHeight(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier.clipToBounds()) { measurables, constraints ->
+        val child = measurables.single()
+        val width = constraints.maxWidth
+        val room = if (constraints.hasBoundedHeight) constraints.maxHeight else Int.MAX_VALUE
+        var scale = 1f
+        while (scale > MIN_STORE_SCALE) {
+            val wide = (width / scale).roundToInt()
+            if (child.minIntrinsicHeight(wide) * scale <= room) break
+            scale -= 0.04f
+        }
+        scale = scale.coerceAtLeast(MIN_STORE_SCALE)
+        val wide = (width / scale).roundToInt()
+        val placeable = child.measure(Constraints(minWidth = wide, maxWidth = wide, minHeight = 0, maxHeight = Constraints.Infinity))
+        layout(width, minOf(room, (placeable.height * scale).roundToInt())) {
+            placeable.placeWithLayer(0, 0) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            }
+        }
+    }
+}
+
+private const val MIN_STORE_SCALE = 0.5f
+
+/** The largest text size (as a multiple of the normal one) the store is drawn at, whatever the system asks for. */
+private const val MAX_STORE_FONT_SCALE = 1.15f
 
 /**
  * The buyer's worries in two short lines that are always on screen, pinned above the footer: nothing renews, refunds go through
@@ -392,14 +449,14 @@ private fun ColumnScope.StorePage(ui: PaywallUi, close: () -> Unit) {
 private fun TrustStrip() {
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
-    Column(
+    // One short paragraph (it was two lines of its own): nothing renews, refunds go through the store.
+    val first = stringResource(Res.string.trust_line_1)
+    val second = stringResource(when (storePlatform) { StorePlatform.Apple -> Res.string.trust_line_2_apple; StorePlatform.Google -> Res.string.trust_line_2_google; StorePlatform.None -> Res.string.trust_line_2 })
+    BasicText(
+        "$first $second",
+        style = type.caption.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs).semantics(mergeDescendants = true) {}.testTag("trustNotes"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BasicText(stringResource(Res.string.trust_line_1), style = type.caption.copy(color = colors.textPrimary, textAlign = TextAlign.Center))
-        BasicText(stringResource(when (storePlatform) { StorePlatform.Apple -> Res.string.trust_line_2_apple; StorePlatform.Google -> Res.string.trust_line_2_google; StorePlatform.None -> Res.string.trust_line_2 }), style = type.caption.copy(color = colors.textSecondary, textAlign = TextAlign.Center))
-    }
+    )
 }
 
 /** How much room the store page has: [Tight] drops the pictures, [Roomy] draws them big. */
@@ -438,14 +495,21 @@ private fun ProCard(ui: PaywallUi, fit: StoreFit) {
                     ProPoint(stringResource(Res.string.store_pro_streak))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+            // The price keeps in one piece: on a big font the button goes under it instead of squeezing it.
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 // The price and its caption read as one thing to a screen reader.
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                Column(Modifier.semantics(mergeDescendants = true) {}) {
                     if (ui.product == null && !ui.priceFailed) {
                         // The store has not told the price yet: a placeholder of the same size, not "...".
                         Box(Modifier.padding(vertical = 4.dp).size(width = 104.dp, height = 36.dp).skeleton(Radius.pill).testTag("priceSkeleton"))
                     } else {
-                        BasicText(ui.priceText, style = type.display.copy(color = colors.accent), modifier = Modifier.testTag("proPrice"))
+                        BasicText(ui.priceText, softWrap = false, maxLines = 1, style = type.display.copy(color = colors.accent), modifier = Modifier.testTag("proPrice"))
                     }
                     if (fit != StoreFit.Tight || ui.priceFailed) {
                         BasicText(
@@ -529,7 +593,7 @@ private fun PackCard(
     Box(modifier) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .background(colors.bgSurface, Radius.card)
                 .border(if (best) 1.5.dp else 0.5.dp, if (best) colors.pendingFill else colors.borderSubtle, Radius.card)
                 .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
@@ -552,7 +616,8 @@ private fun PackCard(
             }
             // The same height on every card when one of them has something to say, so the price buttons line up.
             if (savingSlot) {
-                Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+                // At least as tall as one line; a big font makes it taller (never cuts the words off).
+                Box(Modifier.heightIn(min = 22.dp), contentAlignment = Alignment.Center) {
                     if (saving != null) {
                         BasicText(
                             stringResource(Res.string.pack_saving_percent, if (Locale.current.language == "tr") "%${saving.percent}" else "${saving.percent}%"),
@@ -565,23 +630,28 @@ private fun PackCard(
                     }
                 }
             }
+            // The price button is the same height on every card (the old price of the best pack goes above its price, inside the button)
+            // and sits at the bottom, so the cards of the row are as tall as each other and the prices line up.
+            Spacer(Modifier.weight(1f))
             val ink = if (best) colors.accentOn else colors.textPrimary
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(42.dp)
+                    .height(PRICE_BUTTON_HEIGHT)
                     .background(if (best) colors.accent else colors.bgRaised, Radius.pill),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
                 if (saving != null) {
                     BasicText(
                         saving.fullPriceText,
+                        softWrap = false,
+                        maxLines = 1,
                         style = type.caption.copy(color = ink.copy(alpha = 0.62f), textDecoration = TextDecoration.LineThrough),
-                        modifier = Modifier.padding(end = 6.dp).testTag("packSavingFull"),
+                        modifier = Modifier.testTag("packSavingFull"),
                     )
                 }
-                BasicText(pack.priceText, style = type.heading.copy(color = ink))
+                BasicText(pack.priceText, softWrap = false, maxLines = 1, style = type.heading.copy(color = ink))
             }
         }
         if (best) {
@@ -597,6 +667,8 @@ private fun PackCard(
         }
     }
 }
+
+private val PRICE_BUTTON_HEIGHT = 56.dp
 
 /** The hints bought so far, as a small pill in the bar of the store. */
 @Composable
@@ -740,10 +812,10 @@ private fun Footer(ui: PaywallUi) {
 private fun LinkText(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 44.dp)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(text, style = BrainScrollTheme.typography.label.copy(color = BrainScrollTheme.colors.textSecondary, textAlign = TextAlign.Center))
+        BasicText(text, softWrap = false, maxLines = 1, style = BrainScrollTheme.typography.label.copy(color = BrainScrollTheme.colors.textSecondary, textAlign = TextAlign.Center))
     }
 }

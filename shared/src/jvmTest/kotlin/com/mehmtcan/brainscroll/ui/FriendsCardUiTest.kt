@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.mehmtcan.brainscroll.account.AccountState
 import com.mehmtcan.brainscroll.account.FakeAccountService
@@ -35,6 +36,19 @@ class FriendsCardUiTest {
         assertTrue(card.top >= 0f && card.bottom <= rootHeight - 72f, "the card ends at ${card.bottom} of $rootHeight")
     }
 
+    /** The friends card sits under the badges on purpose (the bar cuts it, which says the page goes on): scroll it into view. */
+    private fun androidx.compose.ui.test.ComposeUiTest.scrollToCard() {
+        onNodeWithTag("friendsCard").performScrollTo()
+        waitForIdle()
+    }
+
+    /** After the scroll the whole card is on the screen. */
+    private fun androidx.compose.ui.test.ComposeUiTest.assertCardOnScreen() {
+        val rootHeight = onRoot().fetchSemanticsNode().boundsInRoot.height
+        val card = onNodeWithTag("friendsCard").fetchSemanticsNode().boundsInRoot
+        assertTrue(card.top >= 0f && card.bottom <= rootHeight, "the card is at ${card.top}..${card.bottom} of $rootHeight")
+    }
+
     private fun androidx.compose.ui.test.ComposeUiTest.openProfile() {
         openTab("Profil", "Profile")
         waitForIdle()
@@ -46,8 +60,9 @@ class FriendsCardUiTest {
         start(cloud { friendsState = FriendsState() }, screen = 360 to 640, share = TextSharer { shared += it })
         openProfile()
         waitUntil(timeoutMillis = 5_000) { has("friendsAddByName") }
+        scrollToCard()
         snap("930_friends_card_empty")
-        assertCardWithoutScrolling()
+        assertCardOnScreen()
         assertTrue(hasAnyText("Arkadaşını davet et", "Invite a friend"))
         assertTrue(hasAnyText("Kullanıcı adıyla ekle", "Add by username"))
 
@@ -64,8 +79,9 @@ class FriendsCardUiTest {
         start(cloud, screen = 360 to 640, share = TextSharer { shared += it })
         openProfile()
         waitUntil(timeoutMillis = 5_000) { has("friendsStrip") }
+        scrollToCard()
         snap("931_friends_card_full")
-        assertCardWithoutScrolling()
+        assertCardOnScreen()
         assertTrue(hasAnyText("+2"), "four avatars and the rest as +N")
         assertTrue(!has("friendsInvite"), "no big invite button once there are friends")
 
@@ -83,8 +99,9 @@ class FriendsCardUiTest {
         start(cloud { friendsState = FriendsState(incoming = listOf("dora", "erin")) }, screen = 360 to 640)
         openProfile()
         waitUntil(timeoutMillis = 5_000) { has("friendsRequests") }
+        scrollToCard()
         assertTrue(hasAnyText("Bekleyen istek: 2", "Requests waiting: 2"))
-        assertCardWithoutScrolling()
+        assertCardOnScreen()
     }
 
     @Test

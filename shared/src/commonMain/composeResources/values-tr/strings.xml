@@ -91,7 +91,7 @@
     <string name="sign_in_reason_google">Google ile giriş tamamlanamadı. Tekrar dene.</string>
     <string name="tab_daily">Günlük</string>
     <string name="daily_title">Günün bulmacası</string>
-    <string name="daily_intro">Her gün herkes için aynı kelime. Süren Başla\'ya bastığın an başlar.</string>
+    <string name="daily_intro">Her gün herkes için aynı kelime. Süren Başla'ya bastığın an başlar.</string>
     <string name="daily_start">Başla</string>
     <string name="daily_loading">Yükleniyor…</string>
     <string name="daily_offline">Günlük bulmaca için internet bağlantısı gerekir.</string>
@@ -776,15 +776,15 @@
     <string name="favorite_matchsticks_result">%1$s</string>
     <string name="guide_matchsticks_move">Yanan çöpü al ve noktalı yere koy.</string>
     <string name="guide_matchsticks_undo">Önce çöpü geri koy, sonra yeniden dene.</string>
-    <string name="matchsticks_hint">Eşitliği doğru yapmak için tek bir çöpü taşı. Önce çöpe, sonra boş yere dokun</string>
-    <string name="matchsticks_wrong">Eşitlik hâlâ yanlış. Çöpü geri al ve yeniden dene</string>
-    <string name="matchsticks_won">Eşitlik doğru!</string>
+    <string name="matchsticks_hint">İşlemi doğru yapmak için tek bir çöpü taşı. Önce çöpe, sonra boş yere dokun</string>
+    <string name="matchsticks_wrong">İşlem hâlâ yanlış. Çöpü geri al ve yeniden dene</string>
+    <string name="matchsticks_won">İşlem doğru!</string>
     <string name="matchsticks_result">%1$s içinde çözüldü</string>
-    <string name="a11y_matchsticks_board">Kibrit çöpü eşitliği: %1$s</string>
+    <string name="a11y_matchsticks_board">Kibrit çöpü işlemi: %1$s</string>
     <string name="a11y_matchsticks_undo">Çöpü geri koy</string>
     <string name="howto_card_matchsticks_1">Bir çöpe dokunarak onu eline al.</string>
     <string name="howto_card_matchsticks_2">Noktalı bir boş yere dokun: çöp oraya gider.</string>
-    <string name="howto_card_matchsticks_3">Tek bir çöpü taşıyarak eşitliği doğru yap.</string>
+    <string name="howto_card_matchsticks_3">Tek bir çöpü taşıyarak işlemi doğru yap.</string>
     <string name="game_lasers">Lazer Aynalar</string>
     <string name="stats_lasers">Lazer Aynalar</string>
     <string name="favorite_lasers_tag">Lazer Aynalar</string>
@@ -1110,6 +1110,81 @@
     <string name="a11y_flashgrid_restart">Seriyi yeni karelerle baştan başlat</string>
     <string name="a11y_flashgrid_start">Başla: kareleri yak</string>
     <string name="editor_select_all">Tümünü seç</string>
+    <string name="editor_suggest_title">Oyun önerileri</string>
+    <string name="editor_suggest_subtitle">Seçmediğin oyunlardan, sevdiklerine göre ara sıra öneri gelsin</string>
+    <string name="feed_strip_waiting">Bugünün bulmacası seni bekliyor</string>
+    <string name="feed_strip_keep">%1$d günlük serini koru</string>
+    <string name="feed_strip_start">Bugün yeni bir seri başlat</string>
+    <string name="feed_strip_done_sub">%1$d günlük seri · yarın yeni bulmaca</string>
+    <string name="feed_exit_hint">Çıkmak için bir kez daha geri tuşuna bas</string>
+    <string name="rank_apprentice">Beyin çırağı</string>
+    <string name="rank_journeyman">Beyin kalfası</string>
+    <string name="rank_expert">Beyin uzmanı</string>
+    <string name="rank_master">Beyin ustası</string>
+    <string name="rank_grandmaster">Büyük beyin</string>
+    <string name="level_title">Seviye %1$d</string>
+    <string name="xp_gain">+%1$d XP</string>
+    <string name="level_up">Seviye %1$d!</string>
+    <string name="level_xp">%1$d / %2$d XP</string>
+    <string name="level_next">Sonraki seviyeye yaklaşık %1$d bulmaca</string>
+    <string name="level_next_short">~%1$d bulmaca</string>
+    <string name="badges_section">Rozetler · %1$d / %2$d</string>
+    <string name="badges_all">Tümü ›</string>
+    <string name="badges_title">Rozetler</string>
+    <string name="badges_hidden_toast">Gizli rozet: oynadıkça keşfedeceksin</string>
+    <string name="badges_worn">Takılı</string>
+    <string name="badge_streak_name">Seri</string>
+    <string name="badge_streak_hidden">Isınma turu</string>
+    <string name="badge_streak_desc">Günlük bulmacayı üst üste %1$d gün bitir</string>
+    <string name="badge_dailycount_name">Günlük bulmaca</string>
+    <string name="badge_dailycount_hidden">Saat gibi</string>
+    <string name="badge_dailycount_desc">%1$d günlük bulmaca bitir</string>
+    <string name="badge_fullweek_name">Tam hafta</string>
+    <string name="badge_fullweek_hidden">Yedi gün yedi gece</string>
+    <string name="badge_fullweek_desc">Pazartesi’den Pazar’a her gün günlük bulmaca bitir: %1$d hafta</string>
+    <string name="badge_fullmonth_name">Tam ay</string>
+    <string name="badge_fullmonth_hidden">Kış masalı</string>
+    <string name="badge_fullmonth_desc">Bir ayın her günü günlük bulmaca bitir: %1$d ay</string>
+    <string name="badge_wins_name">Çözüm</string>
+    <string name="badge_wins_hidden">Beyefendi kulübü</string>
+    <string name="badge_wins_desc">%1$d bulmacayı ipucu almadan çöz</string>
+    <string name="badge_hardmaster_name">Zor usta</string>
+    <string name="badge_hardmaster_hidden">Soğukkanlı</string>
+    <string name="badge_hardmaster_desc">Zor seviyede %1$d bulmaca çöz</string>
+    <string name="badge_sudokumaster_name">Sudoku ustası</string>
+    <string name="badge_sudokumaster_hidden">Sayı fısıldayan</string>
+    <string name="badge_sudokumaster_desc">%1$d Sudoku çöz</string>
+    <string name="badge_wordmaster_name">Kelime ustası</string>
+    <string name="badge_wordmaster_hidden">Dilimin ucunda</string>
+    <string name="badge_wordmaster_desc">%1$d kelime bulmacası çöz</string>
+    <string name="badge_traveler_name">Gezgin</string>
+    <string name="badge_traveler_hidden">Uzaklarda</string>
+    <string name="badge_traveler_desc">%1$d ülke ve başkent bulmacası çöz</string>
+    <string name="badge_flowmaster_name">Akış ustası</string>
+    <string name="badge_flowmaster_hidden">Durmak yok</string>
+    <string name="badge_flowmaster_desc">Akışta üst üste %1$d bulmaca çöz</string>
+    <string name="badge_explorer_name">Her oyunu dene</string>
+    <string name="badge_explorer_hidden">Mutfak deneyleri</string>
+    <string name="badge_explorer_desc">Akıştaki oyunlardan %1$d tanesini en az bir kez oyna</string>
+    <string name="badge_nightowl_name">Gece kuşu</string>
+    <string name="badge_nightowl_hidden">Kim uyanık?</string>
+    <string name="badge_nightowl_desc">Gece yarısı ile sabah 5 arasında %1$d bulmaca bitir</string>
+    <string name="badge_earlybird_name">Sabah kuşu</string>
+    <string name="badge_earlybird_hidden">Horozdan önce</string>
+    <string name="badge_earlybird_desc">Sabah 5 ile 9 arasında %1$d bulmaca bitir</string>
+    <string name="badge_weekendwarrior_name">Hafta sonu savaşçısı</string>
+    <string name="badge_weekendwarrior_hidden">Tatil modu</string>
+    <string name="badge_weekendwarrior_desc">Cumartesi ve pazar bulmaca bitir: %1$d hafta sonu</string>
+    <string name="badge_leader_name">Lider #1</string>
+    <string name="badge_leader_hidden">Tepedeki beyin</string>
+    <string name="badge_leader_desc">Bir liderlik tablosunda birinci ol</string>
+    <string name="tier_bronze">Bronz</string>
+    <string name="tier_silver">Gümüş</string>
+    <string name="tier_gold">Altın</string>
+    <string name="badge_maxed">Tüm kademeler tamam</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_wear">Maskota giydir</string>
+    <string name="badge_unwear">Çıkar</string>
     <string name="editor_search_hint">İsme ya da konuya göre ara</string>
     <string name="editor_no_match">Aramana uyan oyun yok</string>
     <string name="a11y_editor_search">Oyun ara</string>
@@ -1728,4 +1803,33 @@
     <string name="howto_findcapital_tech">Önce şekilden ülkeyi bul, sonra başkentini düşün. Ülkeyi tam bilmesen de başka bir yerin başkenti olduğunu bildiğin şıkları ele.</string>
     <string name="howto_findcapital_start">Önce ülkenin adını düşün, sonra başkentini dört şık arasında ara. Başka bir ülkeye ait olduğunu bildiklerini ele.</string>
     <string name="guide_findcapital_country">Bu ülke %1$s.</string>
+    <string name="reminder_title">BrainScroll</string>
+    <string name="reminder_setting">Günlük hatırlatma</string>
+    <string name="reminder_ask">Günlük bulmacayı ve serini hatırlatalım mı?</string>
+    <string name="reminder_ask_yes">Evet, hatırlat</string>
+    <string name="reminder_ask_no">Şimdi değil</string>
+    <string name="reminder_hour">Hatırlatma saati</string>
+    <string name="reminder_denied">Uygulamanın bildirimleri kapalı. Telefonun ayarlarından açabilirsin.</string>
+    <string-array name="reminder_plain">
+        <item>🧠 Beynin bugün hâlâ ısınmadı. Bir bulmaca?</item>
+        <item>Bugünün bulmacası hazır. Sadece bir dakikanı alır 😉</item>
+        <item>Ortalık sessiz… beynin seni bekliyor 🧩</item>
+        <item>Bir bulmaca, bir gülümseme. Hadi!</item>
+    </string-array>
+    <string-array name="reminder_streak">
+        <item>🔥 {n} günlük serin tehlikede! Bir bulmaca yeter.</item>
+        <item>Serin ağlamak üzere… {n} gün boşa gitmesin 🥺</item>
+        <item>{n} gündür geliyorsun, bugün bırakma 💪</item>
+        <item>Beyin maskotu seni bekliyor. {n} günlük seri bugün bitmesin!</item>
+    </string-array>
+    <string-array name="reminder_back">
+        <item>Seni özledik! Beynin paslanıyor 🥲</item>
+        <item>Hâlâ buradayız. Bir bulmacayla geri dönsene?</item>
+        <item>Beyin maskotun kapıda bekliyor 🧠</item>
+    </string-array>
+    <string name="qa_remove">😱 BrainScroll’u mu siliyorsun?</string>
+    <string name="qa_remove_sub">Maskotun bunu atlatamaz.</string>
+    <string name="qa_remove_sub_streak">%1$d günlük serin ağlar.</string>
+    <string name="qa_play">⭐ Hızlı bir bulmaca çöz!</string>
+    <string name="qa_play_sub">Sadece bir dakika sürer.</string>
 </resources>

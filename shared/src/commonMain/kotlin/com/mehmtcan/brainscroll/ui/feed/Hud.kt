@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -111,7 +112,11 @@ fun Hud(
             HowToIconButton(onHowToPlay)
         }
         // The light bulb is in the bar, next to the win streak, so it is never over the puzzle.
-        if (onGuide != null) GuideIconButton(onGuide, quota = quota)
+        if (onGuide != null) {
+            GuideIconButton(onGuide, quota = quota)
+            // A little room before the streak chip, so the number badge of the bulb never touches it.
+            Spacer(Modifier.width(Spacing.xs))
+        }
         val celebration = rememberStreakCelebration(solvedCount)
         Box(Modifier.testTag("winStreak")) {
             Box(Modifier.graphicsLayer { scaleX = celebration.scale; scaleY = celebration.scale }) {

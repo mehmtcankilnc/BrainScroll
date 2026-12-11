@@ -42,21 +42,22 @@ class FillRatioUiTest {
     }
 
     @Test
-    fun thePictureStaysTheGuessStartsInTheMiddleAndOkNeedsAMove() = runComposeUiTest {
+    fun thePictureStaysTheGuessStartsAtZeroAndOkNeedsAMove() = runComposeUiTest {
         openBoard()
         pause(3_000)
         snap("450_fillratio_start")
-        assertEquals(50, guess())
+        // It starts at 0, a value no picture has, so the start gives nothing away.
+        assertEquals(0, guess())
         assertTrue(onAllNodesWithTag("fillStart").fetchSemanticsNodes().isEmpty(), "there is no start button: the picture stays")
         onAllNodesWithTag("fillOk")[0].assertIsNotEnabled()
         onAllNodesWithTag("fillRestart")[0].assertIsNotEnabled()
         assertTrue(hasAnyText("Ne kadarı dolu? Kaydırıcıyı ayarla, sonra Tamam düğmesine bas", "How full is it? Set the slider, then press OK"))
         tap("fillMore")
-        assertEquals(51, guess())
+        assertEquals(1, guess())
         onAllNodesWithTag("fillOk")[0].assertIsEnabled()
+        tap("fillMore")
         tap("fillLess")
-        tap("fillLess")
-        assertEquals(49, guess())
+        assertEquals(1, guess())
         onAllNodesWithTag("fillRestart")[0].assertIsNotEnabled()
     }
 
@@ -72,7 +73,7 @@ class FillRatioUiTest {
         val error = kotlin.math.abs(set - first)
         assertTrue(hasAnyText("$error% fark", "Off by $error%") || error == 0, "the message says how far off: $error")
         tap("fillNext")
-        assertEquals(50, guess(), "the next picture starts in the middle again")
+        assertEquals(0, guess(), "the next picture starts at zero again")
         assertTrue(real() != first, "another picture")
         onAllNodesWithTag("fillRestart")[0].assertIsEnabled()
     }

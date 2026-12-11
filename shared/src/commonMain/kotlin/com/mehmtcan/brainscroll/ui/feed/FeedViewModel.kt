@@ -49,6 +49,12 @@ import com.mehmtcan.brainscroll.game.map.WorldMap
 import com.mehmtcan.brainscroll.game.map.loadWorldMap
 import com.mehmtcan.brainscroll.game.fillratio.FillResult
 import com.mehmtcan.brainscroll.stats.ExitStats
+import com.mehmtcan.brainscroll.progress.Badge
+import com.mehmtcan.brainscroll.progress.BadgeFacts
+import com.mehmtcan.brainscroll.progress.BadgeProgress
+import com.mehmtcan.brainscroll.progress.Level
+import com.mehmtcan.brainscroll.progress.Xp
+import com.mehmtcan.brainscroll.progress.XpGain
 import com.mehmtcan.brainscroll.stats.FindStats
 import com.mehmtcan.brainscroll.stats.WhichStats
 import com.mehmtcan.brainscroll.stats.computeWhichStats
@@ -308,7 +314,28 @@ data class ProfileState(
     val bestFlow: Int = 0,
     /** A daily puzzle (either language) was finished today. */
     val dailyDoneToday: Boolean = false,
+    /** XP, level and badges: worked out from the history every time the profile is refreshed. */
+    val progress: ProgressState = ProgressState(),
 )
+
+/** The most XP one puzzle is worth is 70; a bigger jump of the total is not shown as a gain. */
+private const val MAX_SHOWN_XP_GAIN = 120
+
+/** The level and the badges of the player. */
+data class ProgressState(
+    val xp: Int = 0,
+    val level: Level = Level.of(0),
+    /** Every badge with how far along it is, in the order they are shown. */
+    val badges: Map<Badge, BadgeProgress> = emptyMap(),
+    /** The badge whose accessory the mascot wears; null for none. Always one of the earned ones. */
+    val worn: Badge? = null,
+) {
+    val earned: List<Badge> get() = badges.filterValues { it.done }.keys.toList()
+
+    /** Steps (bronze, silver, gold) reached over all badges, and how many there are: what the badge counter shows. */
+    val earnedTiers: Int get() = badges.values.sumOf { it.tiersReached }
+    val totalTiers: Int get() = badges.values.sumOf { it.steps.size }
+}
 
 /**
  * Owns the [EndlessFeed] so it survives screen rotation and recomposition (a ViewModel lives longer
@@ -337,6 +364,11 @@ class FeedViewModel(
      * something is asked). In the background a page is a skeleton until its board is there, so the screen never waits for a slow board.
      */
     private val buildInBackground: Boolean = true,
+    /**
+     * Whether the next game is drawn by what the player likes (the app) or comes in the fixed order of [games] (tests, which look
+     * for a game on a known page). It follows [buildInBackground] unless a test asks for the other.
+     */
+    private val weightedFeed: Boolean = buildInBackground,
 ) : ViewModel(), FeedActions {
     /** The things that talk to the network. Above [pro]: the bought hints need the server to read and spend them. */
     private val services = cloudServices(viewModelScope)
@@ -348,6 +380,9 @@ class FeedViewModel(
     val availableGames: List<GameKind> = games
 
     private var feed: EndlessFeed? = null
+
+    /** What the feed has learned about the games the player likes: kept for as long as the app runs, saved on the device after each page. */
+    private val affinity: com.mehmtcan.brainscroll.game.GameAffinity by lazy { repository.loadAffinity() }
 
     /**
      * The boards that wait to be made, one at a time and in order, on a background thread; the feed they are for goes with each.
@@ -379,6 +414,23 @@ class FeedViewModel(
 
     /** The games the player wants in the feed (docs/decisions.md, Ana Sayfa). Always at least one. */
     val enabledGames: StateFlow<Set<GameKind>> = _enabledGames
+
+    private val _suggestions = MutableStateFlow(repository.suggestionsOn())
+
+    /** Whether the feed may now and then suggest a game the player did not switch on (only with the weighted feed). On by default. */
+    val suggestions: StateFlow<Boolean> = _suggestions
+
+    /** The games that may be suggested: all the ones that are off, if suggestions are on. */
+    private fun suggestedPool(chosen: Set<GameKind> = _enabledGames.value): List<GameKind> =
+        if (weightedFeed && _suggestions.value) games.filter { it !in chosen } else emptyList()
+
+    /** Turns suggestions of games that are off on or off. Applies to pages still to come. */
+    fun setSuggestions(on: Boolean) {
+        if (_suggestions.value == on) return
+        _suggestions.value = on
+        repository.saveSuggestions(on)
+        act { it.setSuggested(suggestedPool(), fromIndex = page) }
+    }
 
     private val _statsLevel = MutableStateFlow(Difficulty.DEFAULT)
 
@@ -636,6 +688,8 @@ class FeedViewModel(
             games = games.filter { it in chosen },
             difficulties = _difficulties.value.filterKeys { it in levelledGames },
             buildInBackground = buildInBackground,
+            affinity = if (weightedFeed) affinity else null,
+            suggested = suggestedPool(chosen),
         ).also { it.ensureSize(maxOf(AHEAD, restored.size + 1)) }
     }
 
@@ -1780,7 +1834,10 @@ class FeedViewModel(
         if (next == _enabledGames.value) return
         _enabledGames.value = next
         repository.saveGames(next)
-        act { it.setEnabledGames(next, fromIndex = page) }
+        act {
+            it.setEnabledGames(next, fromIndex = page)
+            it.setSuggested(suggestedPool(next), fromIndex = page)
+        }
     }
 
     fun setGameEnabled(game: GameKind, enabled: Boolean) {
@@ -1788,7 +1845,10 @@ class FeedViewModel(
         if (next.isEmpty() || game !in availableGames || next == _enabledGames.value) return
         _enabledGames.value = next
         repository.saveGames(next)
-        act { it.setEnabledGames(next, fromIndex = page) }
+        act {
+            it.setEnabledGames(next, fromIndex = page)
+            it.setSuggested(suggestedPool(next), fromIndex = page)
+        }
     }
 
     /**
@@ -1798,7 +1858,8 @@ class FeedViewModel(
      */
     fun prepareFeed() {
         val f = feed ?: return
-        val on = _enabledGames.value
+        // A suggested game (see [suggestions]) counts as on: the page is a deliberate one.
+        val on = _enabledGames.value + suggestedPool()
         var target = page
         var scanned = 0
         while (scanned++ < MAX_SCAN) {
@@ -1857,11 +1918,34 @@ class FeedViewModel(
         requestSyncIfNeeded()
     }
 
+    private val _xpGain = MutableStateFlow<XpGain?>(null)
+
+    /** The XP the last finished puzzle brought (and the level it reached, if it was a level up); the feed shows it for a moment. */
+    val xpGain: StateFlow<XpGain?> = _xpGain
+    private var lastXp: Int? = null
+    private var xpGainSeq = 0
+
     fun refreshProfile() {
         val history = repository.history()
         val today = IstanbulDay.dayIndex(now())
         val level = _statsLevel.value
         val atLevel = history.atLevel(level)
+        val dayStreak = DayStreaks.compute(
+            finishedDays = history.filter { it.mode == Mode.DAILY }.map { it.dayIndex },
+            today = today,
+            pro = pro.isPro.value,
+        )
+        val progress = progressOf(history, dayStreak.best, bestFlow)
+        // The difference of the total is what the last puzzle was worth. A jump bigger than any single puzzle (a backup arriving from another
+        // device) is not a gain to show.
+        lastXp?.let { before ->
+            val gain = progress.xp - before
+            if (gain in 1..MAX_SHOWN_XP_GAIN) {
+                val up = progress.level.number.takeIf { it > Level.of(before).number }
+                _xpGain.value = XpGain(gain, up, ++xpGainSeq, now())
+            }
+        }
+        lastXp = progress.xp
         _profile.value = ProfileState(
             statsLevel = level,
             stats = computeStats(history),
@@ -1917,14 +2001,33 @@ class FeedViewModel(
             topicGroups = computeTopicGroupsStats(atLevel),
             tents = computeTentsStats(atLevel),
             dailyByLanguage = Language.entries.associateWith { computeStats(history, language = it, mode = Mode.DAILY) },
-            dayStreak = DayStreaks.compute(
-                finishedDays = history.filter { it.mode == Mode.DAILY }.map { it.dayIndex },
-                today = today,
-                pro = pro.isPro.value,
-            ),
+            dayStreak = dayStreak,
             dailyDoneToday = history.any { it.mode == Mode.DAILY && it.dayIndex == today },
             bestFlow = bestFlow,
+            progress = progress,
         )
+    }
+
+    /** XP, level and badges from the history. The worn badge is forgotten if it is not earned (a history that shrank, a new account). */
+    private fun progressOf(history: List<FinishedRound>, bestDayStreak: Int, bestFlow: Int): ProgressState {
+        val xp = Xp.total(history)
+        val facts = BadgeFacts(history, bestDayStreak, games.toSet(), bestFlow = bestFlow)
+        val badges = Badge.entries.associateWith { it.progress(facts) }
+        val worn = repository.wornBadge()?.let { id -> Badge.entries.firstOrNull { it.id == id } }?.takeIf { badges.getValue(it).done }
+        return ProgressState(xp, Level.of(xp), badges, worn)
+    }
+
+    /** A rare win effect was shown: counts toward the Rare find badge. */
+    fun onRareFind() {
+        repository.addRareFind()
+        refreshProfile()
+    }
+
+    /** Puts the accessory of an earned [badge] on the mascot of the profile; null takes it off. */
+    fun wearBadge(badge: Badge?) {
+        if (badge != null && _profile.value.progress.badges[badge]?.done != true) return
+        repository.saveWornBadge(badge?.id)
+        _profile.value = _profile.value.copy(progress = _profile.value.progress.copy(worn = badge))
     }
 
     /** Called by the daily puzzle screen after it changed something that should be backed up (a favorite). */

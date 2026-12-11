@@ -136,8 +136,9 @@ fun FillRatioPage(
     OutcomeHaptics(status, page.id)
     val justFinished = rememberJustFinished(status)
 
-    // The guess being set: it starts in the middle for every picture, and the player has to move it before OK works.
-    var guess by remember(page.id, state.guesses.size) { mutableIntStateOf(50) }
+    // The guess being set: it starts at 0 for every picture, and the player has to move it before OK works. No picture is 0 (or 100)
+    // percent, so the start gives nothing away; at 50 a picture of 50 percent was too easy: touch it, come back, OK.
+    var guess by remember(page.id, state.guesses.size) { mutableIntStateOf(0) }
     var moved by remember(page.id, state.guesses.size) { mutableStateOf(false) }
     fun setGuess(percent: Int) {
         val clamped = percent.coerceIn(0, 100)

@@ -44,7 +44,7 @@ class PersistenceUiTest {
                 onAllNodesWithText("No favorites yet", substring = true).fetchSemanticsNodes().isEmpty(),
             "the favorite should be listed",
         )
-        openTab("Profil", "Profile")
+        openProfilePage("İstatistikler", "Statistics")
         // Played = 1 appears as a stat tile value (the distribution rows also use small numbers, so check the label too).
         assertTrue(
             onAllNodesWithText("Oynanan").fetchSemanticsNodes().isNotEmpty() ||

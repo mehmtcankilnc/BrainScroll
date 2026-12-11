@@ -776,15 +776,15 @@
     <string name="favorite_matchsticks_result">%1$s</string>
     <string name="guide_matchsticks_move">Take the lit stick and lay it on the dotted place.</string>
     <string name="guide_matchsticks_undo">Put the stick back first, then try again.</string>
-    <string name="matchsticks_hint">Move one stick so the sum is right. Tap a stick, then an empty place</string>
+    <string name="matchsticks_hint">Move one stick so the equation is right. Tap a stick, then an empty place</string>
     <string name="matchsticks_wrong">Still wrong. Put the stick back and try again</string>
-    <string name="matchsticks_won">The sum is right!</string>
+    <string name="matchsticks_won">The equation is right!</string>
     <string name="matchsticks_result">Solved in %1$s</string>
-    <string name="a11y_matchsticks_board">Matchstick sum: %1$s</string>
+    <string name="a11y_matchsticks_board">Matchstick equation: %1$s</string>
     <string name="a11y_matchsticks_undo">Put the stick back</string>
     <string name="howto_card_matchsticks_1">Tap a stick to pick it up.</string>
     <string name="howto_card_matchsticks_2">Tap a dotted empty place: the stick goes there.</string>
-    <string name="howto_card_matchsticks_3">Move just one stick so the sum is right.</string>
+    <string name="howto_card_matchsticks_3">Move just one stick so the equation is right.</string>
     <string name="game_lasers">Laser Mirrors</string>
     <string name="stats_lasers">Laser Mirrors</string>
     <string name="favorite_lasers_tag">Laser Mirrors</string>
@@ -1110,6 +1110,81 @@
     <string name="a11y_flashgrid_restart">Start the run over with new tiles</string>
     <string name="a11y_flashgrid_start">Start: light the tiles</string>
     <string name="editor_select_all">Select all</string>
+    <string name="editor_suggest_title">Suggest other games</string>
+    <string name="editor_suggest_subtitle">Now and then a game you didn't pick, based on what you like</string>
+    <string name="feed_strip_waiting">Today's puzzle is waiting</string>
+    <string name="feed_strip_keep">Keep your %1$d-day streak going</string>
+    <string name="feed_strip_start">Start a streak today</string>
+    <string name="feed_strip_done_sub">%1$d-day streak · a new puzzle tomorrow</string>
+    <string name="feed_exit_hint">Press back again to exit</string>
+    <string name="rank_apprentice">Brain apprentice</string>
+    <string name="rank_journeyman">Brain journeyman</string>
+    <string name="rank_expert">Brain expert</string>
+    <string name="rank_master">Brain master</string>
+    <string name="rank_grandmaster">Grand brain</string>
+    <string name="level_title">Level %1$d</string>
+    <string name="xp_gain">+%1$d XP</string>
+    <string name="level_up">Level %1$d!</string>
+    <string name="level_xp">%1$d / %2$d XP</string>
+    <string name="level_next">About %1$d puzzles to the next level</string>
+    <string name="level_next_short">~%1$d puzzles</string>
+    <string name="badges_section">Badges · %1$d / %2$d</string>
+    <string name="badges_all">All ›</string>
+    <string name="badges_title">Badges</string>
+    <string name="badges_hidden_toast">Hidden badge: keep playing to find it</string>
+    <string name="badges_worn">Worn</string>
+    <string name="badge_streak_name">Day streak</string>
+    <string name="badge_streak_hidden">Warming up</string>
+    <string name="badge_streak_desc">Finish the daily puzzle %1$d days in a row</string>
+    <string name="badge_dailycount_name">Daily puzzles</string>
+    <string name="badge_dailycount_hidden">Like clockwork</string>
+    <string name="badge_dailycount_desc">Finish %1$d daily puzzles</string>
+    <string name="badge_fullweek_name">Full week</string>
+    <string name="badge_fullweek_hidden">Seven days, seven nights</string>
+    <string name="badge_fullweek_desc">Finish the daily puzzle every day, Monday to Sunday: %1$d weeks</string>
+    <string name="badge_fullmonth_name">Full month</string>
+    <string name="badge_fullmonth_hidden">Winter tale</string>
+    <string name="badge_fullmonth_desc">Finish the daily puzzle every day of a month: %1$d months</string>
+    <string name="badge_wins_name">Puzzle solver</string>
+    <string name="badge_wins_hidden">Gentlemen’s club</string>
+    <string name="badge_wins_desc">Solve %1$d puzzles without the guide</string>
+    <string name="badge_hardmaster_name">Hard master</string>
+    <string name="badge_hardmaster_hidden">Cool-headed</string>
+    <string name="badge_hardmaster_desc">Solve %1$d puzzles on Hard</string>
+    <string name="badge_sudokumaster_name">Sudoku master</string>
+    <string name="badge_sudokumaster_hidden">Number whisperer</string>
+    <string name="badge_sudokumaster_desc">Solve %1$d Sudokus</string>
+    <string name="badge_wordmaster_name">Word master</string>
+    <string name="badge_wordmaster_hidden">On the tip of my tongue</string>
+    <string name="badge_wordmaster_desc">Solve %1$d word puzzles</string>
+    <string name="badge_traveler_name">Traveler</string>
+    <string name="badge_traveler_hidden">Far away</string>
+    <string name="badge_traveler_desc">Solve %1$d country and capital puzzles</string>
+    <string name="badge_flowmaster_name">Flow master</string>
+    <string name="badge_flowmaster_hidden">No stopping</string>
+    <string name="badge_flowmaster_desc">Solve %1$d puzzles in a row in one feed</string>
+    <string name="badge_explorer_name">Try every game</string>
+    <string name="badge_explorer_hidden">Kitchen experiments</string>
+    <string name="badge_explorer_desc">Play %1$d games of the feed at least once</string>
+    <string name="badge_nightowl_name">Night owl</string>
+    <string name="badge_nightowl_hidden">Who’s awake?</string>
+    <string name="badge_nightowl_desc">Finish %1$d puzzles between midnight and 5 am</string>
+    <string name="badge_earlybird_name">Early bird</string>
+    <string name="badge_earlybird_hidden">Before the rooster</string>
+    <string name="badge_earlybird_desc">Finish %1$d puzzles between 5 and 9 am</string>
+    <string name="badge_weekendwarrior_name">Weekend warrior</string>
+    <string name="badge_weekendwarrior_hidden">Holiday mode</string>
+    <string name="badge_weekendwarrior_desc">Finish puzzles on Saturday and Sunday: %1$d weekends</string>
+    <string name="badge_leader_name">Leader #1</string>
+    <string name="badge_leader_hidden">Brain at the top</string>
+    <string name="badge_leader_desc">Be first on a leaderboard</string>
+    <string name="tier_bronze">Bronze</string>
+    <string name="tier_silver">Silver</string>
+    <string name="tier_gold">Gold</string>
+    <string name="badge_maxed">All steps done</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_wear">Wear on the mascot</string>
+    <string name="badge_unwear">Take off</string>
     <string name="editor_search_hint">Search by name or topic</string>
     <string name="editor_no_match">No game matches your search</string>
     <string name="a11y_editor_search">Search games</string>
@@ -1728,4 +1803,33 @@
     <string name="howto_findcapital_tech">First name the country from its shape, then think of its capital. If you only know the region, rule out the capitals you know belong elsewhere.</string>
     <string name="howto_findcapital_start">Start with the country: name it first, then look for its capital among the four. Capitals you know belong to another country are out.</string>
     <string name="guide_findcapital_country">This country is %1$s.</string>
+    <string name="reminder_title">BrainScroll</string>
+    <string name="reminder_setting">Daily reminder</string>
+    <string name="reminder_ask">Remind me about the daily puzzle and my streak?</string>
+    <string name="reminder_ask_yes">Yes, remind me</string>
+    <string name="reminder_ask_no">Not now</string>
+    <string name="reminder_hour">Reminder time</string>
+    <string name="reminder_denied">Notifications are off for the app. Turn them on in the phone’s settings.</string>
+    <string-array name="reminder_plain">
+        <item>🧠 Your brain hasn’t warmed up today. One puzzle?</item>
+        <item>Today’s puzzle is ready. It takes just a minute 😉</item>
+        <item>It’s quiet in here… your brain is waiting 🧩</item>
+        <item>One puzzle, one smile. Come on!</item>
+    </string-array>
+    <string-array name="reminder_streak">
+        <item>🔥 Your {n}-day streak is in danger! One puzzle is enough.</item>
+        <item>Your streak is about to cry… don’t let {n} days go to waste 🥺</item>
+        <item>You’ve come {n} days in a row. Don’t stop today 💪</item>
+        <item>Your brain mascot is waiting. Keep the {n}-day streak alive!</item>
+    </string-array>
+    <string-array name="reminder_back">
+        <item>We miss you! Your brain is getting rusty 🥲</item>
+        <item>We’re still here. Come back for one puzzle?</item>
+        <item>Your brain mascot is waiting at the door 🧠</item>
+    </string-array>
+    <string name="qa_remove">😱 Removing BrainScroll?</string>
+    <string name="qa_remove_sub">Your mascot won’t get over it.</string>
+    <string name="qa_remove_sub_streak">Your %1$d-day streak will cry.</string>
+    <string name="qa_play">⭐ Solve a quick puzzle!</string>
+    <string name="qa_play_sub">It only takes a minute.</string>
 </resources>

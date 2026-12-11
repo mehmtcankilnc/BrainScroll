@@ -446,3 +446,15 @@ Plan 6 bölüm 9. Ad görünür, bir ülke adı yazılır, haritada ülkeye doku
 - Seviye = ülkenin büyüklüğü (Hangi Ülke ile aynı). Yanlış şıklar aynı kıtadan, büyüklükçe yakın üç ülkenin başkenti. Test, her dilde dört başkent adının farklı olduğunu ve iki ülkenin aynı başkenti paylaşmadığını doğrular.
 - İpucu (4 adım): 1) ülkenin adı şeklin üstüne yazılır (`GuideReason.WhichCountryName`), 2) yanlış şıklardan biri elenir, 3) öteki yanlış şık elenir, 4) doğru şık gösterilir. Hangi Ülke'de ilk iki adım yok sayılır: eleme, eleme, doğru şık. Metinler başkent adını söyler.
 - Migration `20261207090000_capital_board.sql`: `findcapital` sıralama `series` listesine eklendi (**uygulanması gerekiyor**).
+
+## Bağlılık yenilemesi (engagement redesign), 2026-12-09 → 12-11
+
+Dal: `feature/engagement-redesign` (ana dal Play onayını bekliyor; bu iş sağlam çıkarsa sonra alınır).
+
+- **Günlük şerit:** akış açılışında, oyun başlığının altında (B yerleşimi). Günlük bulmaca bitince "Bugünlük tamam · N günlük seri" der.
+- **Akış:** ağırlıklı rastgele "Senin için" akışı (`GameAffinity`): oyuncunun oynadıklarına ve bıraktıklarına göre ağırlık, yavaş sönümlenir. Yeni oyuncular için `FEED_STARTERS`. Akış düzenleyicide "Oyun önerileri" anahtarı (varsayılan açık): sayfaların ~%15'i seçim dışı bir oyun.
+- **İlerleme (XP/seviye/rütbe)** kayıtlı geçmişten türetilir, ayrıca saklanmaz: kazanma Kolay 15 / Orta 20 / Zor 30, günlük bulmaca +40, ipuçlu bitiş 5, kayıp 0. Seviye 1→2 için 120 XP, her seviyede +20 (9. seviyeden sonra +50). Rütbeler: Çırak 1, Kalfa 5, Uzman 10, Usta 20, Büyükusta 35. XP, her sonuç kartında büyük sayıların altında "+N XP" satırı olarak (seviye atlanınca "· Seviye N!") gösterilir; kartın dışında hap yok.
+- **Rozetler:** 15 rozet, her biri Bronz/Gümüş/Altın eşikli (ör. Seri 7/30/100, Galibiyet 50/250/1000). Kilitliyken gizli ad; ayrıntı rozete dokununca modalda (hedef, ilerleme, eşikler, "Maskota giydir"). Rozet maskotun aksesuarıdır; giyilen rozet yeşil tikle işaretlenir. Altında açıklama/derece yazısı yok: az yazı, daha çok dokunma. Nadir bulgu rozeti kaldırıldı (rozetler zaten nadir).
+- **Nadir kazanma efektleri:** altın yağmuru, gökkuşağı topları, yıldız patlaması, havai fişek, maskot partisi; parçacık sistemi `docs/design-demo/demo.html` ile aynı. Hata ayıklama ayarlarında hepsi için deneme düğmesi var.
+- **Günlük hatırlatma bildirimi:** ilk çözülen bulmacadan ~3 sn sonra bir kez sorulur (kendi kartımız; sistem izni yalnızca "Evet"ten sonra). Ayarlarda anahtar + saat (varsayılan 19:00). Günlük bulmaca çözüldüyse gelmez. Android: günlük WorkManager işi (saatten en fazla 3 saat sonrasına kadar). iOS: uygulama açıldıkça sonraki 7 gün yerel bildirim olarak planlanır. Metinler duruma göre havuzdan seçilir (seri var / yok / 3+ gün uzakta), 7 dilde; küçük ikon maskot silueti. Uygulama ikonuna basılı tutunca iOS'ta "BrainScroll'u mu siliyorsun?" şakası (Duolingo tekniği), Android'de aynı iki satır dinamik kısayol.
+- **Açık:** haftalık hedefler (şimdilik rafa kaldırıldı; mevcut rozet, XP ve bildirim yeterli bulundu), iOS cihazda bildirim/kısayol denemesi, Türkçe dışı dillerin rozet ve bildirim metinlerinin gözden geçirilmesi.

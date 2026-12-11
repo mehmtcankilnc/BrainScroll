@@ -29,6 +29,10 @@ private const val SETTING_SYNCED_USER = "synced_user_id"
 private const val SETTING_TELEMETRY = "telemetry_enabled"
 private const val SETTING_SOUND = "sound_enabled"
 private const val SETTING_GAMES = "feed_games"
+private const val SETTING_SUGGESTIONS = "feed_suggestions"
+private const val SETTING_AFFINITY = "feed_affinity"
+private const val SETTING_BADGE_WORN = "badge_worn"
+private const val SETTING_RARE_FINDS = "rare_finds"
 private const val SETTING_DIFFICULTY_PREFIX = "feed_difficulty_"
 private const val SETTING_PENDING_CRASH = "pending_crash"
 private const val SETTING_MERGE_TICKET = "merge_ticket"
@@ -46,6 +50,14 @@ private const val SETTING_THEME_AMOLED = "theme_amoled"
 private const val SETTING_ICON_AUTO = "app_icon_auto"
 private const val SETTING_ICON_CHOSEN = "app_icon_chosen"
 private const val SETTING_ICON_SHEET = "app_icon_sheet_answered"
+private const val SETTING_REMINDER_ON = "reminder_on"
+private const val SETTING_REMINDER_HOUR = "reminder_hour"
+private const val SETTING_REMINDER_ASKED = "reminder_asked"
+private const val SETTING_REMINDER_TITLE = "reminder_text_title"
+private const val SETTING_REMINDER_PLAIN = "reminder_texts_plain"
+private const val SETTING_REMINDER_STREAK = "reminder_texts_streak"
+private const val SETTING_REMINDER_BACK = "reminder_texts_back"
+private const val LIST_SEPARATOR = "\u001F"
 
 /**
  * Reads and writes everything the app keeps on the device. It is the only place that knows the tables;
@@ -205,6 +217,35 @@ class GameRepository(database: BrainScrollDatabase) : FeedStore, ProCache, HintC
     fun savedGames(): Set<GameKind>? =
         settings.get(SETTING_GAMES).executeAsOneOrNull()?.split(",")?.mapNotNull { GameKind.fromId(it) }?.toSet()?.takeIf { it.isNotEmpty() }
 
+    /** What the feed has learned about the games the player likes (counts per game, on this device only). Gone with the account. */
+    fun loadAffinity(): com.mehmtcan.brainscroll.game.GameAffinity =
+        com.mehmtcan.brainscroll.game.GameAffinity.decode(settings.get(SETTING_AFFINITY).executeAsOneOrNull(), com.mehmtcan.brainscroll.game.FEED_STARTERS) { saveAffinity(it) }
+
+    private fun saveAffinity(affinity: com.mehmtcan.brainscroll.game.GameAffinity) {
+        settings.put(SETTING_AFFINITY, affinity.encode())
+    }
+
+    /** Whether the feed may suggest games the player did not switch on. On until the player turns it off. */
+    fun suggestionsOn(): Boolean = settings.get(SETTING_SUGGESTIONS).executeAsOneOrNull() != "0"
+
+    fun saveSuggestions(on: Boolean) {
+        settings.put(SETTING_SUGGESTIONS, if (on) "1" else "0")
+    }
+
+    /** The id of the badge whose accessory the mascot wears on the profile, or null for none. */
+    fun wornBadge(): String? = settings.get(SETTING_BADGE_WORN).executeAsOneOrNull()?.takeIf { it.isNotEmpty() }
+
+    fun saveWornBadge(id: String?) {
+        if (id == null) settings.deleteKey(SETTING_BADGE_WORN) else settings.put(SETTING_BADGE_WORN, id)
+    }
+
+    /** How many rare win effects the player has seen (a counter on this device; the badge for it needs one). */
+    fun rareFinds(): Int = settings.get(SETTING_RARE_FINDS).executeAsOneOrNull()?.toIntOrNull() ?: 0
+
+    fun addRareFind() {
+        settings.put(SETTING_RARE_FINDS, (rareFinds() + 1).toString())
+    }
+
     fun saveGames(games: Set<GameKind>) {
         settings.put(SETTING_GAMES, games.joinToString(",") { it.id })
     }
@@ -336,6 +377,46 @@ class GameRepository(database: BrainScrollDatabase) : FeedStore, ProCache, HintC
 
     fun setAppIconChosen(name: String?) {
         if (name == null) settings.deleteKey(SETTING_ICON_CHOSEN) else settings.put(SETTING_ICON_CHOSEN, name)
+    }
+
+    // --- Daily reminder (see ui/reminder): a choice of the device ---
+
+    fun reminderOn(): Boolean = settings.get(SETTING_REMINDER_ON).executeAsOneOrNull() == "1"
+
+    fun setReminderOn(on: Boolean) {
+        settings.put(SETTING_REMINDER_ON, if (on) "1" else "0")
+    }
+
+    /** The hour of the day (device time, 0-23) the reminder comes at. */
+    fun reminderHour(default: Int): Int = settings.get(SETTING_REMINDER_HOUR).executeAsOneOrNull()?.toIntOrNull() ?: default
+
+    fun setReminderHour(hour: Int) {
+        settings.put(SETTING_REMINDER_HOUR, hour.toString())
+    }
+
+    /** Whether the player was asked once whether they want the reminder (the card after the first solved puzzle). */
+    fun reminderAsked(): Boolean = settings.get(SETTING_REMINDER_ASKED).executeAsOneOrNull() == "1"
+
+    fun setReminderAsked(asked: Boolean) {
+        settings.put(SETTING_REMINDER_ASKED, if (asked) "1" else "0")
+    }
+
+    /** The words of the reminder in the language of the app, kept for the background job that shows it while the app is closed. */
+    fun reminderTexts(): ReminderTexts? {
+        fun list(key: String) = settings.get(key).executeAsOneOrNull()?.split(LIST_SEPARATOR)?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+        return ReminderTexts(
+            title = settings.get(SETTING_REMINDER_TITLE).executeAsOneOrNull() ?: return null,
+            plain = list(SETTING_REMINDER_PLAIN) ?: return null,
+            streak = list(SETTING_REMINDER_STREAK) ?: return null,
+            back = list(SETTING_REMINDER_BACK) ?: return null,
+        )
+    }
+
+    fun setReminderTexts(texts: ReminderTexts) {
+        settings.put(SETTING_REMINDER_TITLE, texts.title)
+        settings.put(SETTING_REMINDER_PLAIN, texts.plain.joinToString(LIST_SEPARATOR))
+        settings.put(SETTING_REMINDER_STREAK, texts.streak.joinToString(LIST_SEPARATOR))
+        settings.put(SETTING_REMINDER_BACK, texts.back.joinToString(LIST_SEPARATOR))
     }
 
     /** Whether the sheet that explains the automatic change has been answered. */
@@ -510,3 +591,27 @@ private fun In_progress_round.toStoredOrNull(): StoredRound? = StoredRound(
     position = position.toInt(),
     difficulty = Difficulty.fromId(difficulty.toInt()),
 )
+
+/** Where the number of streak days goes in a text with the streak. */
+const val STREAK_MARK = "{n}"
+
+/**
+ * The words of the daily reminder: a title and a few lines for each situation, so the reminder does not say the same thing every day.
+ * [plain] is for a player without a streak, [streak] for one with a streak to lose (with [STREAK_MARK]), [back] for one who has been away.
+ */
+class ReminderTexts(val title: String, val plain: List<String>, val streak: List<String>, val back: List<String>) {
+    /** The line for a day: the same line all day, another one the next ([day] is the day number; [daysAway] is the days since the last puzzle). */
+    fun pick(streak: Int, daysAway: Int, day: Long): String {
+        val pool = when {
+            daysAway >= AWAY_DAYS -> back
+            streak > 0 -> this.streak
+            else -> plain
+        }
+        return pool[day.mod(pool.size.toLong()).toInt()].replace(STREAK_MARK, streak.toString())
+    }
+
+    companion object {
+        /** After this many days without a puzzle the reminder talks to someone who has been away. */
+        const val AWAY_DAYS = 3
+    }
+}

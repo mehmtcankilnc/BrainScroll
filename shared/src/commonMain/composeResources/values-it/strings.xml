@@ -1110,6 +1110,81 @@
     <string name="a11y_flashgrid_restart">Ricomincia la partita con caselle nuove</string>
     <string name="a11y_flashgrid_start">Inizia: accendi le caselle</string>
     <string name="editor_select_all">Seleziona tutto</string>
+    <string name="editor_suggest_title">Suggerisci altri giochi</string>
+    <string name="editor_suggest_subtitle">Ogni tanto un gioco che non hai scelto, in base a ciò che ti piace</string>
+    <string name="feed_strip_waiting">Il puzzle di oggi ti aspetta</string>
+    <string name="feed_strip_keep">Mantieni la tua serie di %1$d giorni</string>
+    <string name="feed_strip_start">Inizia una serie oggi</string>
+    <string name="feed_strip_done_sub">Serie di %1$d giorni · domani un nuovo puzzle</string>
+    <string name="feed_exit_hint">Premi di nuovo indietro per uscire</string>
+    <string name="rank_apprentice">Apprendista cervello</string>
+    <string name="rank_journeyman">Cervello provetto</string>
+    <string name="rank_expert">Cervello esperto</string>
+    <string name="rank_master">Maestro cervello</string>
+    <string name="rank_grandmaster">Gran cervello</string>
+    <string name="level_title">Livello %1$d</string>
+    <string name="xp_gain">+%1$d XP</string>
+    <string name="level_up">Livello %1$d!</string>
+    <string name="level_xp">%1$d / %2$d XP</string>
+    <string name="level_next">Circa %1$d puzzle al livello successivo</string>
+    <string name="level_next_short">~%1$d puzzle</string>
+    <string name="badges_section">Distintivi · %1$d / %2$d</string>
+    <string name="badges_all">Tutti ›</string>
+    <string name="badges_title">Distintivi</string>
+    <string name="badges_hidden_toast">Distintivo nascosto: continua a giocare per scoprirlo</string>
+    <string name="badges_worn">Indossata</string>
+    <string name="badge_streak_name">Serie</string>
+    <string name="badge_streak_hidden">Riscaldamento</string>
+    <string name="badge_streak_desc">Completa il puzzle del giorno per %1$d giorni di fila</string>
+    <string name="badge_dailycount_name">Puzzle del giorno</string>
+    <string name="badge_dailycount_hidden">Preciso come un orologio</string>
+    <string name="badge_dailycount_desc">Completa %1$d puzzle del giorno</string>
+    <string name="badge_fullweek_name">Settimana piena</string>
+    <string name="badge_fullweek_hidden">Sette giorni, sette notti</string>
+    <string name="badge_fullweek_desc">Completa il puzzle del giorno ogni giorno, da lunedì a domenica: %1$d settimane</string>
+    <string name="badge_fullmonth_name">Mese pieno</string>
+    <string name="badge_fullmonth_hidden">Racconto d’inverno</string>
+    <string name="badge_fullmonth_desc">Completa il puzzle del giorno ogni giorno di un mese: %1$d mesi</string>
+    <string name="badge_wins_name">Puzzle risolti</string>
+    <string name="badge_wins_hidden">Club dei gentiluomini</string>
+    <string name="badge_wins_desc">Risolvi %1$d puzzle senza la guida</string>
+    <string name="badge_hardmaster_name">Maestro del difficile</string>
+    <string name="badge_hardmaster_hidden">Sangue freddo</string>
+    <string name="badge_hardmaster_desc">Risolvi %1$d puzzle in Difficile</string>
+    <string name="badge_sudokumaster_name">Maestro di Sudoku</string>
+    <string name="badge_sudokumaster_hidden">Sussurratore di numeri</string>
+    <string name="badge_sudokumaster_desc">Risolvi %1$d Sudoku</string>
+    <string name="badge_wordmaster_name">Maestro di parole</string>
+    <string name="badge_wordmaster_hidden">Sulla punta della lingua</string>
+    <string name="badge_wordmaster_desc">Risolvi %1$d puzzle di parole</string>
+    <string name="badge_traveler_name">Viaggiatore</string>
+    <string name="badge_traveler_hidden">Lontano lontano</string>
+    <string name="badge_traveler_desc">Risolvi %1$d puzzle di paesi e capitali</string>
+    <string name="badge_flowmaster_name">Maestro del flusso</string>
+    <string name="badge_flowmaster_hidden">Non si ferma</string>
+    <string name="badge_flowmaster_desc">Risolvi %1$d puzzle di fila in un feed</string>
+    <string name="badge_explorer_name">Prova ogni gioco</string>
+    <string name="badge_explorer_hidden">Esperimenti in cucina</string>
+    <string name="badge_explorer_desc">Gioca almeno una volta a %1$d giochi del feed</string>
+    <string name="badge_nightowl_name">Nottambulo</string>
+    <string name="badge_nightowl_hidden">Chi è sveglio?</string>
+    <string name="badge_nightowl_desc">Completa %1$d puzzle tra mezzanotte e le 5</string>
+    <string name="badge_earlybird_name">Mattiniero</string>
+    <string name="badge_earlybird_hidden">Prima del gallo</string>
+    <string name="badge_earlybird_desc">Completa %1$d puzzle tra le 5 e le 9</string>
+    <string name="badge_weekendwarrior_name">Guerriero del weekend</string>
+    <string name="badge_weekendwarrior_hidden">Modalità vacanza</string>
+    <string name="badge_weekendwarrior_desc">Completa puzzle sabato e domenica: %1$d weekend</string>
+    <string name="badge_leader_name">Primo in classifica</string>
+    <string name="badge_leader_hidden">Cervello in vetta</string>
+    <string name="badge_leader_desc">Sii il primo in una classifica</string>
+    <string name="tier_bronze">Bronzo</string>
+    <string name="tier_silver">Argento</string>
+    <string name="tier_gold">Oro</string>
+    <string name="badge_maxed">Tutti i livelli completati</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_wear">Fai indossare alla mascotte</string>
+    <string name="badge_unwear">Togli</string>
     <string name="editor_search_hint">Cerca per nome o tema</string>
     <string name="editor_no_match">Nessun gioco corrisponde alla tua ricerca</string>
     <string name="a11y_editor_search">Cerca giochi</string>
@@ -1728,4 +1803,33 @@
     <string name="howto_findcapital_tech">Prima dai un nome al paese dalla forma, poi pensa alla sua capitale. Se conosci solo la zona, scarta le capitali che sai essere altrove.</string>
     <string name="howto_findcapital_start">Parti dal paese: dagli un nome, poi cerca la sua capitale tra le quattro. Scarta quelle che sai appartenere a un altro paese.</string>
     <string name="guide_findcapital_country">Questo paese è %1$s.</string>
+    <string name="reminder_title">BrainScroll</string>
+    <string name="reminder_setting">Promemoria giornaliero</string>
+    <string name="reminder_ask">Vuoi un promemoria per il puzzle del giorno e la tua serie?</string>
+    <string name="reminder_ask_yes">Sì, ricordamelo</string>
+    <string name="reminder_ask_no">Non ora</string>
+    <string name="reminder_hour">Ora del promemoria</string>
+    <string name="reminder_denied">Le notifiche dell’app sono disattivate. Attivale nelle impostazioni del telefono.</string>
+    <string-array name="reminder_plain">
+        <item>🧠 Il tuo cervello oggi non si è ancora scaldato. Un puzzle?</item>
+        <item>Il puzzle di oggi è pronto. Ci vuole un minuto 😉</item>
+        <item>Che silenzio… il tuo cervello ti aspetta 🧩</item>
+        <item>Un puzzle, un sorriso. Dai!</item>
+    </string-array>
+    <string-array name="reminder_streak">
+        <item>🔥 La tua serie di {n} giorni è in pericolo! Basta un puzzle.</item>
+        <item>La tua serie sta per piangere… non buttare {n} giorni 🥺</item>
+        <item>Sei qui da {n} giorni. Oggi non fermarti 💪</item>
+        <item>La mascotte ti aspetta. Non spezzare la serie di {n} giorni!</item>
+    </string-array>
+    <string-array name="reminder_back">
+        <item>Ci manchi! Il tuo cervello si arrugginisce 🥲</item>
+        <item>Siamo ancora qui. Torni per un puzzle?</item>
+        <item>La tua mascotte ti aspetta alla porta 🧠</item>
+    </string-array>
+    <string name="qa_remove">😱 Elimini BrainScroll?</string>
+    <string name="qa_remove_sub">La tua mascotte non ce la farà.</string>
+    <string name="qa_remove_sub_streak">La tua serie di %1$d giorni piangerà.</string>
+    <string name="qa_play">⭐ Risolvi un puzzle veloce!</string>
+    <string name="qa_play_sub">Ci vuole solo un minuto.</string>
 </resources>

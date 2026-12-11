@@ -66,12 +66,12 @@ fun RankRow(
     ) {
         BasicText(rank.toString(), modifier = Modifier.width(28.dp), style = type.label.copy(color = colors.textSecondary, textAlign = TextAlign.Center))
         // With the biggest system text the round letter goes: the name needs the room more.
-        if (LocalDensity.current.fontScale <= 1.3f) PlayerAvatar(name, 36.dp)
+        if (LocalDensity.current.fontScale <= 1.15f) PlayerAvatar(name, 36.dp)
         BasicText(
             text = displayName,
             modifier = Modifier.weight(1f),
-            // A long name (16 letters, or "(you)" after it) with big text goes on a second line before it is cut.
-            maxLines = 2,
+            // One line, so every card of the table is as tall as the next; a name too long for it ends in "...".
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = type.body.copy(color = colors.textPrimary, fontWeight = if (isMe) FontWeight.Bold else FontWeight.Normal),
         )

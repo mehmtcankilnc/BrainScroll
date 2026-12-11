@@ -443,9 +443,13 @@ class TopicGroupsUiTest {
                     waitForIdle()
                 }
             }
-            // On the last step the same button says OK and closes the card.
-            onNodeWithTag("howToOk").performClick()
-            waitForIdle()
+            // On the last step the same button says OK and closes the card: go on until it is gone (the card has more steps than are looked at).
+            var presses = 0
+            while (onAllNodesWithTag("howToOk").fetchSemanticsNodes().isNotEmpty() && presses++ < 8) {
+                onNodeWithTag("howToOk").performClick()
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+            }
         }
     }
 }

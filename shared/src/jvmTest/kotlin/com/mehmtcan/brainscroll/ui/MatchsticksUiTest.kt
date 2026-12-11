@@ -51,7 +51,7 @@ class MatchsticksUiTest {
         waitForIdle()
     }
 
-    private fun ComposeUiTest.won() = hasAnyText("Eşitlik doğru!", "The sum is right!")
+    private fun ComposeUiTest.won() = hasAnyText("İşlem doğru!", "The equation is right!")
 
     private fun ComposeUiTest.wrongMove(): MatchMove {
         val start = cells()
@@ -83,7 +83,7 @@ class MatchsticksUiTest {
         val start = cells()
         play(wrongMove())
         assertTrue(cells() != start, "the stick moved")
-        assertTrue(hasAnyText("Eşitlik hâlâ yanlış. Çöpü geri al ve yeniden dene", "Still wrong. Put the stick back and try again"))
+        assertTrue(hasAnyText("İşlem hâlâ yanlış. Çöpü geri al ve yeniden dene", "Still wrong. Put the stick back and try again"))
         // Until it is put back a tap on the board does nothing.
         val whileWrong = cells()
         play(MatchRules.moves(cells()).first())

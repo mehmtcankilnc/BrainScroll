@@ -43,6 +43,10 @@ import com.mehmtcan.brainscroll.ui.appicon.AppIconController
 import com.mehmtcan.brainscroll.ui.appicon.IconTestTools
 import com.mehmtcan.brainscroll.ui.appicon.LocalAppIcon
 import com.mehmtcan.brainscroll.ui.appicon.LocalIconTestTools
+import com.mehmtcan.brainscroll.ui.reminder.LocalReminders
+import com.mehmtcan.brainscroll.ui.reminder.ReminderController
+import com.mehmtcan.brainscroll.ui.reminder.ReminderSync
+import com.mehmtcan.brainscroll.ui.reminder.rememberPlatformReminders
 import com.mehmtcan.brainscroll.ui.appicon.appIconStore
 import com.mehmtcan.brainscroll.ui.appicon.rememberPlatformAppIconSwitcher
 import com.mehmtcan.brainscroll.ui.share.LocalShareText
@@ -160,7 +164,12 @@ fun App(cloudServices: CloudServicesFactory = ::supabaseServices, haptics: Hapti
             iconSwitcher?.let { AppIconController(feedViewModel.repository.appIconStore(it.autoByDefault), it, nowMillis = { Clock.System.now().toEpochMilliseconds() }) }
         }
         val appIcon = LocalAppIcon.current ?: builtIcon
-        CompositionLocalProvider(LocalSoundEffects provides sounds, LocalPro provides feedViewModel.pro, LocalIntro provides intro, LocalShareText provides share, LocalAppIcon provides appIcon,
+        // The daily reminder of the device (not on the desktop): planned from the history, asked once after the first solved puzzle.
+        val reminderPlatform = rememberPlatformReminders()
+        val reminders = remember(reminderPlatform) { reminderPlatform?.let { ReminderController(feedViewModel.repository, it) } }
+        val reminderProfile by feedViewModel.profile.collectAsStateWithLifecycle()
+        ReminderSync(reminders, reminderProfile.dailyDoneToday, reminderProfile.dayStreak.current)
+        CompositionLocalProvider(LocalSoundEffects provides sounds, LocalPro provides feedViewModel.pro, LocalIntro provides intro, LocalShareText provides share, LocalAppIcon provides appIcon, LocalReminders provides reminders,
             LocalIconTestTools provides if (iconTestPanel) IconTestTools(runIconWorkNow, realDays = { feedViewModel.dailyFinishedDays() }, isPro = { feedViewModel.pro.isPro.value }) else null) {
             Box {
                 AppShell(feedViewModel, dailyViewModel, dailyGameViewModel, socialViewModel, appLanguage)

@@ -250,6 +250,12 @@ internal fun ComposeUiTest.openTab(turkish: String, english: String) {
 internal fun ComposeUiTest.openProfilePage(turkish: String, english: String) {
     openTab("Profil", "Profile")
     waitForIdle()
+    // The settings are behind the gear at the top right of the profile.
+    if (turkish == "Ayarlar") {
+        onNodeWithTag("settingsGear").performClick()
+        waitForIdle()
+        return
+    }
     // The page is longer than the screen: bring the line into view before tapping it.
     val label = if (onAllNodesWithText(turkish).fetchSemanticsNodes().isNotEmpty()) turkish else english
     if (onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty()) {

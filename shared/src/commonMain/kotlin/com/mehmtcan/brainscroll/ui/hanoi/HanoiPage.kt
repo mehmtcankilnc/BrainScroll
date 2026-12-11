@@ -469,6 +469,7 @@ private fun HanoiResultCard(page: HanoiSnapshot, isFavorite: Boolean, onToggleFa
                     color = colors.streakAnswer,
                 )
             }
+            com.mehmtcan.brainscroll.ui.components.ResultXp()
             BasicText(
                 text = swipeHintText(),
                 style = type.caption.copy(color = colors.textSecondary, textAlign = TextAlign.Center),

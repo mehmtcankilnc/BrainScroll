@@ -37,6 +37,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.isSpecified
+import com.mehmtcan.brainscroll.ui.motion.Motion
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +74,9 @@ import brainscroll.shared.generated.resources.back
 import brainscroll.shared.generated.resources.editor_no_match
 import brainscroll.shared.generated.resources.editor_search_hint
 import brainscroll.shared.generated.resources.editor_select_all
+import brainscroll.shared.generated.resources.editor_suggest_subtitle
+import brainscroll.shared.generated.resources.editor_suggest_title
+import com.mehmtcan.brainscroll.ui.components.AppSwitch
 import brainscroll.shared.generated.resources.confirm_cancel
 import brainscroll.shared.generated.resources.new_feed_confirm
 import brainscroll.shared.generated.resources.new_feed_message
@@ -117,6 +129,7 @@ fun FeedEditorScreen(feedViewModel: FeedViewModel, onBack: () -> Unit, onStartFe
     val enabled by feedViewModel.enabledGames.collectAsStateWithLifecycle()
     val wordLanguages by feedViewModel.wordLanguages.collectAsStateWithLifecycle()
     val wordLanguage = wordLanguages.first()
+    val suggestions by feedViewModel.suggestions.collectAsStateWithLifecycle()
     val difficulties by feedViewModel.difficulties.collectAsStateWithLifecycle()
 
     val feedState by feedViewModel.state.collectAsStateWithLifecycle()
@@ -207,6 +220,33 @@ fun FeedEditorScreen(feedViewModel: FeedViewModel, onBack: () -> Unit, onStartFe
             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Spacing.lg).testTag("editorList"),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
+            item(key = "suggest") {
+                // Always there, so the list under it does not jump when the first game is switched off: with every game on there is
+                // nothing to suggest, and the row is dimmed (and does nothing) until one is off.
+            val canSuggest = enabled.size < feedViewModel.availableGames.size
+                val suggestAlpha by animateFloatAsState(if (canSuggest) 1f else 0.4f, tween(Motion.BASE, easing = Motion.Standard))
+                val suggestTitle = stringResource(Res.string.editor_suggest_title)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = Spacing.xs)
+                        .graphicsLayer { alpha = suggestAlpha }
+                        .testTag("editorSuggestRow"),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText(suggestTitle, style = type.body.copy(color = colors.textPrimary))
+                        BasicText(stringResource(Res.string.editor_suggest_subtitle), style = type.label.copy(color = colors.textSecondary))
+                    }
+                    AppSwitch(
+                        checked = suggestions,
+                        onCheckedChange = { if (canSuggest) feedViewModel.setSuggestions(it) },
+                        description = suggestTitle,
+                        modifier = Modifier.testTag("editorSuggestSwitch"),
+                    )
+                }
+            }
             if (shown.isEmpty()) {
                 item(key = "none") {
                     BasicText(
@@ -314,16 +354,44 @@ private fun GameCard(game: GameKind, wordLanguage: Language, on: Boolean, onClic
             GameThumbnailImage(game, wordLanguage, Modifier.fillMaxWidth().aspectRatio(1.25f).graphicsLayer { alpha = if (on) 1f else 0.5f })
             CheckMark(on, Modifier.align(Alignment.TopEnd).padding(Spacing.xs))
         }
-        BasicText(
-            text = name,
-            style = type.caption.copy(color = if (on) colors.textPrimary else colors.textSecondary, textAlign = TextAlign.Center),
-            minLines = 2,
-            maxLines = 2,
-            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.xs),
-        )
+        // The name is held at a size that reads (1.15 times the normal one at most, however big the system text is) and is made a little
+        // smaller still until no word is broken in the middle (a word wider than the card used to split into two lines of letters); only
+        // past a limit is it cut. Its box is always two lines of the held size, so every card is the same height, whatever the name.
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, NAME_MAX_FONT_SCALE))) {
+            var shrink by remember(name) { mutableFloatStateOf(1f) }
+            val base = type.caption
+            val line = if (base.lineHeight.isSpecified) base.lineHeight else base.fontSize * 1.3f
+            Box(Modifier.fillMaxWidth().height(with(LocalDensity.current) { (line * 2).toDp() }).padding(bottom = Spacing.xs), contentAlignment = Alignment.TopCenter) {
+                BasicText(
+                    text = name,
+                    style = base.copy(
+                        color = if (on) colors.textPrimary else colors.textSecondary,
+                        textAlign = TextAlign.Center,
+                        fontSize = base.fontSize * shrink,
+                        lineHeight = line * shrink,
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { layout ->
+                        val text = layout.layoutInput.text.text
+                        var brokeWord = layout.hasVisualOverflow
+                        for (i in 0 until layout.lineCount - 1) {
+                            val end = layout.getLineEnd(i, visibleEnd = false)
+                            if (end in 1 until text.length && !text[end - 1].isWhitespace() && !text[end].isWhitespace() && text[end - 1] != '-') brokeWord = true
+                        }
+                        if (brokeWord && shrink > 0.62f) shrink -= 0.06f
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 
+
+/** The largest text size (a multiple of the normal one) of the names under the pictures in the editor. */
+private const val NAME_MAX_FONT_SCALE = 1.15f
 
 /** How many games the editor puts in a row. */
 private const val GAMES_PER_ROW = 3

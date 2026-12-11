@@ -1110,6 +1110,81 @@
     <string name="a11y_flashgrid_restart">Lauf mit neuen Feldern neu beginnen</string>
     <string name="a11y_flashgrid_start">Start: Felder aufleuchten lassen</string>
     <string name="editor_select_all">Alle auswählen</string>
+    <string name="editor_suggest_title">Weitere Spiele vorschlagen</string>
+    <string name="editor_suggest_subtitle">Ab und zu ein Spiel, das du nicht gewählt hast, passend zu dem, was dir gefällt</string>
+    <string name="feed_strip_waiting">Das heutige Rätsel wartet auf dich</string>
+    <string name="feed_strip_keep">Halte deine %1$d-Tage-Serie am Laufen</string>
+    <string name="feed_strip_start">Starte heute eine Serie</string>
+    <string name="feed_strip_done_sub">%1$d Tage in Folge · morgen gibt es ein neues Rätsel</string>
+    <string name="feed_exit_hint">Zum Beenden noch einmal Zurück drücken</string>
+    <string name="rank_apprentice">Hirn-Lehrling</string>
+    <string name="rank_journeyman">Hirn-Geselle</string>
+    <string name="rank_expert">Hirn-Experte</string>
+    <string name="rank_master">Hirn-Meister</string>
+    <string name="rank_grandmaster">Hirn-Großmeister</string>
+    <string name="level_title">Level %1$d</string>
+    <string name="xp_gain">+%1$d XP</string>
+    <string name="level_up">Level %1$d!</string>
+    <string name="level_xp">%1$d / %2$d XP</string>
+    <string name="level_next">Noch etwa %1$d Rätsel bis zum nächsten Level</string>
+    <string name="level_next_short">~%1$d Rätsel</string>
+    <string name="badges_section">Abzeichen · %1$d / %2$d</string>
+    <string name="badges_all">Alle ›</string>
+    <string name="badges_title">Abzeichen</string>
+    <string name="badges_hidden_toast">Verstecktes Abzeichen: spiel weiter, um es zu finden</string>
+    <string name="badges_worn">Getragen</string>
+    <string name="badge_streak_name">Serie</string>
+    <string name="badge_streak_hidden">Warmlaufen</string>
+    <string name="badge_streak_desc">Schließe das Tagesrätsel %1$d Tage in Folge ab</string>
+    <string name="badge_dailycount_name">Tagesrätsel</string>
+    <string name="badge_dailycount_hidden">Wie ein Uhrwerk</string>
+    <string name="badge_dailycount_desc">Schließe %1$d Tagesrätsel ab</string>
+    <string name="badge_fullweek_name">Volle Woche</string>
+    <string name="badge_fullweek_hidden">Sieben Tage, sieben Nächte</string>
+    <string name="badge_fullweek_desc">Löse das Tagesrätsel jeden Tag, Montag bis Sonntag: %1$d Wochen</string>
+    <string name="badge_fullmonth_name">Voller Monat</string>
+    <string name="badge_fullmonth_hidden">Wintermärchen</string>
+    <string name="badge_fullmonth_desc">Löse das Tagesrätsel jeden Tag eines Monats: %1$d Monate</string>
+    <string name="badge_wins_name">Rätsellöser</string>
+    <string name="badge_wins_hidden">Gentlemen’s Club</string>
+    <string name="badge_wins_desc">Löse %1$d Rätsel ohne Hilfe</string>
+    <string name="badge_hardmaster_name">Schwer-Meister</string>
+    <string name="badge_hardmaster_hidden">Kühler Kopf</string>
+    <string name="badge_hardmaster_desc">Löse %1$d Rätsel auf Schwer</string>
+    <string name="badge_sudokumaster_name">Sudoku-Meister</string>
+    <string name="badge_sudokumaster_hidden">Zahlenflüsterer</string>
+    <string name="badge_sudokumaster_desc">Löse %1$d Sudokus</string>
+    <string name="badge_wordmaster_name">Wortmeister</string>
+    <string name="badge_wordmaster_hidden">Auf der Zunge</string>
+    <string name="badge_wordmaster_desc">Löse %1$d Worträtsel</string>
+    <string name="badge_traveler_name">Weltenbummler</string>
+    <string name="badge_traveler_hidden">In der Ferne</string>
+    <string name="badge_traveler_desc">Löse %1$d Länder- und Hauptstadträtsel</string>
+    <string name="badge_flowmaster_name">Flow-Meister</string>
+    <string name="badge_flowmaster_hidden">Kein Halten</string>
+    <string name="badge_flowmaster_desc">Löse %1$d Rätsel hintereinander in einem Feed</string>
+    <string name="badge_explorer_name">Alles ausprobieren</string>
+    <string name="badge_explorer_hidden">Küchenexperimente</string>
+    <string name="badge_explorer_desc">Spiele %1$d Spiele des Feeds mindestens einmal</string>
+    <string name="badge_nightowl_name">Nachteule</string>
+    <string name="badge_nightowl_hidden">Wer ist wach?</string>
+    <string name="badge_nightowl_desc">Schließe %1$d Rätsel zwischen Mitternacht und 5 Uhr ab</string>
+    <string name="badge_earlybird_name">Frühaufsteher</string>
+    <string name="badge_earlybird_hidden">Vor dem Hahn</string>
+    <string name="badge_earlybird_desc">Schließe %1$d Rätsel zwischen 5 und 9 Uhr ab</string>
+    <string name="badge_weekendwarrior_name">Wochenendkrieger</string>
+    <string name="badge_weekendwarrior_hidden">Urlaubsmodus</string>
+    <string name="badge_weekendwarrior_desc">Schließe Rätsel am Samstag und Sonntag ab: %1$d Wochenenden</string>
+    <string name="badge_leader_name">Platz 1</string>
+    <string name="badge_leader_hidden">Hirn an der Spitze</string>
+    <string name="badge_leader_desc">Sei Erster in einer Rangliste</string>
+    <string name="tier_bronze">Bronze</string>
+    <string name="tier_silver">Silber</string>
+    <string name="tier_gold">Gold</string>
+    <string name="badge_maxed">Alle Stufen geschafft</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_wear">Dem Maskottchen anziehen</string>
+    <string name="badge_unwear">Ablegen</string>
     <string name="editor_search_hint">Nach Name oder Thema suchen</string>
     <string name="editor_no_match">Kein Spiel passt zu deiner Suche</string>
     <string name="a11y_editor_search">Spiele suchen</string>
@@ -1728,4 +1803,33 @@
     <string name="howto_findcapital_tech">Nenne zuerst das Land nach seiner Form, dann denke an seine Hauptstadt. Kennst du nur die Gegend, streiche die Hauptstädte, von denen du weißt, dass sie woanders liegen.</string>
     <string name="howto_findcapital_start">Beginne mit dem Land: Benenne es und suche dann seine Hauptstadt unter den vieren. Streiche die, von denen du weißt, dass sie zu einem anderen Land gehören.</string>
     <string name="guide_findcapital_country">Dieses Land ist %1$s.</string>
+    <string name="reminder_title">BrainScroll</string>
+    <string name="reminder_setting">Tägliche Erinnerung</string>
+    <string name="reminder_ask">Sollen wir dich an das Tagesrätsel und deine Serie erinnern?</string>
+    <string name="reminder_ask_yes">Ja, erinnere mich</string>
+    <string name="reminder_ask_no">Jetzt nicht</string>
+    <string name="reminder_hour">Uhrzeit der Erinnerung</string>
+    <string name="reminder_denied">Benachrichtigungen sind für die App ausgeschaltet. Schalte sie in den Einstellungen des Telefons ein.</string>
+    <string-array name="reminder_plain">
+        <item>🧠 Dein Gehirn ist heute noch nicht warm. Ein Rätsel?</item>
+        <item>Das heutige Rätsel ist bereit. Dauert nur eine Minute 😉</item>
+        <item>Es ist so still hier… dein Gehirn wartet 🧩</item>
+        <item>Ein Rätsel, ein Lächeln. Komm schon!</item>
+    </string-array>
+    <string-array name="reminder_streak">
+        <item>🔥 Deine {n}-Tage-Serie ist in Gefahr! Ein Rätsel reicht.</item>
+        <item>Deine Serie weint gleich… lass {n} Tage nicht verfallen 🥺</item>
+        <item>Seit {n} Tagen bist du dabei. Heute nicht aufhören 💪</item>
+        <item>Dein Gehirn-Maskottchen wartet. Halte die {n}-Tage-Serie am Leben!</item>
+    </string-array>
+    <string-array name="reminder_back">
+        <item>Wir vermissen dich! Dein Gehirn rostet 🥲</item>
+        <item>Wir sind noch da. Kommst du für ein Rätsel zurück?</item>
+        <item>Dein Gehirn-Maskottchen wartet vor der Tür 🧠</item>
+    </string-array>
+    <string name="qa_remove">😱 BrainScroll löschen?</string>
+    <string name="qa_remove_sub">Dein Maskottchen verkraftet das nicht.</string>
+    <string name="qa_remove_sub_streak">Deine %1$d-Tage-Serie wird weinen.</string>
+    <string name="qa_play">⭐ Löse schnell ein Rätsel!</string>
+    <string name="qa_play_sub">Dauert nur eine Minute.</string>
 </resources>

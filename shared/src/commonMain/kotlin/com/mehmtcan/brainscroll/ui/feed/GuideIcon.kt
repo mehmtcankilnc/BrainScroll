@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.defaultMinSize
@@ -78,6 +79,8 @@ fun GuideIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, quota: Q
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
+                    // Over the top corner of the bulb, not over its middle, and not past the right edge of the button: the streak chip is right next to it.
+                    .offset(x = 2.dp, y = (-4).dp)
                     // A round dot for one or two digits; a longer number (100 and up) stretches it into a pill instead of being cut.
                     .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
                     .background(if (left == 0) colors.bgRaised else colors.pendingFill, CircleShape)
@@ -85,7 +88,13 @@ fun GuideIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, quota: Q
                     .testTag("guideBadge"),
                 contentAlignment = Alignment.Center,
             ) {
-                BasicText(if (left > 999) "999+" else left.toString(), maxLines = 1, softWrap = false, style = BrainScrollTheme.typography.caption.copy(color = if (left == 0) colors.textSecondary else colors.pendingOn))
+                // The number in the badge keeps its size when the system text is big: the badge is a small mark, not a line of text.
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, fontScale = minOf(density.fontScale, 1f)),
+                ) {
+                    BasicText(if (left > 999) "999+" else left.toString(), maxLines = 1, softWrap = false, style = BrainScrollTheme.typography.caption.copy(color = if (left == 0) colors.textSecondary else colors.pendingOn))
+                }
             }
         }
     }

@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** 0 to 1 in the first second of every four, then rests at 1: the sweep of light over a Pro pill. With reduced motion it is parked. */
 @Composable
-private fun rememberShine(): State<Float> {
+internal fun rememberShine(cycleMillis: Int = 4400): State<Float> {
     val reduce = LocalReduceMotion.current
     if (reduce) return remember { mutableStateOf(1f) }
     return rememberInfiniteTransition(label = "shine").animateFloat(
@@ -55,10 +55,10 @@ private fun rememberShine(): State<Float> {
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             keyframes {
-                durationMillis = 4400
+                durationMillis = cycleMillis
                 0f at 0
                 1f at 1100 using FastOutSlowInEasing
-                1f at 4400
+                1f at cycleMillis
             },
             RepeatMode.Restart,
         ),
@@ -67,7 +67,7 @@ private fun rememberShine(): State<Float> {
 }
 
 /** A soft diagonal band of light that crosses the pill from left to right while [progress] goes from 0 to 1. */
-private fun Modifier.shine(progress: () -> Float): Modifier = drawWithContent {
+internal fun Modifier.shine(progress: () -> Float): Modifier = drawWithContent {
     drawContent()
     val p = progress()
     if (p > 0.001f && p < 0.999f) {

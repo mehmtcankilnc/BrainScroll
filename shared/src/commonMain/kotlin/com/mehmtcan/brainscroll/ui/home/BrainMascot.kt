@@ -27,6 +27,8 @@ import com.mehmtcan.brainscroll.ui.motion.LocalReduceMotion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val ACCESSORY_FIT = 0.88f
+
 private val EasyBody = Color(0xFF7ED957)
 private val EasyDark = Color(0xFF4FA82E)
 private val MediumBody = Color(0xFFFFC046)
@@ -75,7 +77,16 @@ fun BrainMascot(t: Float, modifier: Modifier = Modifier, lookX: Float = 0f, inte
  * rim of that color, which keeps it apart from a background of a similar strength (the flame).
  */
 @Composable
-fun BrainMascot(face: MascotFace, modifier: Modifier = Modifier, lookX: Float = 0f, interactive: Boolean = true, tint: Float = 0f, outline: Color? = null) {
+fun BrainMascot(
+    face: MascotFace,
+    modifier: Modifier = Modifier,
+    lookX: Float = 0f,
+    interactive: Boolean = true,
+    tint: Float = 0f,
+    outline: Color? = null,
+    /** Something the mascot wears (a badge of the profile). With one the whole picture is a little smaller, so a tall hat stays inside. */
+    accessory: MascotAccessory? = null,
+) {
     val reduce = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
     val blink = remember { Animatable(0f) }
@@ -114,7 +125,12 @@ fun BrainMascot(face: MascotFace, modifier: Modifier = Modifier, lookX: Float = 
         val h = hop.value
         val squash = if (h <= 0f) 0f else kotlin.math.sin(h * 3.14159f * 2f) * (1f - h) * 0.12f
         scale(1f + squash, 1f - squash, pivot = Offset(size.width / 2f, size.height * 0.9f)) {
-            drawBrain(u, face, tint.coerceIn(0f, 2f), lookX.coerceIn(-1f, 1f), blink.value, outline)
+            // The picture shrinks toward the bottom of the head so that a hat above it (up to about 13 units) fits in the box.
+            val fit = if (accessory == null) 1f else ACCESSORY_FIT
+            scale(fit, fit, pivot = Offset(size.width / 2f, 96f * u)) {
+                drawBrain(u, face, tint.coerceIn(0f, 2f), lookX.coerceIn(-1f, 1f), blink.value, outline)
+                if (accessory != null) drawAccessory(accessory, u)
+            }
         }
     }
 }

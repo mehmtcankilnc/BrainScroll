@@ -5,6 +5,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import com.mehmtcan.brainscroll.ui.sound.LocalSoundEffects
 import com.mehmtcan.brainscroll.ui.sound.rememberSoundHaptics
 import com.mehmtcan.brainscroll.ui.motion.LocalWinSignal
+import com.mehmtcan.brainscroll.ui.components.LocalPageXp
+import com.mehmtcan.brainscroll.ui.components.PageXp
 import com.mehmtcan.brainscroll.ui.motion.WinSignal
 import com.mehmtcan.brainscroll.ui.motion.rememberWinPulse
 import androidx.compose.ui.graphics.TransformOrigin
@@ -30,7 +32,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -39,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -104,23 +109,43 @@ import org.jetbrains.compose.resources.stringResource
 private const val NOTICE_MILLIS = 1500L
 private val NOTICE_TOP_OFFSET = 44.dp
 
+/** The least height of the feed (in dp, divided by the text scale) at which the daily strip is shown; a 360 x 640 phone has about 560. */
+private const val STRIP_MIN_ROOM = 480f
+
 /** A short message under the HUD. [id] makes two identical messages in a row count as different. */
 private data class Notice(val text: StringResource, val id: Int)
 
 @Composable
-fun FeedScreen(viewModel: FeedViewModel, onHome: () -> Unit, modifier: Modifier = Modifier) {
+fun FeedScreen(
+    viewModel: FeedViewModel,
+    onHome: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** The strip about today's puzzle under the bar; null when there is nothing to show yet. */
+    strip: DailyStripUi? = null,
+    onOpenDaily: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        // The strip takes a row from the board. On a short screen, or with big text, the board needs that room more: no strip then.
+        val room = maxHeight.value / LocalDensity.current.fontScale
+        val stripShown = strip.takeIf { room >= STRIP_MIN_ROOM }
         when (val s = state) {
             FeedUiState.Loading -> GeneratingPage(kind = null)
-            is FeedUiState.Ready -> FeedContent(s.feed, s.favoriteIds, viewModel, onHome)
+            is FeedUiState.Ready -> FeedContent(s.feed, s.favoriteIds, viewModel, onHome, stripShown, onOpenDaily)
         }
     }
 }
 
 @Composable
-private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel: FeedViewModel, onHome: () -> Unit) {
+private fun FeedContent(
+    feed: FeedSnapshot,
+    favoriteIds: Set<String>,
+    viewModel: FeedViewModel,
+    onHome: () -> Unit,
+    strip: DailyStripUi?,
+    onOpenDaily: () -> Unit,
+) {
     // Start on the page the player was on (it matters when coming back from another tab).
     val startPage = viewModel.page.coerceIn(0, feed.pages.size - 1)
     val pagerState = rememberPagerState(initialPage = startPage) { feed.pages.size }
@@ -130,6 +155,7 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
     var streakInfo by remember { mutableStateOf(false) }
     // The pages say when their win is on show; the confetti waits for it.
     val winSignal = remember { WinSignal() }
+    val xpByPage = remember { mutableStateMapOf<String, PageXp>() }
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val bestFlow = maxOf(profile.bestFlow, feed.solvedCount)
     val quota by viewModel.quota.collectAsStateWithLifecycle()
@@ -256,6 +282,8 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
                 quota = quota,
                 position = stringResource(Res.string.feed_puzzle_number, page + 1),
             )
+            // Today's puzzle, one tap away: under the bar, so the name of the game and its buttons stay where they were.
+            if (strip != null) DailyStrip(strip, onOpenDaily, Modifier.padding(bottom = Spacing.xs))
             // Is a finger down on the feed? Watched without taking part, so the lock after a winning swipe ends when it is lifted.
             var fingerDown by remember { mutableStateOf(false) }
             LaunchedEffect(winSignal.scrollLocked, fingerDown) {
@@ -279,8 +307,8 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
                     beyondViewportPageCount = 1,
                     key = { it },
                 ) { index ->
-                    CompositionLocalProvider(LocalWinSignal provides winSignal) {
-                        val item = feed.pages[index]
+                    val item = feed.pages[index]
+                    CompositionLocalProvider(LocalWinSignal provides winSignal, LocalPageXp provides xpByPage[item.id]) {
                         val pulse = rememberWinPulse(item.id, item.isFinished, winSignal)
                         Box(
                             Modifier.fillMaxSize().graphicsLayer {
@@ -317,7 +345,24 @@ private fun FeedContent(feed: FeedSnapshot, favoriteIds: Set<String>, viewModel:
                 }
             }
         }
-        CelebrateWin(current, winSignal)
+        CelebrateWin(current, winSignal, onRare = { viewModel.onRareFind() })
+        // The one question about the daily reminder, a moment after a solved puzzle (never for a puzzle that was lost or opened already won).
+        val wonOnArrival = remember(current.id) { current.isWon }
+        com.mehmtcan.brainscroll.ui.reminder.ReminderAsk(
+            com.mehmtcan.brainscroll.ui.reminder.LocalReminders.current,
+            won = current.isWon && !wonOnArrival,
+            pageId = current.id,
+        )
+        // The XP the puzzle just finished brought goes into its own result card (it is kept for the pages seen finished in this visit).
+        val xpGain by viewModel.xpGain.collectAsStateWithLifecycle()
+        var xpTaken by remember { mutableStateOf(0) }
+        LaunchedEffect(xpGain?.seq, current.id, current.isFinished) {
+            val g = xpGain ?: return@LaunchedEffect
+            if (g.seq != xpTaken && current.isFinished && kotlin.time.Clock.System.now().toEpochMilliseconds() - g.atMillis <= 6_000L) {
+                xpTaken = g.seq
+                xpByPage[current.id] = PageXp(g.amount, g.levelUp)
+            }
+        }
         howTo?.let { HowToPlaySheet(it, onClose = { howTo = null }, wordLanguage = currentWord?.language ?: feed.wordLanguages.first()) }
         if (streakInfo) StreakInfoSheet(StreakKind.Win, current = feed.solvedCount, best = bestFlow, onClose = { streakInfo = false })
     }

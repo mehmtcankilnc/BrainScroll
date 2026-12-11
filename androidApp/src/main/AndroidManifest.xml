@@ -4,6 +4,9 @@
     <!-- Cloud backup and sign-in talk to Supabase. Without this permission Android blocks every request. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The daily reminder (Android 13 and later asks the player once, from the card after the first solved puzzle or from the settings). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

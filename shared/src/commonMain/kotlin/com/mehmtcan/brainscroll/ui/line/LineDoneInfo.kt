@@ -2,6 +2,8 @@ package com.mehmtcan.brainscroll.ui.line
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -44,9 +46,15 @@ fun LineDoneInfo(result: FinishedRound, modifier: Modifier = Modifier) {
         }
     }
     Column(modifier = modifier.testTag("lineDone"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        // The time never breaks into pieces: on a big font the stars and the time go on two lines instead.
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Stars(result.lineStars, size = 24.dp)
-            BasicText(formatDuration(result.durationMs ?: 0L), style = type.body.copy(color = colors.textPrimary))
+            BasicText(formatDuration(result.durationMs ?: 0L), softWrap = false, maxLines = 1, style = type.body.copy(color = colors.textPrimary))
         }
         BasicText(
             stringResource(Res.string.daily_next, formatCountdown(IstanbulDay.millisUntilNextDay(nowMs))),
