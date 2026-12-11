@@ -31,6 +31,7 @@ import brainscroll.shared.generated.resources.reminder_ask_no
 import brainscroll.shared.generated.resources.reminder_ask_yes
 import brainscroll.shared.generated.resources.reminder_denied
 import brainscroll.shared.generated.resources.reminder_hour
+import brainscroll.shared.generated.resources.reminder_open_settings
 import brainscroll.shared.generated.resources.reminder_setting
 import com.mehmtcan.brainscroll.ui.components.AppButton
 import com.mehmtcan.brainscroll.ui.components.AppSwitch
@@ -40,6 +41,7 @@ import com.mehmtcan.brainscroll.ui.components.ModalSheet
 import com.mehmtcan.brainscroll.ui.theme.BrainScrollTheme
 import com.mehmtcan.brainscroll.ui.theme.Radius
 import com.mehmtcan.brainscroll.ui.theme.Spacing
+import com.mehmtcan.brainscroll.ui.theme.textSoft
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -100,7 +102,17 @@ fun ReminderAsk(controller: ReminderController?, won: Boolean, pageId: String) {
             primary = true,
             modifier = Modifier.testTag("reminderYes"),
         )
-        AppTextButton(stringResource(Res.string.reminder_ask_no), onClick = close, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("reminderNo"))
+        // Small and quiet on purpose: the choice we hope for is the button above, the refusal is only a way out.
+        BasicText(
+            stringResource(Res.string.reminder_ask_no),
+            style = type.caption.copy(color = colors.textSoft, textAlign = TextAlign.Center),
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .heightIn(min = 44.dp)
+                .clickable(role = Role.Button, onClick = close)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
+                .testTag("reminderNo"),
+        )
     }
 }
 
@@ -133,7 +145,13 @@ fun ReminderRow(controller: ReminderController, modifier: Modifier = Modifier) {
             BasicText(
                 stringResource(Res.string.reminder_denied),
                 style = type.caption.copy(color = colors.textSecondary),
-                modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.md).testTag("reminderDenied"),
+                modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xs).testTag("reminderDenied"),
+            )
+            // The system's box cannot be shown again after a refusal, so the way back is the phone's own settings of the app.
+            AppTextButton(
+                stringResource(Res.string.reminder_open_settings),
+                onClick = { controller.openSettings() },
+                modifier = Modifier.padding(horizontal = Spacing.sm).padding(bottom = Spacing.sm).testTag("reminderOpenSettings"),
             )
         }
         if (controller.enabled) {

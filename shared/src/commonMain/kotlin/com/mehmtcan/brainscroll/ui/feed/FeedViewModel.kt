@@ -2025,7 +2025,7 @@ class FeedViewModel(
 
     /** Puts the accessory of an earned [badge] on the mascot of the profile; null takes it off. */
     fun wearBadge(badge: Badge?) {
-        if (badge != null && _profile.value.progress.badges[badge]?.done != true) return
+        if (badge != null && _profile.value.progress.badges[badge]?.done != true && !FeedTestFlags.allBadges) return
         repository.saveWornBadge(badge?.id)
         _profile.value = _profile.value.copy(progress = _profile.value.progress.copy(worn = badge))
     }

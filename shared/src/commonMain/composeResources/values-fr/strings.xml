@@ -1810,6 +1810,7 @@
     <string name="reminder_ask_no">Pas maintenant</string>
     <string name="reminder_hour">Heure du rappel</string>
     <string name="reminder_denied">Les notifications de l’app sont désactivées. Active-les dans les réglages du téléphone.</string>
+    <string name="reminder_open_settings">Ouvrir les réglages</string>
     <string-array name="reminder_plain">
         <item>🧠 Ton cerveau n’est pas encore échauffé aujourd’hui. Un puzzle ?</item>
         <item>Le puzzle du jour est prêt. Ça prend une minute 😉</item>

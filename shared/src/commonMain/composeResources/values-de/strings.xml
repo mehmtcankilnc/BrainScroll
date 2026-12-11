@@ -1810,6 +1810,7 @@
     <string name="reminder_ask_no">Jetzt nicht</string>
     <string name="reminder_hour">Uhrzeit der Erinnerung</string>
     <string name="reminder_denied">Benachrichtigungen sind für die App ausgeschaltet. Schalte sie in den Einstellungen des Telefons ein.</string>
+    <string name="reminder_open_settings">Einstellungen öffnen</string>
     <string-array name="reminder_plain">
         <item>🧠 Dein Gehirn ist heute noch nicht warm. Ein Rätsel?</item>
         <item>Das heutige Rätsel ist bereit. Dauert nur eine Minute 😉</item>

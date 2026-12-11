@@ -65,6 +65,13 @@ class AndroidReminders(private val context: Context) : ReminderPlatform {
         return suspendCancellableCoroutine { cont -> ask { granted -> if (cont.isActive) cont.resume(granted) } }
     }
 
+    override fun openSettings() {
+        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
+
     override fun schedule(plan: ReminderPlan) {
         val request = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(millisUntil(plan.hour, System.currentTimeMillis()), TimeUnit.MILLISECONDS)

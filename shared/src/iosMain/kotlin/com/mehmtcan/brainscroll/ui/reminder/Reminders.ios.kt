@@ -9,9 +9,11 @@ import platform.Foundation.NSCalendarUnitDay
 import platform.Foundation.NSCalendarUnitMonth
 import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSDate
+import platform.Foundation.NSURL
 import platform.Foundation.timeIntervalSince1970
 import com.mehmtcan.brainscroll.data.ReminderTexts
 import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIApplicationShortcutItem
 import platform.UIKit.shortcutItems
 import platform.UIKit.setShortcutItems
@@ -28,6 +30,7 @@ import platform.UserNotifications.UNUserNotificationCenter
 
 private const val DAYS_AHEAD = 7
 private const val ID_PREFIX = "daily_reminder_"
+private const val TEST_ID = "daily_reminder_test"
 
 @Composable
 actual fun rememberPlatformReminders(): ReminderPlatform? = remember { IosReminders() }
@@ -51,6 +54,11 @@ class IosReminders : ReminderPlatform {
         center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ ->
             if (cont.isActive) cont.resume(granted)
         }
+    }
+
+    override fun openSettings() {
+        val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
+        UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
     }
 
     override fun schedule(plan: ReminderPlan) {
@@ -85,9 +93,12 @@ class IosReminders : ReminderPlatform {
             setBody(texts.pick(streak, daysAway = 0, day = (NSDate().timeIntervalSince1970 / 86_400.0).toLong()))
             setSound(UNNotificationSound.defaultSound)
         }
-        // iOS shows nothing while the app is in front, so it comes a few seconds later (leave the app to see it).
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, repeats = false)
-        center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier("${ID_PREFIX}test", content, trigger), withCompletionHandler = null)
+        // Comes a few seconds later; the app's notification delegate (iOSApp.swift) lets this one show as a banner even while the app is
+        // in front. The permission is asked first (no box when it is already given) so the test never fails silently.
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(3.0, repeats = false)
+        center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ ->
+            if (granted) center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(TEST_ID, content, trigger), withCompletionHandler = null)
+        }
     }
 
     override fun setQuickActions(remove: QuickAction, play: QuickAction) {

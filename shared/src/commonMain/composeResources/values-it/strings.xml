@@ -1810,6 +1810,7 @@
     <string name="reminder_ask_no">Non ora</string>
     <string name="reminder_hour">Ora del promemoria</string>
     <string name="reminder_denied">Le notifiche dell’app sono disattivate. Attivale nelle impostazioni del telefono.</string>
+    <string name="reminder_open_settings">Apri impostazioni</string>
     <string-array name="reminder_plain">
         <item>🧠 Il tuo cervello oggi non si è ancora scaldato. Un puzzle?</item>
         <item>Il puzzle di oggi è pronto. Ci vuole un minuto 😉</item>

@@ -40,6 +40,12 @@ interface ReminderPlatform {
     /** Asks the player (the system's own box, once); true when it is allowed. Where no question is needed it is true at once. */
     suspend fun requestPermission(): Boolean
 
+    /**
+     * Opens the phone's own settings of this app's notifications. The system's permission box is shown only once (iOS, and Android 13+
+     * after two refusals), so after a "no" this is the only way to turn them on.
+     */
+    fun openSettings() {}
+
     /** Plans the reminders again from [plan] (what was planned before is dropped). */
     fun schedule(plan: ReminderPlan)
 
@@ -85,6 +91,9 @@ class ReminderController(private val repository: GameRepository, private val pla
         plan()
         return true
     }
+
+    /** Opens the phone's notification settings of the app (after the system's box was refused it cannot be shown again). */
+    fun openSettings() = platform.openSettings()
 
     fun disable() {
         enabled = false

@@ -33,6 +33,9 @@ object FeedTestFlags {
     /** Shows today's puzzle as not played in the strip of the feed, whatever the real state is. The real result is not touched. */
     var stripPending by mutableStateOf(false)
 
+    /** Shows every badge as earned with all its steps (profile and the badge page); the real progress is not touched or saved. */
+    var allBadges by mutableStateOf(false)
+
     /** The next win is a rare one (the next variant each time); it switches itself off once used. */
     var nextWinRare by mutableStateOf(false)
 
@@ -79,6 +82,13 @@ fun FeedTestPanel(modifier: Modifier = Modifier) {
                         BasicText("Sıradaki bulmacayı çözünce nadir efektlerden biri çıkar (her seferinde bir sonrakisi). Kullanılınca kendiliğinden kapanır.", style = type.caption.copy(color = colors.textSoft))
                     }
                     AppSwitch(FeedTestFlags.nextWinRare, { FeedTestFlags.nextWinRare = it }, "Bir sonraki kazanma nadir olsun", Modifier.testTag("feedTestNextRare"))
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText("Tüm rozetler açık görünsün", style = type.body.copy(color = colors.textPrimary))
+                        BasicText("Profilde ve rozetler sayfasında hepsi tüm kademeleriyle kazanılmış görünür; gerçek ilerlemen değişmez. Uygulama kapanınca sıfırlanır.", style = type.caption.copy(color = colors.textSoft))
+                    }
+                    AppSwitch(FeedTestFlags.allBadges, { FeedTestFlags.allBadges = it }, "Tüm rozetler açık görünsün", Modifier.testTag("feedTestAllBadges"))
                 }
                 com.mehmtcan.brainscroll.ui.reminder.LocalReminders.current?.let { reminders ->
                     Box(

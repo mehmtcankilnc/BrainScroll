@@ -1810,6 +1810,7 @@
     <string name="reminder_ask_no">Şimdi değil</string>
     <string name="reminder_hour">Hatırlatma saati</string>
     <string name="reminder_denied">Uygulamanın bildirimleri kapalı. Telefonun ayarlarından açabilirsin.</string>
+    <string name="reminder_open_settings">Ayarları aç</string>
     <string-array name="reminder_plain">
         <item>🧠 Beynin bugün hâlâ ısınmadı. Bir bulmaca?</item>
         <item>Bugünün bulmacası hazır. Sadece bir dakikanı alır 😉</item>

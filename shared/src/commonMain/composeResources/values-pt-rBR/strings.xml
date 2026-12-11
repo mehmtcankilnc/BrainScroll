@@ -1810,6 +1810,7 @@
     <string name="reminder_ask_no">Agora não</string>
     <string name="reminder_hour">Hora do lembrete</string>
     <string name="reminder_denied">As notificações do app estão desativadas. Ative nas configurações do telefone.</string>
+    <string name="reminder_open_settings">Abrir configurações</string>
     <string-array name="reminder_plain">
         <item>🧠 Seu cérebro ainda não esquentou hoje. Um desafio?</item>
         <item>O desafio de hoje está pronto. Leva só um minuto 😉</item>

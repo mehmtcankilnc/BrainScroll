@@ -262,6 +262,8 @@ private fun XpBar(fraction: Float) {
  */
 @Composable
 internal fun BadgeRow(progress: ProgressState, onWear: (Badge?) -> Unit, onOpenAll: () -> Unit, modifier: Modifier = Modifier) {
+    @Suppress("NAME_SHADOWING")
+    val progress = progress.withTestBadges()
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
     val all = Badge.entries
@@ -431,9 +433,20 @@ internal fun BadgeSheet(badge: Badge, status: BadgeProgress, worn: Boolean, onWe
     }
 }
 
+/** With the test switch on, every badge shows as fully earned (all steps); nothing is saved. Otherwise the progress as it is. */
+internal fun ProgressState.withTestBadges(): ProgressState {
+    if (!com.mehmtcan.brainscroll.ui.feed.FeedTestFlags.allBadges) return this
+    return copy(badges = Badge.entries.associateWith { badge ->
+        val p = badges[badge] ?: BadgeProgress(0, 1)
+        BadgeProgress(p.steps.last(), p.steps)
+    })
+}
+
 /** The page of every badge: three to a row, big, each with its name, step and bar; a tap opens its card. */
 @Composable
 fun BadgesPage(progress: ProgressState, onWear: (Badge?) -> Unit, modifier: Modifier = Modifier) {
+    @Suppress("NAME_SHADOWING")
+    val progress = progress.withTestBadges()
     val colors = BrainScrollTheme.colors
     val type = BrainScrollTheme.typography
     var selected by remember { mutableStateOf<Badge?>(null) }

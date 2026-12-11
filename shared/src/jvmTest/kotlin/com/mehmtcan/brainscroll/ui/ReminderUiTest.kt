@@ -31,6 +31,8 @@ class ReminderUiTest {
         override suspend fun requestPermission() = allow
         override fun schedule(plan: ReminderPlan) { this.plan = plan }
         override fun cancel() { cancelled++ }
+        var settingsOpened = 0
+        override fun openSettings() { settingsOpened++ }
     }
 
     private val texts = ReminderTexts("BrainScroll", listOf("body"), listOf("streak {n}"), listOf("back"))
@@ -60,11 +62,15 @@ class ReminderUiTest {
 
     @Test
     fun aRefusedPermissionLeavesItOffAndSaysWhy() = runComposeUiTest {
-        val controller = ReminderController(repository(), FakePlatform(allow = false))
+        val platform = FakePlatform(allow = false)
+        val controller = ReminderController(repository(), platform)
         setContent { BrainScrollTheme { Box { ReminderRow(controller) } } }
         onNodeWithTag("reminderSwitch").performClick()
         waitUntil(timeoutMillis = 2_000) { onAllNodes(androidx.compose.ui.test.hasTestTag("reminderDenied")).fetchSemanticsNodes().isNotEmpty() }
         assertFalse(controller.enabled)
+        // The system's box is not shown twice, so the way back is a button to the phone's settings of the app.
+        onNodeWithTag("reminderOpenSettings").performClick()
+        assertEquals(1, platform.settingsOpened)
     }
 
     @Test
