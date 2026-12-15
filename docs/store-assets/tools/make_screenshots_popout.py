@@ -7,7 +7,9 @@ DST = r'C:\Projects\BrainScroll\docs\store-assets\screenshots'
 # name -> (source box in the 1320x2868 picture, scale, centre of the zoomed card)
 POPS = {
     '1_hero.png': [],
-    '2_games.png': [('2_games.png', (135, 1600, 1185, 2670), 1.2, (660, 2210))],
+    '1_hero_word.png': [],
+    '1_hero_topic.png': [],
+    '2_games.png': [('2_games.png', (150, 1750, 1170, 2470), 1.2, (660, 2192))],
     '3_daily.png': [('3_daily.png', (180, 1160, 1140, 1790), 1.22, (660, 1500))],
     '4_hint.png': [('4_hint.png', (180, 962, 1140, 1090), 1.32, (660, 1030))],
     '5_difficulty.png': [
@@ -16,7 +18,7 @@ POPS = {
     ],
     '6_ranks.png': [],
     # the streak tiles sit lower since the friends card is above them (1.1)
-    '7_streak.png': [('7_streak.png', (180, 1575, 1142, 1865), 1.15, (660, 1720))],
+    '7_streak.png': [('7_streak.png', (150, 1690, 1170, 2085), 1.19, (660, 1869))],
 }
 
 
@@ -53,6 +55,8 @@ for lang in (sys.argv[1:] or ('en', 'tr')):
     out = os.path.join(DST, lang)
     os.makedirs(out, exist_ok=True)
     for name, pops in POPS.items():
+        if not os.path.exists(os.path.join(SRC, lang, name)):
+            continue  # a spare picture that was not made for this language
         img = Image.open(os.path.join(SRC, lang, name)).convert('RGB')
         assert img.size == (1320, 2868), img.size
         for srcname, box, sc, c in pops:

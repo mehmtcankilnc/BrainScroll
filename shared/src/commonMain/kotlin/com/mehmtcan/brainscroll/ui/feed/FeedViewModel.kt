@@ -2013,6 +2013,14 @@ class FeedViewModel(
         val xp = Xp.total(history)
         val facts = BadgeFacts(history, bestDayStreak, games.toSet(), bestFlow = bestFlow)
         val badges = Badge.entries.associateWith { it.progress(facts) }
+        FeedTestFlags.badgeTiers?.let { tiers ->
+            val shown = Badge.entries.associateWith { badge ->
+                val steps = badge.progress(facts).steps
+                val reached = (tiers[badge] ?: 0).coerceAtMost(steps.size)
+                BadgeProgress(if (reached == 0) 0 else steps[reached - 1], steps)
+            }
+            return ProgressState(xp, Level.of(xp), shown, FeedTestFlags.badgeWorn)
+        }
         val worn = repository.wornBadge()?.let { id -> Badge.entries.firstOrNull { it.id == id } }?.takeIf { badges.getValue(it).done }
         return ProgressState(xp, Level.of(xp), badges, worn)
     }

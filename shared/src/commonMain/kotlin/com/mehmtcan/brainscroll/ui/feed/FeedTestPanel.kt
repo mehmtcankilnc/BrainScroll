@@ -36,6 +36,10 @@ object FeedTestFlags {
     /** Shows every badge as earned with all its steps (profile and the badge page); the real progress is not touched or saved. */
     var allBadges by mutableStateOf(false)
 
+    /** For the store pictures: the steps each badge shows (1 bronze, 2 silver, 3 gold), every other badge not earned, and the badge worn. Nothing is saved. */
+    var badgeTiers: Map<com.mehmtcan.brainscroll.progress.Badge, Int>? = null
+    var badgeWorn: com.mehmtcan.brainscroll.progress.Badge? = null
+
     /** The next win is a rare one (the next variant each time); it switches itself off once used. */
     var nextWinRare by mutableStateOf(false)
 

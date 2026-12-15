@@ -34,10 +34,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.getOrNull
+import com.mehmtcan.brainscroll.progress.Badge
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -289,12 +292,21 @@ class StoreScreenshotsTest {
         }
     }
 
+    /** The editor picture: these come first so the zoomed rows show them (the row on top stays visible above the zoom). */
+    private val editorFirst = listOf(
+        GameKind.FillRatio, GameKind.WordHunt, GameKind.DotCount,
+        GameKind.TopicGroups, GameKind.WhichCountry, GameKind.AngleSense,
+        GameKind.WordLadder, GameKind.Mines, GameKind.Sudoku,
+    )
+
     private val allGames = listOf(
         GameKind.Word, GameKind.Memory, GameKind.Tubes, GameKind.Mines, GameKind.Sudoku, GameKind.Lights, GameKind.Slide, GameKind.Target, GameKind.Pipes,
         GameKind.Hanoi, GameKind.Queens, GameKind.Tents, GameKind.Jigsaw, GameKind.BlockOut, GameKind.Arrows, GameKind.Nonogram, GameKind.AxisSum,
         GameKind.BallSlide, GameKind.ColorFlow, GameKind.TopicGroups, GameKind.Matchsticks, GameKind.Lasers, GameKind.Untangle, GameKind.FruitMath,
         GameKind.CodeBreaker, GameKind.Rectangles, GameKind.FlashGrid, GameKind.LoneNumber, GameKind.ZerosOnes, GameKind.Lamps, GameKind.GreaterLess,
         GameKind.Fences, GameKind.Mirror, GameKind.OddOne, GameKind.CrossSum, GameKind.ColorSeq, GameKind.CubeFold,
+        GameKind.LetterSwap, GameKind.WordLadder, GameKind.AngleSense, GameKind.DotCount, GameKind.FillRatio, GameKind.WordHunt, GameKind.ExitPath,
+        GameKind.FindCountry, GameKind.WhichCountry, GameKind.FindCapital,
     )
 
     // The players of the tables: invented names, no real people (App Store guideline 2.3.9).
@@ -354,79 +366,81 @@ class StoreScreenshotsTest {
     private val headlines = mapOf(
         "en" to mapOf(
             1 to "Less doomscroll,\nmore brainscroll.",
-            2 to "37 games.\nOne endless feed.",
+            2 to "47 games.\nOne endless feed.",
             3 to "Same puzzle.\nWho's fastest?",
             4 to "Stuck? Get a hint\nthat explains.",
             5 to "Easy, medium or\nbrain-melting?",
             6 to "Beat your friends.\nClimb the ranks.",
-            7 to "Keep your\nstreak alive.",
+            7 to "Collect badges,\ndress your mascot.",
         ),
         "tr" to mapOf(
             1 to "Daha az doomscroll,\ndaha çok brainscroll.",
-            2 to "37 oyun.\nTek bitmeyen akış.",
+            2 to "47 oyun.\nTek bitmeyen akış.",
             3 to "Aynı bulmaca.\nEn hızlı kim?",
             4 to "Takıldın mı? İpucu\nnedenini de anlatır.",
             5 to "Kolay mı, orta mı,\nbeyin eriten mi?",
             6 to "Arkadaşlarını geç,\nsıralamada yüksel.",
-            7 to "Serini\ncanlı tut.",
+            7 to "Rozet topla,\nmaskotunu giydir.",
         ),
         // Written for each language, not translated word for word. The register is the one of the app's texts (tú, tu, du, você).
         "es" to mapOf(
             1 to "Menos doomscroll,\nmás brainscroll.",
-            2 to "37 juegos.\nUn feed sin fin.",
+            2 to "47 juegos.\nUn feed sin fin.",
             3 to "El mismo puzle.\n¿Quién es más rápido?",
             4 to "¿Atascado? Una pista\nque explica el porqué.",
             5 to "¿Fácil, medio o\nque derrite el cerebro?",
             6 to "Gana a tus amigos.\nSube en la clasificación.",
-            7 to "Mantén viva\ntu racha.",
+            7 to "Reúne insignias,\nviste a tu mascota.",
         ),
         "fr" to mapOf(
             1 to "Moins de doomscroll,\nplus de brainscroll.",
-            2 to "37 jeux.\nUn feed sans fin.",
+            2 to "47 jeux.\nUn feed sans fin.",
             3 to "Même puzzle.\nQui est le plus rapide ?",
             4 to "Bloqué ? Un indice\nqui explique pourquoi.",
             5 to "Facile, moyen ou\ncerveau en fusion ?",
             6 to "Bats tes amis.\nGrimpe au classement.",
-            7 to "Garde ta série\nen vie.",
+            7 to "Gagne des badges,\nhabille ta mascotte.",
         ),
         "pt" to mapOf(
             1 to "Menos doomscroll,\nmais brainscroll.",
-            2 to "37 jogos.\nUm feed sem fim.",
+            2 to "47 jogos.\nUm feed sem fim.",
             3 to "O mesmo desafio.\nQuem é mais rápido?",
             4 to "Travou? Uma dica\nque explica o porquê.",
             5 to "Fácil, médio ou\nderrete-cérebro?",
             6 to "Vença seus amigos.\nSuba na classificação.",
-            7 to "Mantenha sua\nsequência viva.",
+            7 to "Ganhe emblemas,\nvista seu mascote.",
         ),
         "de" to mapOf(
             1 to "Weniger Doomscroll,\nmehr Brainscroll.",
-            2 to "37 Spiele.\nEin endloser Feed.",
+            2 to "47 Spiele.\nEin endloser Feed.",
             3 to "Dasselbe Rätsel.\nWer ist am schnellsten?",
             4 to "Festgefahren? Ein Tipp,\nder erklärt, warum.",
             5 to "Leicht, mittel oder\nhirnschmelzend?",
             6 to "Schlag deine Freunde.\nSteig in der Rangliste auf.",
-            7 to "Halte deine\nSerie am Leben.",
+            7 to "Sammle Abzeichen,\nzieh dein Maskottchen an.",
         ),
         "it" to mapOf(
             1 to "Meno doomscroll,\npiù brainscroll.",
-            2 to "37 giochi.\nUn feed senza fine.",
+            2 to "47 giochi.\nUn feed senza fine.",
             3 to "Stesso puzzle.\nChi è il più veloce?",
             4 to "Bloccato? Un indizio\nche spiega il perché.",
             5 to "Facile, medio o\ncervello in tilt?",
             6 to "Batti i tuoi amici.\nScala la classifica.",
-            7 to "Mantieni viva\nla tua serie.",
+            7 to "Colleziona distintivi,\nvesti la mascotte.",
         ),
     )
 
     private fun screenFor(language: String, n: Int, level: String = "Medium"): ImageBitmap = when (n) {
         1 -> appScreen(language, listOf(GameKind.BlockOut)) { openTab("Akış", "Feed"); waitForIdle() }
         // The first step of the feed editor: every game with its picture.
-        2 -> appScreen(language, allGames) {
+        2 -> appScreen(language, editorFirst + allGames.filter { it !in editorFirst }) {
             onNodeWithTag("editFeedLink").performClick()
             waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("editorList").fetchSemanticsNodes().isNotEmpty() }
         }
         // The home page: today's puzzle, the streak and the fastest players of today.
         3 -> appScreen(language, allGames, memberCloud(language), history = true, dailyGame = { GameKind.Line }) {
+            // From 1.3 the app opens on the feed; this picture shows the home tab.
+            goHome()
             waitUntil(timeoutMillis = 10_000) { hasAnyText(names(language)[0]) }
         }
         // A hint on a sudoku: the ring and the reason.
@@ -467,9 +481,20 @@ class StoreScreenshotsTest {
             waitUntil(timeoutMillis = 10_000) { hasAnyText(names(language)[0]) }
         }
         // The profile with a streak.
-        7 -> appScreen(language, listOf(GameKind.Word), memberCloud(language, withFriends = true), history = true) {
-            openTab("Profil", "Profile")
-            mainClock.advanceTimeBy(1_500)
+        7 -> {
+            // Level and badges: three gold steps and one silver, and the big mascot wears one of them (nothing of this is saved).
+            val flags = com.mehmtcan.brainscroll.ui.feed.FeedTestFlags
+            flags.badgeTiers = mapOf(Badge.Streak to 2, Badge.FullMonth to 3, Badge.Traveler to 3, Badge.Explorer to 3)
+            flags.badgeWorn = Badge.FullMonth
+            try {
+                appScreen(language, allGames, memberCloud(language, withFriends = true), history = true) {
+                    openTab("Profil", "Profile")
+                    mainClock.advanceTimeBy(1_500)
+                }
+            } finally {
+                flags.badgeTiers = null
+                flags.badgeWorn = null
+            }
         }
         else -> error("no screenshot $n")
     }
@@ -483,6 +508,55 @@ class StoreScreenshotsTest {
         val name = n.toString() + "_" + listOf("", "hero", "games", "daily", "hint", "difficulty", "ranks", "streak")[n]
         frame(language, name, look.colors, Color(0xFF14110A), headlines.getValue(language).getValue(n), screenFor(language, n), look.face)
     }
+
+    /** Spare first pictures: the same frame with another game in the feed. */
+    private fun heroVariant(language: String, game: GameKind, name: String, guesses: List<String> = emptyList(), after: ComposeUiTest.() -> Unit = {}) {
+        if (!enabled()) return
+        val look = looks.getValue(1)
+        val screen = appScreen(language, listOf(game)) {
+            openTab("Akış", "Feed")
+            waitForIdle()
+            // A few guesses make the word puzzle look played instead of empty.
+            for (word in guesses) {
+                // The enter key has the name of the language (the shared helper knows only ENTER and GİR).
+                val enterLabel = mapOf("fr" to "ENTRÉE", "it" to "INVIO")[language]
+                if (enterLabel == null) typeWord(word) else { word.forEach { key(it) }; onAllNodesWithText(enterLabel)[0].performClick() }
+                waitForIdle()
+                mainClock.advanceTimeBy(1_500)
+            }
+            after()
+        }
+        frame(language, "1_hero_$name", look.colors, Color(0xFF14110A), headlines.getValue(language).getValue(1), screen, look.face)
+    }
+
+    @Test fun trHeroWord() = heroVariant("tr", GameKind.Word, "word", listOf("KALEM", "BİLET"))
+    /** The board is random, but the words are numbered by group (word w is in group w / 4): find the first group. */
+    private fun ComposeUiTest.solveFirstTopicGroup() {
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("topicTile").fetchSemanticsNodes().isNotEmpty() }
+        for (w in 0..3) {
+            val tiles = onAllNodesWithTag("topicTile")
+            val index = tiles.fetchSemanticsNodes().indexOfFirst { it.config.getOrNull(com.mehmtcan.brainscroll.ui.topicgroups.TopicGroupsWord) == w }
+            tiles[index].performClick()
+            mainClock.advanceTimeBy(60)
+            waitForIdle()
+        }
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
+    }
+
+    @Test fun trHeroTopic() = heroVariant("tr", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
+    @Test fun enHeroWord() = heroVariant("en", GameKind.Word, "word", listOf("CRANE", "SLATE"))
+    @Test fun enHeroTopic() = heroVariant("en", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
+    @Test fun esHeroWord() = heroVariant("es", GameKind.Word, "word", listOf("MUNDO", "CAMPO"))
+    @Test fun esHeroTopic() = heroVariant("es", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
+    @Test fun frHeroWord() = heroVariant("fr", GameKind.Word, "word", listOf("AMOUR", "TERRE"))
+    @Test fun frHeroTopic() = heroVariant("fr", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
+    @Test fun deHeroWord() = heroVariant("de", GameKind.Word, "word", listOf("TISCH", "BLUME"))
+    @Test fun deHeroTopic() = heroVariant("de", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
+    @Test fun ptHeroWord() = heroVariant("pt", GameKind.Word, "word", listOf("TEMPO", "AMIGO"))
+    @Test fun ptHeroTopic() = heroVariant("pt", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
+    @Test fun itHeroWord() = heroVariant("it", GameKind.Word, "word", listOf("AMORE", "TERRA"))
+    @Test fun itHeroTopic() = heroVariant("it", GameKind.TopicGroups, "topic", after = { solveFirstTopicGroup() })
 
     private fun levelShot(language: String, level: String) {
         if (!enabled()) return

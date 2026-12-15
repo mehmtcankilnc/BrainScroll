@@ -5,7 +5,7 @@ Hazırlandı: 26 Kasım 2026. App Store Connect > Sürüm > "App Review Informat
 ## Notes (yapıştırılacak metin)
 
 ```
-BrainScroll is a feed of short puzzle games (37 games, for example sudoku, nonograms, memory, word and logic games) plus one daily puzzle that is the same for every player. The app is in English and Turkish.
+BrainScroll is a feed of short puzzle games (47 games, for example sudoku, nonograms, memory, word and logic games) plus one daily puzzle that is the same for every player. The app is available in English, Turkish, Spanish, French, German, Portuguese and Italian.
 
 NO ACCOUNT NEEDED
 Everything can be reviewed without signing in: the app starts as a guest and every game is unlocked. Signing in is optional (Sign in with Apple) and only backs up progress and joins the daily rankings and friends. There is no demo account.

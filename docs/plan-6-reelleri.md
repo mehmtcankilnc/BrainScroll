@@ -1,10 +1,10 @@
 # Plan 6 oyunlarının reel sahneleri: üretim planı
 
-Yazıldı: 5 Aralık 2026. Taslak, onay bekliyor (kod ya da video yazılmadı). Genel strateji, hook aileleri, ses ve yerleşim kuralları [oyun-reelleri-plan.md](oyun-reelleri-plan.md), adım adım üretim [reels-uretim-rehberi.md](reels-uretim-rehberi.md) içinde; burası yalnızca **9 yeni oyunun** işini ve sırasını söyler.
+Yazıldı: 5 Aralık 2026, 15 Aralık 2026'da Başkenti Bul eklenerek **10 oyuna** güncellendi (1.3'te uygulamada 47 akış oyunu + günün bulmacası = 48). Taslak, onay bekliyor (kod ya da video yazılmadı). Genel strateji, hook aileleri, ses ve yerleşim kuralları [oyun-reelleri-plan.md](oyun-reelleri-plan.md), adım adım üretim [reels-uretim-rehberi.md](reels-uretim-rehberi.md) içinde; burası yalnızca **10 yeni oyunun** işini ve sırasını söyler.
 
 ## 1. Kapsam
 
-`play.mjs` içindeki `HOOKED` listesinde bugün 41 sahne var (38 oyun planı + tanıtım ve iki "rage" varyantı). Plan 6'nın dokuz oyunu listede **yok**:
+`play.mjs` içindeki `HOOKED` listesinde bugün 41 sahne var (38 oyun planı + tanıtım ve iki "rage" varyantı). Plan 6'nın on oyunu listede **yok**:
 
 | # | Oyun | Kimlik | Sonuç türü | Görsel olarak ne var |
 |---|---|---|---|---|
@@ -17,13 +17,13 @@ Yazıldı: 5 Aralık 2026. Taslak, onay bekliyor (kod ya da video yazılmadı). 
 | 7 | Açı Tahmini | `anglesense` | puan | çizgiyle açı tahmini, gerçek açı açılır |
 | 8 | Doluluk | `fillratio` | puan | kaydırıcıyla yüzde tahmini (çubuk, bardak, pasta, 100 hücre) |
 | 9 | Kaç Tane? | `dotcount` | puan | kısa görünen noktaları sayma, sayı tuşları |
-| 10 | Başkenti Bul | `findcapital` | puan | tek başına şekil, dört başkent adı, doğru şık yeşile döner (2026-12-06 eklendi, hook sahnesi yazılmadı) |
+| 10 | Başkenti Bul | `findcapital` | puan | tek başına şekil, dört başkent adı, doğru şık yeşile döner (2026-12-06 eklendi; hook'ları 2026-12-15'te yazıldı, sahne yazılmadı) |
 
-İş büyüklüğü: 9 oyun x 3 hook = **27 video konusu**. Her konu 4 çıktı demek (EN uzun, EN kısa, TR uzun, TR kısa) = **108 render**, 18 kapak (EN ve TR), tracker'a 27 satır.
+İş büyüklüğü: 10 oyun x 3 hook = **30 video konusu**. Her konu 4 çıktı demek (EN uzun, EN kısa, TR uzun, TR kısa) = **120 render**, 20 kapak (EN ve TR), tracker'a 30 satır.
 
 ## 2. Önce karar: tahtalar nereden gelecek
 
-Eski sahneler çözücüyü ve üreticiyi JavaScript'e taşıyarak kuruldu. Bu dokuz oyunda taşımak pahalı ve hataya açık: kelime oyunları 7 dil için listelere, harita oyunları 320 KB'lık `world.txt` ve Lambert projeksiyonuna, açı ve doluluk puanları uygulamanın puan formülüne bağlı.
+Eski sahneler çözücüyü ve üreticiyi JavaScript'e taşıyarak kuruldu. Bu on oyunda taşımak pahalı ve hataya açık: kelime oyunları 7 dil için listelere, harita oyunları 320 KB'lık `world.txt` ve Lambert projeksiyonuna, açı ve doluluk puanları uygulamanın puan formülüne bağlı.
 
 **Öneri: tahtayı uygulamanın kendi kodundan dök.** `shared/src/jvmTest/.../ReelDumpTest.kt` (yalnızca `GENERATE_REEL_DATA=1` ile çalışır, `ThumbnailPngTest` gibi) seçilen tohumun tahtasını, çözümünü ve puanlarını `tools/reels/data/<oyun>_<en|tr>.json` yazar. JS sahnesi bu dosyayı **oynatır**. Sonuç:
 - Gerçeklik kuralı kendiliğinden sağlanır: tahta, çözüm, puan ve süre uygulamanın gerçek çıktısıdır (hook'taki sayılar da buradan okunur).
@@ -71,6 +71,7 @@ Aile harfleri: C meydan okuma, T tatmin, K kimlik, I imkânsız/wait, P pov, S s
 | Açı Tahmini | C: Guess the angle. No protractor. | K: How good is your eye? | I: Is it 60 degrees? Check. |
 | Doluluk | C: How full is it? Guess. | K: Trust your eye. | I: Off by only {n} percent. |
 | Kaç Tane? | C: Count the dots. 2 seconds. | K: How fast is your eye? | I: Wait, how many were there? |
+| Başkenti Bul | C: Name its capital. Shape only. | K: Think you know your capitals? | T: See the shape. Pick the capital. |
 
 Kural: hook 2 ve 3 hook 1'den farklı aileden; aynı oyunun üç hook'u aynı gün gitmez.
 
@@ -87,6 +88,7 @@ Sıra: önce **dökümü kolay ve görsel olarak güçlü** olanlar. Kullanıcı
 7. Açı Tahmini
 8. Doluluk
 9. Kaç Tane?
+10. Başkenti Bul (Hangi Ülke'nin altyapısı ve dökümü hazır olduktan sonra, ucuz bir varyant: yalnız şık metinleri başkent)
 
 **Önce altyapı (bir kez):** `ReelDumpTest` iskeleti ve JSON biçimi, `play.mjs` içinde dosyadan oynatan ortak yükleyici, `play.html` içinde yeni sahnelerin kayıt yeri (`sceneMap`, `HOOKED`). Bu adım tek oyunla (Nereye Çıkacak) birlikte kurulur ve sonra diğerleri yeniden kullanır.
 
@@ -101,11 +103,11 @@ Sıra: önce **dökümü kolay ve görsel olarak güçlü** olanlar. Kullanıcı
 
 ## 6. Yayın bağımlılığı (önemli)
 
-Bu dokuz oyun **mağazadaki 1.2'de yok**. iOS 1.2 bu oyunlar olmadan incelemeye gönderildi; Android 1.2 AAB'si ise çalışma klasöründen üretildiği için bu oyunları içeriyor. Reeller App Store sayfasına "Get" diye yönlendirdiği için bu videolar **oyunları içeren sürüm iki mağazada da yayınlanana kadar yayınlanmaz**. Üretim bundan bağımsız ilerleyebilir; takvim satırları "bekliyor" kalır.
+Bu on oyun **1.3 ile çıkıyor**, mağazadaki 1.2'de yok. 1.3 iOS ve Android'de aynı gün yayınlanacak. Reeller App Store sayfasına "Get" diye yönlendirdiği için bu videolar **1.3 iki mağazada da yayınlanana kadar yayınlanmaz**. Üretim bundan bağımsız ilerleyebilir; takvim satırları "bekliyor" kalır.
 
 ## 7. Açık kararlar (kullanıcıya)
 
-1. **Takvim:** yeni 27 video mevcut takvime araya mı serpiştirilsin (her turda eskilerle karışık), yoksa ayrı bir tur olarak sona mı eklensin? Önerim: sona ayrı tur (eski sıra bozulmaz), yayın günü yeni sürümün çıkışına göre.
+1. **Takvim:** yeni 30 video mevcut takvime araya mı serpiştirilsin (her turda eskilerle karışık), yoksa ayrı bir tur olarak sona mı eklensin? Önerim: sona ayrı tur (eski sıra bozulmaz), yayın günü yeni sürümün çıkışına göre.
 2. **Harita oyunları seviyesi:** Zor (küçük adalar) mı, Orta mı? Önerim: ikisini de `stills` ile çizip birlikte bakalım.
 3. **Dökümden gelen tohumlar:** her oyun için 2-3 aday tahta sunup seçimi sana mı bırakayım (önerim evet; "hangisi güzel" kararı görsel).
 4. **Başlangıç oyunu:** Nereye Çıkacak ile başlayalım mı (altyapı onunla kurulur)?

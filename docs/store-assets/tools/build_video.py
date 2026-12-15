@@ -33,29 +33,13 @@ for p in (OUT_ROUGH, OUT_PREVIEW, OUT_CARD):
 FPS, XF = 30, 0.3
 INK = (20, 17, 10, 255)
 
-# The six scenes: feed, feed editor, daily puzzle, hint, difficulty, ranks. Each is a list of (start, end, speed) of the recording.
-SCENE_TABLE = {
-    'en': [
-        [(0.0, 8.7, 2.5), (8.7, 10.2, 1.0), (10.2, 11.5, 1.0)],
-        [(0.3, 9.2, 2.0)],
-        [(0.0, 1.0, 1.0), (1.0, 15.0, 4.0), (15.0, 17.0, 1.0)],
-        [(0.7, 7.5, 1.25)],
-        [(0.8, 7.9, 2.0)],
-        [(0.0, 7.5, 1.8)],
-    ],
-    'tr': [
-        [(0.0, 7.0, 2.0), (7.0, 8.7, 1.0), (8.7, 9.7, 1.0)],
-        [(0.0, 6.5, 1.5)],
-        [(0.0, 1.0, 1.0), (1.0, 12.0, 3.5), (12.0, 14.0, 1.0)],
-        [(0.8, 7.0, 1.25)],
-        [(0.0, 4.9, 1.4)],
-        [(0.0, 6.5, 1.8)],
-    ],
-}
-CLIPS = ['01_feed', '02_games', '03_daily', '04_hint', '05_level', '06_ranks']
+# The six scenes: feed, feed editor, daily puzzle, hint, profile (level and badges; 1.3, it replaced the difficulty scene), ranks. Each is a list of (start, end, speed) of the recording.
+# The hand-cut tables of the 1.2 recordings (en, tr) are gone with those recordings: every language is cut by auto_scenes() now.
+SCENE_TABLE = {}
+CLIPS = ['01_feed', '02_games', '03_daily', '04_hint', '05_profile', '06_ranks']
 
 # What each scene lasts in the video (seconds): the lengths of the hand-cut English version.
-TARGET = [6.3, 4.4, 6.5, 5.4, 3.6, 4.2]
+TARGET = [6.3, 4.4, 6.5, 5.4, 4.0, 4.2]
 # The end of the feed scene and of the daily puzzle scene (the result card) stays at normal speed.
 TAIL = {0: 1.5, 2: 2.0}
 
@@ -82,24 +66,24 @@ def auto_scenes():
 SCENES = SCENE_TABLE.get(LANG) or auto_scenes()
 
 HEAD = {
-    'en': ['Less doomscroll,\nmore brainscroll.', '37 games.\nOne endless feed.', "Same puzzle.\nWho's fastest?", 'Stuck? Get a hint\nthat explains.',
-           'Easy, medium or\nbrain-melting?', 'Beat your friends.\nKeep your streak.'],
-    'tr': ['Daha az doomscroll,\ndaha çok brainscroll.', '37 oyun.\nTek bitmeyen akış.', 'Aynı bulmaca.\nEn hızlı kim?', 'Takıldın mı? İpucu\nnedenini de anlatır.',
-           'Kolay mı, orta mı,\nbeyin eriten mi?', 'Arkadaşlarını geç.\nSerini koru.'],
-    'es': ['Menos doomscroll,\nmás brainscroll.', '37 juegos.\nUn feed sin fin.', 'El mismo puzle.\n¿Quién es más rápido?', '¿Atascado? Una pista\nque explica el porqué.',
-           '¿Fácil, medio o\nque derrite el cerebro?', 'Gana a tus amigos.\nMantén tu racha.'],
-    'fr': ['Moins de doomscroll,\nplus de brainscroll.', '37 jeux.\nUn feed sans fin.', 'Même puzzle.\nQui est le plus rapide ?', 'Bloqué ? Un indice\nqui explique pourquoi.',
-           'Facile, moyen ou\ncerveau en fusion ?', 'Bats tes amis.\nGarde ta série.'],
-    'pt': ['Menos doomscroll,\nmais brainscroll.', '37 jogos.\nUm feed sem fim.', 'O mesmo desafio.\nQuem é mais rápido?', 'Travou? Uma dica\nque explica o porquê.',
-           'Fácil, médio ou\nderrete-cérebro?', 'Vença seus amigos.\nMantenha a sequência.'],
-    'de': ['Weniger Doomscroll,\nmehr Brainscroll.', '37 Spiele.\nEin endloser Feed.', 'Dasselbe Rätsel.\nWer ist am schnellsten?', 'Festgefahren? Ein Tipp,\nder erklärt, warum.',
-           'Leicht, mittel oder\nhirnschmelzend?', 'Schlag deine Freunde.\nHalte deine Serie.'],
-    'it': ['Meno doomscroll,\npiù brainscroll.', '37 giochi.\nUn feed senza fine.', 'Stesso puzzle.\nChi è il più veloce?', 'Bloccato? Un indizio\nche spiega il perché.',
-           'Facile, medio o\ncervello in tilt?', 'Batti i tuoi amici.\nMantieni la serie.'],
+    'en': ['Less doomscroll,\nmore brainscroll.', '47 games.\nOne endless feed.', "Same puzzle.\nWho's fastest?", 'Stuck? Get a hint\nthat explains.',
+           'Collect badges,\ndress your mascot.', 'Beat your friends.\nKeep your streak.'],
+    'tr': ['Daha az doomscroll,\ndaha çok brainscroll.', '47 oyun.\nTek bitmeyen akış.', 'Aynı bulmaca.\nEn hızlı kim?', 'Takıldın mı? İpucu\nnedenini de anlatır.',
+           'Rozet topla,\nmaskotunu giydir.', 'Arkadaşlarını geç.\nSerini koru.'],
+    'es': ['Menos doomscroll,\nmás brainscroll.', '47 juegos.\nUn feed sin fin.', 'El mismo puzle.\n¿Quién es más rápido?', '¿Atascado? Una pista\nque explica el porqué.',
+           'Reúne insignias,\nviste a tu mascota.', 'Gana a tus amigos.\nMantén tu racha.'],
+    'fr': ['Moins de doomscroll,\nplus de brainscroll.', '47 jeux.\nUn feed sans fin.', 'Même puzzle.\nQui est le plus rapide ?', 'Bloqué ? Un indice\nqui explique pourquoi.',
+           'Gagne des badges,\nhabille ta mascotte.', 'Bats tes amis.\nGarde ta série.'],
+    'pt': ['Menos doomscroll,\nmais brainscroll.', '47 jogos.\nUm feed sem fim.', 'O mesmo desafio.\nQuem é mais rápido?', 'Travou? Uma dica\nque explica o porquê.',
+           'Ganhe emblemas,\nvista seu mascote.', 'Vença seus amigos.\nMantenha a sequência.'],
+    'de': ['Weniger Doomscroll,\nmehr Brainscroll.', '47 Spiele.\nEin endloser Feed.', 'Dasselbe Rätsel.\nWer ist am schnellsten?', 'Festgefahren? Ein Tipp,\nder erklärt, warum.',
+           'Sammle Abzeichen,\nzieh dein Maskottchen an.', 'Schlag deine Freunde.\nHalte deine Serie.'],
+    'it': ['Meno doomscroll,\npiù brainscroll.', '47 giochi.\nUn feed senza fine.', 'Stesso puzzle.\nChi è il più veloce?', 'Bloccato? Un indizio\nche spiega il perché.',
+           'Colleziona distintivi,\nvesti la mascotte.', 'Batti i tuoi amici.\nMantieni la serie.'],
 }[LANG]
 COLORS = [
     ((255, 210, 63), (255, 159, 28)), ((132, 245, 200), (31, 191, 143)), ((185, 160, 255), (123, 77, 255)),
-    ((134, 216, 255), (46, 139, 255)), ((255, 154, 138), (255, 77, 109)), ((255, 163, 227), (230, 77, 181)),
+    ((134, 216, 255), (46, 139, 255)), ((255, 184, 77), (255, 90, 54)), ((255, 163, 227), (230, 77, 181)),
 ]
 POSE = ['wave', 'open', 'point', 'idea', 'flex', 'cheer']
 HEADS = ['head', 'headJoy', 'headSurprised', 'headIdea', 'headMedium', 'headJoy']
@@ -164,7 +148,7 @@ def build_rough():
             # the status bar of the recording (the red pill) is replaced: the row under it is stretched up, then a clean bar goes on top
             parts.append(
                 f'[c{si}_{j}]trim=start={a}:end={b},setpts=(PTS-STARTPTS)/{sp},fps={FPS},split=2[t{pi}a][t{pi}b];'
-                f'[t{pi}b]crop=828:2:0:96,scale=828:100:flags=neighbor[f{pi}];[t{pi}a][f{pi}]overlay=0:0[g{pi}];'
+                f'[t{pi}b]crop=828:2:0:80,scale=828:100:flags=neighbor[f{pi}];[t{pi}a][f{pi}]overlay=0:0[g{pi}];'
                 f'[g{pi}][sb{pi}]overlay=0:0:shortest=1,scale=886:1920:flags=lanczos,setsar=1,format=yuv420p[p{pi}]')
             labels.append(f'[p{pi}]')
             pi += 1

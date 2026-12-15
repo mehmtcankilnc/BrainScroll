@@ -1155,7 +1155,7 @@
     <string name="badge_sudokumaster_hidden">Zahlenflüsterer</string>
     <string name="badge_sudokumaster_desc">Löse %1$d Sudokus</string>
     <string name="badge_wordmaster_name">Wortmeister</string>
-    <string name="badge_wordmaster_hidden">Auf der Zunge</string>
+    <string name="badge_wordmaster_hidden">Liegt auf der Zunge</string>
     <string name="badge_wordmaster_desc">Löse %1$d Worträtsel</string>
     <string name="badge_traveler_name">Weltenbummler</string>
     <string name="badge_traveler_hidden">In der Ferne</string>
@@ -1812,7 +1812,7 @@
     <string name="reminder_denied">Benachrichtigungen sind für die App ausgeschaltet. Schalte sie in den Einstellungen des Telefons ein.</string>
     <string name="reminder_open_settings">Einstellungen öffnen</string>
     <string-array name="reminder_plain">
-        <item>🧠 Dein Gehirn ist heute noch nicht warm. Ein Rätsel?</item>
+        <item>🧠 Dein Gehirn ist heute noch nicht warmgelaufen. Ein Rätsel?</item>
         <item>Das heutige Rätsel ist bereit. Dauert nur eine Minute 😉</item>
         <item>Es ist so still hier… dein Gehirn wartet 🧩</item>
         <item>Ein Rätsel, ein Lächeln. Komm schon!</item>

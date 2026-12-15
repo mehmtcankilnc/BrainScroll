@@ -1183,7 +1183,7 @@
     <string name="tier_gold">Ouro</string>
     <string name="badge_maxed">Todos os níveis concluídos</string>
     <string name="badge_progress">%1$d / %2$d</string>
-    <string name="badge_wear">Vestir na mascote</string>
+    <string name="badge_wear">Vestir no mascote</string>
     <string name="badge_unwear">Tirar</string>
     <string name="editor_search_hint">Buscar por nome ou tema</string>
     <string name="editor_no_match">Nenhum jogo corresponde à sua busca</string>
@@ -1820,12 +1820,12 @@
     <string-array name="reminder_streak">
         <item>🔥 Sua sequência de {n} dias está em perigo! Um desafio basta.</item>
         <item>Sua sequência vai chorar… não deixe {n} dias se perderem 🥺</item>
-        <item>Você veio {n} dias seguidos. Hoje não pare 💪</item>
+        <item>Você está há {n} dias seguidos. Hoje não pare 💪</item>
         <item>Seu mascote está esperando. Mantenha a sequência de {n} dias!</item>
     </string-array>
     <string-array name="reminder_back">
         <item>Estamos com saudade! Seu cérebro está enferrujando 🥲</item>
-        <item>Ainda estamos aqui. Volta para um desafio?</item>
+        <item>Ainda estamos aqui. Vai voltar para um desafio?</item>
         <item>Seu mascote está esperando na porta 🧠</item>
     </string-array>
     <string name="qa_remove">😱 Vai apagar o BrainScroll?</string>
