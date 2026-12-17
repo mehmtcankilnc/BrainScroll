@@ -96,7 +96,7 @@ node preview-lasers.mjs 91                                           # tahtayı 
 - **Ses:** `S0` yalnızca oyunun kendi sesleri (dönüş tıkı, hedef çanı) + kazanma akoru. `S1` altına müzik yatağı ekler. Trend ses burada eklenmez, Instagram Edits ya da TikTok içinde kısık eklenir.
 - **Tahta:** Laser Mirrors için uygulamanın zor seviyesi (7x7, 7 yol aynası, 3 yem, 4 hedef) JS'e çevrilmiş üreticiyle bulundu (`lasers.mjs`, tohum 91). Render başlarken en kısa çözümün tek ve tam `par` dönüş olduğu doğrulanır.
 - **Chromium:** `npm install` yapıp tarayıcı indirmek istemezsen kurulu bir Chromium'u `CHROMIUM_PATH` ile göster (Windows'ta `chrome-headless-shell.exe` çalışır, tam `chrome.exe` sandbox hatası verebilir).
-- Kapanış kartı: "Download on the App Store" (yayın sonrası evre). Google Play yok.
+- Kapanış kartı (2026-12-17): iki pill, "Download on the App Store" ve "Get it on Google Play" (TR: "App Store'dan indir", "Google Play'den indir"). Tanıtım videosunda "Search BrainScroll on the App Store" + "and on Google Play". Gary hikâyesinde de aynı. Rendering: `CHROMIUM_PATH` ile `chrome-headless-shell`, toplu yeniden çizim `node rebuild-all.mjs` (play.html'den eski dosyaları yeniler).
 
 ### İnsan sesi (S2): ElevenLabs
 `node play.mjs lasers --hook=2 --cut=short --sound=S2` -> `out/lasers/h2-short-voice/...`. Konuşma: hook cümlesi, sonuç cümlesi ("Five turns, seven seconds. Beat my time.") ve kapanış cümlesi. Video sözleri bekler (hook uzarsa ilk dokunuş kayar).

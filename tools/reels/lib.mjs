@@ -157,3 +157,13 @@ export async function renderVideo({ out, pageFile, init, total, mp4, stills = nu
   await browser.close();
   console.log(`done in ${((Date.now() - t0) / 1000).toFixed(0)} s, ffmpeg exit ${code}: ${mp4}`);
 }
+
+/** Slows a voice line (a wav made by synthVoiceEleven) down to `tempo` (0.82 = 18% slower) without spending credits. Returns the new duration in seconds. */
+export function slowVoiceLine(wav, tempo) {
+  const tmp = wav.replace(/\.wav$/, '.slow.wav');
+  const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', wav, '-af', `atempo=${tempo}`, tmp]);
+  if (r.status !== 0) throw new Error('slowing the voice line failed');
+  fs.renameSync(tmp, wav);
+  const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], { encoding: 'utf8' });
+  return parseFloat(p.stdout);
+}

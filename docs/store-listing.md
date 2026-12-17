@@ -57,7 +57,7 @@ Kaydır, çöz, sıradakine geç. 47 kısa zeka oyunu, her gün yeni bir bulmaca
 ### Kısa açıklama (Google Play, 80): 77/80
 
 ```
-47 kısa zeka oyunu, günlük bulmaca ve sana göre şekillenen akış. Kaydır, çöz.
+Sana göre şekillenen sonsuz akışta kısa zeka oyunları. Kaydır, çöz, tekrarla.
 ```
 
 ### Yenilikler / Sürüm notu: 518/4000
@@ -181,10 +181,10 @@ sudoku,offline,search,minesweeper,trivia,quiz,nonogram,daily,mini,calm,relaxing,
 Swipe, solve, move on. 47 quick puzzle games, a new daily puzzle, a feed that adapts to you, hints that explain the why, and friends to race against. No ads.
 ```
 
-### Kısa açıklama (Google Play, 80): 68/80
+### Kısa açıklama (Google Play, 80): 79/80
 
 ```
-47 quick puzzle games, a daily puzzle and a feed that adapts to you.
+Quick puzzle games in an endless feed that adapts to you. Swipe, solve, repeat.
 ```
 
 ### Yenilikler / Sürüm notu: 524/4000
@@ -308,10 +308,10 @@ sudoku,rompecabezas,nonograma,offline,internet,sin,racha,relajante,mentales,cere
 Desliza, resuelve y pasa al siguiente. 47 juegos de ingenio, un puzzle diario, un flujo que se adapta a ti, pistas que explican el porqué y amigos con quienes competir.
 ```
 
-### Kısa açıklama (Google Play, 80): 69/80
+### Kısa açıklama (Google Play, 80): 77/80
 
 ```
-47 juegos de ingenio, un puzzle diario y un flujo que se adapta a ti.
+Juegos de ingenio en un flujo infinito que se adapta a ti. Desliza, resuelve.
 ```
 
 ### Yenilikler / Sürüm notu: 582/4000
@@ -435,10 +435,10 @@ sudoku,rompecabezas,mentales,internet,offline,sin,sopa,letras,nonograma,racha,re
 Desliza, resuelve y pasa al siguiente. 47 juegos de ingenio, un puzzle diario, un flujo que se adapta a ti, pistas que explican el porqué y amigos con quienes competir.
 ```
 
-### Kısa açıklama (Google Play, 80): 69/80
+### Kısa açıklama (Google Play, 80): 77/80
 
 ```
-47 juegos de ingenio, un puzzle diario y un flujo que se adapta a ti.
+Juegos de ingenio en un flujo infinito que se adapta a ti. Desliza, resuelve.
 ```
 
 ### Yenilikler / Sürüm notu: 582/4000
@@ -562,10 +562,10 @@ sudoku,casse-tete,reflexion,quiz,nonogramme,hors ligne,sans,wifi,quotidien,serie
 Défile, résous, passe au suivant. 47 jeux de réflexion, un nouveau puzzle par jour, un flux qui s'adapte à toi, des indices qui expliquent pourquoi et des amis à défier.
 ```
 
-### Kısa açıklama (Google Play, 80): 71/80
+### Kısa açıklama (Google Play, 80): 73/80
 
 ```
-47 jeux de réflexion, un puzzle par jour et un flux qui s'adapte à toi.
+Jeux de réflexion dans un flux infini qui s'adapte à toi. Glisse, résous.
 ```
 
 ### Yenilikler / Sürüm notu: 595/4000
@@ -689,10 +689,10 @@ sudoku,rätsel,nonogramm,gehirntraining,mathe,offline,ohne,internet,täglich,ser
 Wischen, lösen, weiter. 47 Denkspiele, jeden Tag ein neues Rätsel, ein Feed, der sich dir anpasst, Tipps, die das Warum erklären, und Freunde zum Messen. Keine Werbung.
 ```
 
-### Kısa açıklama (Google Play, 80): 72/80
+### Kısa açıklama (Google Play, 80): 78/80
 
 ```
-47 kurze Denkspiele, ein Tagesrätsel und ein Feed, der sich dir anpasst.
+Kurze Denkspiele im Endlos-Feed, der sich dir anpasst. Wischen, lösen, weiter.
 ```
 
 ### Yenilikler / Sürüm notu: 594/4000
@@ -816,10 +816,10 @@ sudoku,quebra-cabeca,puzzle,offline,internet,sem,raciocinio,diario,sequencia,rel
 Deslize, resolva, passe para o próximo. 47 jogos de raciocínio, um desafio por dia, um feed que se adapta a você, dicas que explicam o porquê e amigos para competir.
 ```
 
-### Kısa açıklama (Google Play, 80): 74/80
+### Kısa açıklama (Google Play, 80): 79/80
 
 ```
-47 jogos de raciocínio, um desafio por dia e um feed que se adapta a você.
+Jogos de raciocínio em um feed infinito que se adapta a você. Deslize, resolva.
 ```
 
 ### Yenilikler / Sürüm notu: 562/4000
@@ -943,10 +943,10 @@ sudoku,rompicapo,enigmi,nonogramma,offline,internet,senza,giornaliero,serie,rila
 Scorri, risolvi, passa al prossimo. 47 giochi di logica, un nuovo puzzle ogni giorno, un flusso che si adatta a te, indizi che spiegano il perché e amici da sfidare.
 ```
 
-### Kısa açıklama (Google Play, 80): 72/80
+### Kısa açıklama (Google Play, 80): 75/80
 
 ```
-47 giochi di logica, un puzzle al giorno e un flusso che si adatta a te.
+Giochi di logica in un flusso infinito che si adatta a te. Scorri, risolvi.
 ```
 
 ### Yenilikler / Sürüm notu: 598/4000

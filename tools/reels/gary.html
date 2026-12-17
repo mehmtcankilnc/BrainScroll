@@ -16,14 +16,15 @@
   #mascot { left: 350px; top: 470px; width: 380px; height: 380px; }
   #endName { left: 0; top: 900px; width: 1080px; text-align: center; font-weight: 700; font-size: 104px; letter-spacing: -2px; }
   #endTag { left: 0; top: 1030px; width: 1080px; text-align: center; font-weight: 400; font-size: 42px; color: #8C8C8C; }
-  #endPill { left: 50%; transform: translateX(-50%); top: 1180px; height: 90px; padding: 0 48px; border-radius: 999px; background: #232330; color: #7ED957; font-weight: 700; font-size: 40px; white-space: nowrap; display: flex; align-items: center; }
+  #endPill, #endPill2 { left: 50%; transform: translateX(-50%); top: 1180px; height: 90px; padding: 0 48px; border-radius: 999px; background: #232330; color: #7ED957; font-weight: 700; font-size: 40px; white-space: nowrap; display: flex; align-items: center; }
+  #endPill2 { top: 1290px; }
 </style></head>
 <body>
 <svg id="scene" class="abs" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
 <img id="game" class="abs">
 <svg id="pip" class="abs" viewBox="0 0 250 250"></svg>
 <div id="cap" class="abs"></div>
-<div id="end" class="abs"><div id="mascot" class="abs"></div><div id="endName" class="abs">BrainScroll</div><div id="endTag" class="abs"></div><div id="endPill" class="abs"></div></div>
+<div id="end" class="abs"><div id="mascot" class="abs"></div><div id="endName" class="abs">BrainScroll</div><div id="endTag" class="abs"></div><div id="endPill" class="abs"></div><div id="endPill2" class="abs"></div></div>
 <script>
 const INK = '#2B2B2B', SKIN = '#F2C9A0', HAIR = '#5A3A22', CARD = '#F2B632';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -200,6 +201,7 @@ window.initGary = function (timeline, mascotSvg) {
   document.getElementById('mascot').innerHTML = `<img src="${MASCOT_URI}" width="380" height="380">`;
   document.getElementById('endTag').textContent = TL.endTag;
   document.getElementById('endPill').textContent = TL.endPill;
+  document.getElementById('endPill2').textContent = TL.endPill2;
 };
 
 let lastFrame = '';

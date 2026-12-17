@@ -21,7 +21,7 @@ L['tr'] = dict(
     ad='Zeka Oyunları: Brain Scroll', altbaslik='Bulmaca, Kelime, Mantık, Sayı',
     anahtar='sudoku,oyunu,çevrimdışı,günlük,beyin,akıl,hafıza,matematik,mini,bilmece,renk,seri,sakin,puzzle,quiz',
     tanitim='Kaydır, çöz, sıradakine geç. 47 kısa zeka oyunu, her gün yeni bir bulmaca, sana göre şekillenen akış, nedenini de anlatan ipuçları ve arkadaşlarınla yarış. Reklam yok.',
-    kisa='47 kısa zeka oyunu, günlük bulmaca ve sana göre şekillenen akış. Kaydır, çöz.',
+    kisa='Sana göre şekillenen sonsuz akışta kısa zeka oyunları. Kaydır, çöz, tekrarla.',
     yenilikler="BrainScroll 1.3 geldi!\n\n• 10 yeni oyun: Harf Takası, Kelime Merdiveni, Açı Tahmini, Kaç Tane?, Doluluk, Kelime Avı, Nereye Çıkacak, Ülkeyi Bul, Hangi Ülke ve Başkenti Bul. Toplam 47 oyun.\n• Sana göre şekillenen akış: oynadığın oyunlara göre akış sana uyum sağlar. Açılışta günlük bulmaca şeridi seni karşılar.\n• Seviye, XP ve rozetler: çözdükçe seviye atla, rozetleri maskotuna giydir.\n• Günlük hatırlatıcı (isteğe bağlı): saati Ayarlar'dan seç.\n• Yenilenen profil sayfası.\n• Küçük iyileştirmeler ve hata düzeltmeleri.",
     aciklama='''BrainScroll, kısa ve akıllı bulmacalardan oluşan sonsuz bir akış. Parmağını kaydır, bir sonraki oyun gelsin: saniyeler içinde başlar, birkaç dakikada biter.
 
@@ -63,7 +63,7 @@ L['en'] = dict(
     ad='Puzzle Games: Brain Scroll', altbaslik='Word, Math, Logic & Memory',
     anahtar='sudoku,offline,search,minesweeper,trivia,quiz,nonogram,daily,mini,calm,relaxing,color,number,streak',
     tanitim='Swipe, solve, move on. 47 quick puzzle games, a new daily puzzle, a feed that adapts to you, hints that explain the why, and friends to race against. No ads.',
-    kisa='47 quick puzzle games, a daily puzzle and a feed that adapts to you.',
+    kisa='Quick puzzle games in an endless feed that adapts to you. Swipe, solve, repeat.',
     yenilikler='BrainScroll 1.3 is here!\n\n• 10 new games: Letter Swap, Word Ladder, Angle Sense, How Many?, How Full?, Word Hunt, Which Exit?, Find the Country, Which Country and Find the Capital. 47 games in total.\n• A feed that adapts to you: it learns from the games you play. A daily puzzle strip greets you when you open the app.\n• Levels, XP and badges: level up as you solve and dress your mascot in your badges.\n• Daily reminder (optional): pick the time in Settings.\n• A redesigned profile page.\n• Small improvements and bug fixes.',
     aciklama='''BrainScroll is an endless feed of short, smart puzzles. Swipe and the next game appears: it starts in seconds and is done in a few minutes.
 
@@ -105,7 +105,7 @@ L['es'] = dict(
     ad='Juegos de Puzzle: Brain Scroll', altbaslik='Palabras, Lógica, Memoria',
     anahtar='sudoku,rompecabezas,nonograma,offline,internet,sin,racha,relajante,mentales,cerebro,sopa,letras',
     tanitim='Desliza, resuelve y pasa al siguiente. 47 juegos de ingenio, un puzzle diario, un flujo que se adapta a ti, pistas que explican el porqué y amigos con quienes competir.',
-    kisa='47 juegos de ingenio, un puzzle diario y un flujo que se adapta a ti.',
+    kisa='Juegos de ingenio en un flujo infinito que se adapta a ti. Desliza, resuelve.',
     yenilikler='¡BrainScroll 1.3 ya está aquí!\n\n• 10 juegos nuevos: Cambio de letras, Escalera de Palabras, Sentido del ángulo, ¿Cuántos?, Llenado, Caza de palabras, ¿Por dónde sale?, Encuentra el País, ¿Qué País? y Encuentra la Capital. 47 juegos en total.\n• Un flujo que se adapta a ti: aprende de los juegos que juegas. Al abrir la app te recibe una franja con el puzzle del día.\n• Niveles, XP e insignias: sube de nivel al resolver y viste a tu mascota con tus insignias.\n• Recordatorio diario (opcional): elige la hora en Ajustes.\n• Perfil renovado.\n• Pequeñas mejoras y corrección de errores.',
     aciklama='''BrainScroll es un flujo infinito de puzzles cortos e ingeniosos. Desliza y aparece el siguiente juego: empieza en segundos y termina en pocos minutos.
 
@@ -147,7 +147,7 @@ L['es_mx'] = dict(
     ad='Juegos de Puzzle: Brain Scroll', altbaslik='Palabras, Lógica, Memoria',
     anahtar='sudoku,rompecabezas,mentales,internet,offline,sin,sopa,letras,nonograma,racha,relajante,cerebro',
     tanitim='Desliza, resuelve y pasa al siguiente. 47 juegos de ingenio, un puzzle diario, un flujo que se adapta a ti, pistas que explican el porqué y amigos con quienes competir.',
-    kisa='47 juegos de ingenio, un puzzle diario y un flujo que se adapta a ti.',
+    kisa='Juegos de ingenio en un flujo infinito que se adapta a ti. Desliza, resuelve.',
     yenilikler='¡BrainScroll 1.3 ya está aquí!\n\n• 10 juegos nuevos: Cambio de letras, Escalera de Palabras, Sentido del ángulo, ¿Cuántos?, Llenado, Caza de palabras, ¿Por dónde sale?, Encuentra el País, ¿Qué País? y Encuentra la Capital. 47 juegos en total.\n• Un flujo que se adapta a ti: aprende de los juegos que juegas. Al abrir la app te recibe una franja con el puzzle del día.\n• Niveles, XP e insignias: sube de nivel al resolver y viste a tu mascota con tus insignias.\n• Recordatorio diario (opcional): elige la hora en Ajustes.\n• Perfil renovado.\n• Pequeñas mejoras y corrección de errores.',
     aciklama=None,  # same as Spanish (Spain)
 )
@@ -157,7 +157,7 @@ L['fr'] = dict(
     ad='Jeux de Puzzle: Brain Scroll', altbaslik='Mots, Logique, Mémoire, Maths',
     anahtar='sudoku,casse-tete,reflexion,quiz,nonogramme,hors ligne,sans,wifi,quotidien,serie,detente,cerveau',
     tanitim="Défile, résous, passe au suivant. 47 jeux de réflexion, un nouveau puzzle par jour, un flux qui s'adapte à toi, des indices qui expliquent pourquoi et des amis à défier.",
-    kisa="47 jeux de réflexion, un puzzle par jour et un flux qui s'adapte à toi.",
+    kisa="Jeux de réflexion dans un flux infini qui s'adapte à toi. Glisse, résous.",
     yenilikler="BrainScroll 1.3 est là !\n\n• 10 nouveaux jeux : Échange de lettres, Échelle de Mots, Sens de l’angle, Combien ?, Remplissage, Chasse aux mots, Quelle sortie ?, Trouve le Pays, Quel Pays et Trouve la Capitale. 47 jeux au total.\n• Un flux qui s'adapte à toi : il apprend des jeux auxquels tu joues. Un bandeau avec le puzzle du jour t'accueille à l'ouverture.\n• Niveaux, XP et badges : monte de niveau en résolvant et habille ta mascotte avec tes badges.\n• Rappel quotidien (facultatif) : choisis l'heure dans les Réglages.\n• Page de profil repensée.\n• Petites améliorations et corrections de bugs.",
     aciklama='''BrainScroll est un flux infini de petits casse-tête malins. Il suffit de faire défiler : le jeu suivant démarre en quelques secondes et se termine en quelques minutes.
 
@@ -199,7 +199,7 @@ L['de'] = dict(
     ad='Puzzle Spiele: Brain Scroll', altbaslik='Wörter, Logik, Gedächtnis',
     anahtar='sudoku,rätsel,nonogramm,gehirntraining,mathe,offline,ohne,internet,täglich,serie,quiz,entspannung',
     tanitim='Wischen, lösen, weiter. 47 Denkspiele, jeden Tag ein neues Rätsel, ein Feed, der sich dir anpasst, Tipps, die das Warum erklären, und Freunde zum Messen. Keine Werbung.',
-    kisa='47 kurze Denkspiele, ein Tagesrätsel und ein Feed, der sich dir anpasst.',
+    kisa='Kurze Denkspiele im Endlos-Feed, der sich dir anpasst. Wischen, lösen, weiter.',
     yenilikler='BrainScroll 1.3 ist da!\n\n• 10 neue Spiele: Buchstabentausch, Wortleiter, Winkelgefühl, Wie viele?, Füllstand, Wortjagd, Welcher Ausgang?, Finde das Land, Welches Land und Finde die Hauptstadt. Insgesamt 47 Spiele.\n• Ein Feed, der sich dir anpasst: Er lernt aus den Spielen, die du spielst. Beim Öffnen begrüßt dich ein Streifen mit dem Tagesrätsel.\n• Level, XP und Abzeichen: Steige beim Lösen auf und zieh deinem Maskottchen deine Abzeichen an.\n• Tägliche Erinnerung (optional): Wähle die Uhrzeit in den Einstellungen.\n• Überarbeitete Profilseite.\n• Kleine Verbesserungen und Fehlerbehebungen.',
     aciklama='''BrainScroll ist ein endloser Feed aus kurzen, klugen Rätseln. Einfach wischen, und das nächste Spiel erscheint: Es startet in Sekunden und ist in wenigen Minuten gelöst.
 
@@ -241,7 +241,7 @@ L['pt'] = dict(
     ad='Jogos de Lógica: Brain Scroll', altbaslik='Palavras, Números, Memória',
     anahtar='sudoku,quebra-cabeca,puzzle,offline,internet,sem,raciocinio,diario,sequencia,relaxante,cerebro,quiz',
     tanitim='Deslize, resolva, passe para o próximo. 47 jogos de raciocínio, um desafio por dia, um feed que se adapta a você, dicas que explicam o porquê e amigos para competir.',
-    kisa='47 jogos de raciocínio, um desafio por dia e um feed que se adapta a você.',
+    kisa='Jogos de raciocínio em um feed infinito que se adapta a você. Deslize, resolva.',
     yenilikler='O BrainScroll 1.3 chegou!\n\n• 10 jogos novos: Troca de letras, Escada de Palavras, Senso de ângulo, Quantos?, Preenchimento, Caça às palavras, Qual saída?, Ache o País, Qual País e Ache a Capital. 47 jogos no total.\n• Um feed que se adapta a você: ele aprende com os jogos que você joga. Ao abrir o app, uma faixa com o desafio do dia recebe você.\n• Níveis, XP e selos: suba de nível ao resolver e vista seu mascote com seus selos.\n• Lembrete diário (opcional): escolha o horário em Ajustes.\n• Página de perfil renovada.\n• Pequenas melhorias e correções de erros.',
     aciklama='''BrainScroll é um feed infinito de quebra-cabeças curtos e inteligentes. Deslize e o próximo jogo aparece: começa em segundos e termina em poucos minutos.
 
@@ -283,7 +283,7 @@ L['it'] = dict(
     ad='Giochi di Puzzle: Brain Scroll', altbaslik='Parole, Logica, Memoria',
     anahtar='sudoku,rompicapo,enigmi,nonogramma,offline,internet,senza,giornaliero,serie,rilassante,cervello,quiz',
     tanitim='Scorri, risolvi, passa al prossimo. 47 giochi di logica, un nuovo puzzle ogni giorno, un flusso che si adatta a te, indizi che spiegano il perché e amici da sfidare.',
-    kisa='47 giochi di logica, un puzzle al giorno e un flusso che si adatta a te.',
+    kisa='Giochi di logica in un flusso infinito che si adatta a te. Scorri, risolvi.',
     yenilikler="BrainScroll 1.3 è arrivato!\n\n• 10 nuovi giochi: Scambio di lettere, Scala di Parole, Senso dell’angolo, Quanti?, Riempimento, Caccia alle parole, Da dove esce?, Trova il Paese, Quale Paese e Trova la Capitale. 47 giochi in totale.\n• Un flusso che si adatta a te: impara dai giochi a cui giochi. All'apertura trovi una striscia con il puzzle del giorno.\n• Livelli, XP e badge: sali di livello risolvendo e fai indossare i badge alla tua mascotte.\n• Promemoria giornaliero (facoltativo): scegli l'orario nelle Impostazioni.\n• Pagina del profilo rinnovata.\n• Piccoli miglioramenti e correzioni di bug.",
     aciklama='''BrainScroll è un flusso infinito di rompicapo brevi e intelligenti. Scorri e arriva il gioco successivo: parte in pochi secondi e finisce in pochi minuti.
 

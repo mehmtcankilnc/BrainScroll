@@ -41,7 +41,8 @@
   .center { left: 0; width: 1080px; text-align: center; }
   #endWord { top: 950px; font-weight: 700; font-size: 128px; letter-spacing: -2px; } #endWord b { color: var(--correct); font-weight: 700; }
   #endTag { top: 1110px; font-weight: 500; font-size: 42px; color: var(--text-secondary); }
-  #endPill { left: 50%; transform: translateX(-50%); top: 1230px; height: 84px; padding: 0 44px; border-radius: 999px; background: var(--bg-surface); color: var(--correct); font-weight: 700; font-size: 38px; white-space: nowrap; display: flex; align-items: center; justify-content: center; letter-spacing: 0.5px; }
+  #endPill, #endPill2 { left: 50%; transform: translateX(-50%); top: 1230px; height: 84px; padding: 0 44px; border-radius: 999px; background: var(--bg-surface); color: var(--correct); font-weight: 700; font-size: 38px; white-space: nowrap; display: flex; align-items: center; justify-content: center; letter-spacing: 0.5px; }
+  #endPill2 { top: 1330px; }
 </style>
 </head>
 <body>
@@ -55,6 +56,7 @@
   <div id="endWord" class="abs center">brain<b>scroll</b></div>
   <div id="endTag" class="abs center">Brain games of every kind. One feed.</div>
   <div id="endPill" class="abs">Download on the App Store</div>
+  <div id="endPill2" class="abs">Get it on Google Play</div>
 </div>
 <script src="shared.js"></script>
 <script src="tr-strings.js"></script>
@@ -2097,13 +2099,457 @@ function lightsScene(D) {
 }
 
 // =====================================================================================================================
+// 52. Letter Swap  (LetterSwapPage.kt): "Swaps n · fewest N" chip, a 5 x 5 board of 21 tiles (60 dp, 5 dp apart; the four corners and the middle are locked, with a padlock), a tap picks a tile (a ring and a veil),
+//     a second tap trades the two tiles. The board is a dump of the app's own puzzle and of a shortest solution (tools/reels/data/letterswap-*.json, made by ReelDumpTest, with the colours the app gives every state).
+// =====================================================================================================================
+function swapScene(D) {
+  const TS = 60, GP = 5, BX = (360 - (5 * TS + 4 * GP)) / 2, BY = 108, WORLD = '#E3A857', SL = 0.34;
+  const N = D.swaps.length, win = D.taps[N - 1].t2 + SL + 0.25, pos = (c) => [BX + (c % 5) * (TS + GP), BY + Math.floor(c / 5) * (TS + GP)];
+  const LOCKED = [0, 4, 12, 20, 24];
+  const lock = (S) => { const ink = 'rgba(30,60,15,.85)', w = S * 0.2, h = S * 0.15, l = S * 0.66, tp = S * 0.2;
+    return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" style="position:absolute;left:0;top:0"><rect x="${f1(S * 0.07)}" y="${f1(S * 0.07)}" width="${f1(S * 0.86)}" height="${f1(S * 0.86)}" rx="${f1(S * 0.12)}" fill="none" stroke="rgba(30,60,15,.45)" stroke-width="${f1(S * 0.035)}"/>`
+      + `<path d="M${f1(l + w * 0.17)} ${f1(tp)} a${f1(w * 0.33)} ${f1(h * 0.55)} 0 0 1 ${f1(w * 0.66)} 0" fill="none" stroke="${ink}" stroke-width="${f1(S * 0.03)}"/><rect x="${f1(l)}" y="${f1(tp)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(S * 0.03)}" fill="${ink}"/></svg>`; };
+  const tile = (x, y, ch, k, o = {}) => {
+    let fill = C.surface, col = C.text, bd = '0 solid transparent';
+    if (k === 'G') { fill = C.green; col = C.greenOn; } else if (k === 'Y') { fill = 'transparent'; col = C.yellow; bd = `2.5px solid ${C.yellow}`; } else { fill = '#2A2A2A'; col = '#6B6B6B'; }
+    const sel = o.sel ? `box-shadow:0 0 0 4px ${C.text};` : '';
+    const veil = o.sel ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;border-radius:8px;background:rgba(255,255,255,.22)"></div>` : '';
+    return box(x, y, TS, TS, `box-sizing:border-box;border-radius:8px;background:${fill};border:${bd};${sel}display:flex;align-items:center;justify-content:center;font:500 28px Nunito;color:${col};transform:scale(${f1((o.scale || 1) * 1000) / 1000});z-index:${o.z || 0}`, ch + veil + (o.lock ? lock(TS) : ''));
+  };
+  return {
+    win,
+    html(t) {
+      let done = 0; D.taps.forEach((k) => { if (k.t2 <= t) done++; });
+      const st = D.states[done], moving = done > 0 && t < D.taps[done - 1].t2 + SL ? D.taps[done - 1] : null, mp = moving ? standard(clamp01((t - moving.t2) / SL)) : 1;
+      const picked = D.taps.find((k) => k.t1 <= t && t < k.t2), selCell = picked ? picked.a : -1, solved = done === N && t >= D.taps[N - 1].t2 + SL;
+      let o = hud(tr('Letter Swap', 'Harf Takası'), streak(t, win, D.streakBefore));
+      o += chipsRow(chip(tr(`Swaps ${done} · fewest ${D.par}`, `Takas ${done} · en az ${D.par}`), done === N && t >= win - 0.25 ? C.green : C.dim));
+      for (let c = 0; c < 25; c++) {
+        if (st.colors[c] === '-') continue;
+        let [x, y] = pos(c), z = 0, scale = 1;
+        if (moving && (c === moving.a || c === moving.b)) { const [ox, oy] = pos(c === moving.a ? moving.b : moving.a); x = ox + (x - ox) * mp; y = oy + (y - oy) * mp; z = 3; scale = 1 + 0.12 * Math.sin(Math.PI * mp); }
+        o += tile(x, y, st.letters[c], st.colors[c], { sel: c === selCell, scale: c === selCell ? 1.1 : scale, z: c === selCell ? 3 : z, lock: LOCKED.includes(c) });
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('All six words are right!', 'Altı kelime de doğru!'), tr(`${N} swaps · fewest ${D.par} · ${D.timeText}`, `${N} takas · en az ${D.par} · ${D.timeText}`), C.green);
+      else {
+        o += txt(16, 458, 328, 44, tr('Tap two letters to swap them. Put every letter in its place', 'İki harfe dokunup yerlerini değiştir. Her harfi yerine koy'), '400 14px/19px Nunito', C.dim, 'white-space:normal;text-align:center');
+        o += roundBtn(116, 528, ICON.undo(C.text), { enabled: done > 0 }) + roundBtn(188, 528, ICON.restart(C.text), { enabled: done > 0 });
+      }
+      const rp = []; D.taps.forEach((k) => { rp.push({ t: k.t1, x: pos(k.a)[0] + TS / 2, y: pos(k.a)[1] + TS / 2 }, { t: k.t2, x: pos(k.b)[0] + TS / 2, y: pos(k.b)[1] + TS / 2 }); });
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 53. Word Ladder  (WordLadderPage.kt): "Steps n · fewest N" chip and the flag, the target (34 dp green tiles), the ladder (words left behind are 38 dp and dimmer, the word you stand on 56 dp, then the empty row the next word is typed in),
+//     undo / hint / restart under it and the keyboard of the word puzzle; a letter is green when the target has it in the same place. A step flips the new word in and shrinks the old one into the ladder.
+//     The ladder is a dump of the app's own puzzle with one of its shortest chains (tools/reels/data/wordladder-*.json, made by ReelDumpTest): this only types it.
+// =====================================================================================================================
+function ladderScene(D) {
+  const GP = 5, BIG = 56, SMALL = 38, TGT = 34, FLIP = 0.5, STAG = 0.1, SH = 0.3, Y0 = 168, KY = 480, KG = 4, par = D.par, path = D.path, target = D.target;
+  const N = D.steps.length, win = D.steps[N - 1].te + FLIP + 4 * STAG + 0.25;
+  // the keyboard: rows of the English layout, the width of a key as the app works it out (weights), Enter and delete at the right
+  const LAYOUT = LANG === 'tr' ? ['ERTYUIOPĞÜ', 'ASDFGHJKLŞİ', 'ZCVBNMÖÇ'] : ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], keys = {};
+  const WIDEST = Math.max(LAYOUT[0].length, LAYOUT[1].length + 1.4, LAYOUT[2].length + 1.4);   // as WordleKeyboard.kt: Turkish has 11 letters in its second row
+  LAYOUT.forEach((letters, ri) => {
+    const items = []; const free = WIDEST - letters.length - (ri === 1 ? 1.4 : 0);
+    if (ri === 0 && free > 0) items.push({ w: free / 2 });
+    letters.split('').forEach((ch) => items.push({ w: ri === 2 ? (WIDEST - 3.4) / letters.length : 1, ch }));
+    if (ri === 0 && free > 0) items.push({ w: free / 2 }); else if (ri === 1) items.push({ w: 1.4, ch: '←' }); else if (ri === 2) items.push({ w: 3.4, ch: 'ENTER' });
+    const unit = (328 - 8 - KG * (items.length - 1)) / WIDEST; let x = 16 + 4;
+    items.forEach((it) => { const w = it.w * unit; if (it.ch) keys[it.ch] = { x, y: KY + ri * (48 + KG), w }; x += w + KG; });
+  });
+  const FLAGSVG = LANG === 'tr' ? `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#E30A17"/><circle cx="25.8" cy="30" r="15.6" fill="#fff"/><circle cx="29.4" cy="30" r="12.6" fill="#E30A17"/><path d="${[...Array(10).keys()].map((i) => { const r = i % 2 ? 2.4 : 6, a = (-90 + i * 36) * Math.PI / 180; return (i ? 'L' : 'M') + f1(39.6 + r * Math.cos(a)) + ' ' + f1(30 + r * Math.sin(a)); }).join(' ')}Z" fill="#fff"/></svg>` : `<svg width="38" height="38" viewBox="0 0 60 60" style="border-radius:50%;display:block"><rect width="60" height="60" fill="#012169"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#fff" stroke-width="10"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#C8102E" stroke-width="4"/><path d="M30 0 V60 M0 30 H60" stroke="#fff" stroke-width="16"/><path d="M30 0 V60 M0 30 H60" stroke="#C8102E" stroke-width="9"/></svg>`;
+
+  const tile = (x, y, s, ch, st, sy = 1, pop = 1) => {
+    let fill = 'transparent', col = C.text, bd = `2px solid ${C.strong}`;
+    if (st === 'empty') { fill = 'rgba(31,31,31,.75)'; bd = '2px solid rgba(140,140,140,.4)'; }
+    else if (st === 'g') { fill = C.green; col = C.greenOn; bd = '0 solid transparent'; }
+    return box(x, y, s, s, `box-sizing:border-box;border-radius:${f1(s * 0.14)}px;background:${fill};border:${bd};display:flex;align-items:center;justify-content:center;font:500 ${f1(s * 0.39)}px Nunito;color:${col};transform:scale(${f1(pop * 1000) / 1000},${f1(sy * pop * 1000) / 1000})`, ch);
+  };
+  const rowX = (s) => (360 - (5 * s + 4 * GP)) / 2;
+  return {
+    win,
+    html(t) {
+      const done = D.steps.filter((s) => s.te <= t).length, solved = done === N && t >= win - 0.25;
+      let o = hud(tr('Word Ladder', 'Kelime Merdiveni'), streak(t, win, D.streakBefore));
+      o += chipsRow(chip(tr(`Steps ${done} · fewest ${par}`, `Adım ${done} · en az ${par}`), t >= win - 0.25 ? C.green : C.dim));
+      o += box(296, 48, 48, 48, 'display:flex;align-items:center;justify-content:center;', `<div style="border-radius:50%;box-shadow:0 0 0 2px rgba(140,140,140,.6)">${FLAGSVG}</div>`);
+      o += txt(0, 100, 360, 16, tr('Target', 'Hedef'), '400 12px Nunito', C.dim);
+      for (let c = 0; c < 5; c++) o += tile(rowX(TGT) + c * (TGT + GP), 118, TGT, target[c], 'g');
+      // the ladder: the words left behind, the word you stand on, the row of the next word
+      let y = Y0;
+      const shrinking = done > 0 ? clamp01((t - D.steps[done - 1].te) / SH) : 1;
+      for (let i = 0; i < done; i++) {
+        const last = i === done - 1, s = last ? lerp(BIG, SMALL, standard(shrinking)) : SMALL, op = last ? 1 - 0.22 * standard(shrinking) : 0.78;
+        let r = ''; for (let c = 0; c < 5; c++) r += tile(rowX(s) + c * (s + GP), y, s, path[i][c], path[i][c] === target[c] ? 'g' : 'filled');
+        o += `<div style="opacity:${f1(op * 100) / 100}">${r}</div>`; y += s + GP;
+      }
+      const te = done > 0 ? D.steps[done - 1].te : -9;
+      for (let c = 0; c < 5; c++) {
+        const p = clamp01((t - te - c * STAG) / FLIP), rot = p < 0.5 ? p * Math.PI : (p - 1) * Math.PI, st = path[done][c] === target[c] ? 'g' : 'filled';
+        o += tile(rowX(BIG) + c * (BIG + GP), y, BIG, path[done][c], p < 0.5 && done > 0 ? 'filled' : st, done > 0 ? Math.max(0.02, Math.abs(Math.cos(rot))) : 1);
+      }
+      y += BIG + GP;
+      const next = D.steps[done];
+      if (!solved && !(done === N)) {
+        for (let c = 0; c < 5; c++) {
+          const ch = next && t >= next.tl[c] ? next.word[c] : '';
+          o += tile(rowX(BIG) + c * (BIG + GP), y, BIG, ch, ch ? 'filled' : 'empty', 1, ch ? lerp(0.8, 1, overshoot(clamp01((t - next.tl[c]) / 0.25))) : 1);
+        }
+      }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('You reached the target!', 'Hedefe ulaştın!'), tr(`${N} steps · fewest ${par} · ${D.timeText}`, `${N} adım · en az ${par} · ${D.timeText}`), C.green);
+      else {
+        o += roundBtn(16, 420, ICON.undo(C.text), { enabled: done > 0 }) + roundBtn(288, 420, ICON.restart(C.text), { enabled: done > 0 });
+        o += txt(80, 424, 200, 48, tr('Type a word that is one letter different from the last one, then press Enter', 'Son kelimeden tam bir harf farklı bir kelime yaz, sonra Gir’e bas'), '400 12px/16px Nunito', C.dim, 'white-space:normal;text-align:center');
+        for (const ch of Object.keys(keys)) {
+          const k = keys[ch]; let fill = C.surface, col = C.text, bd = C.surface, font = '500 16px Nunito';
+          if (ch === '←') { fill = C.red; bd = C.red; } else if (ch === 'ENTER') { fill = C.green; bd = C.green; col = C.greenOn; font = '400 12px Nunito'; }
+          o += box(k.x, k.y, k.w, 48, `box-sizing:border-box;border-radius:12px;background:${fill};border:2px solid ${bd};display:flex;align-items:center;justify-content:center;font:${font};color:${col}`, ch === '←' ? '←' : ch === 'ENTER' ? tr('ENTER', 'GİR') : ch);
+        }
+      }
+      const rp = []; D.steps.forEach((s) => { s.word.split('').forEach((ch, i) => { const k = keys[ch]; if (k) rp.push({ t: s.tl[i], x: k.x + k.w / 2, y: k.y + 24 }); }); const e = keys.ENTER; rp.push({ t: s.te, x: e.x + e.w / 2, y: e.y + 24 }); });
+      return o + ripples(t, rp);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 54. Word Hunt  (WordHuntPage.kt): "n / N words" chip, the topic, the words as slots (underscores, spaced letters and green once found; two columns from four words), a grid of 56 dp tiles 4 dp apart, a finger drags over
+//     touching letters (ring and veil in the game colour on the path, a bigger tile), the letters of the path under the grid; lifted on a hidden word it turns green. The grid and the path every word lies on are a dump of the app's own puzzle
+//     (tools/reels/data/wordhunt-*.json, made by ReelDumpTest): this only draws them.
+// =====================================================================================================================
+function huntScene(D) {
+  const WORLD = '#D9728F', CS = 56, GP = 4, R = D.rows, K = D.cols, GW = K * CS + (K - 1) * GP, GX = (360 - GW) / 2, GY = 188, N = D.words.length, win = D.words[N - 1].te + 0.45;
+  const pos = (c) => [GX + (c % K) * (CS + GP), GY + Math.floor(c / K) * (CS + GP)];
+  const colsOf = N > 3 ? [[...Array(Math.ceil(N / 2)).keys()], [...Array(N).keys()].slice(Math.ceil(N / 2))] : [[...Array(N).keys()]];
+  return {
+    win,
+    html(t) {
+      const found = D.words.filter((w) => w.te <= t), foundCells = new Set(), fAt = {};
+      found.forEach((w) => w.path.forEach((c) => { foundCells.add(c); fAt[c] = w.te; }));
+      const cur = D.words.find((w) => w.ts <= t && t < w.te), shown = cur ? cur.path.filter((_, i) => cur.tc[i] <= t) : [], solved = found.length === N;
+      let o = hud(tr('Word Hunt', 'Kelime Avı'), streak(t, win, D.streakBefore));
+      o += chipsRow(chip(tr(`${found.length} / ${N} words`, `${found.length} / ${N} kelime`), solved && t >= win - 0.2 ? C.green : C.dim));
+      o += txt(0, 98, 360, 30, D.title, '700 22px Nunito', C.text);
+      // the slots
+      colsOf.forEach((col, ci) => {
+        const x = colsOf.length === 1 ? 0 : ci === 0 ? 49 : 181;
+        col.forEach((w, li) => { const word = D.words[w].word, isF = found.includes(D.words[w]); o += txt(x, 134 + li * 21, colsOf.length === 1 ? 360 : 130, 19, isF ? word.split('').join(' ') : word.split('').map(() => '_').join(' '), '400 15px/19px Nunito', isF ? C.green : C.dim); });
+      });
+      for (let c = 0; c < R * K; c++) {
+        const [x, y] = pos(c), isF = foundCells.has(c), onP = shown.includes(c), pop = isF ? 1 + 0.12 * Math.sin(Math.PI * clamp01((t - fAt[c]) / 0.3)) : 1;
+        const fill = isF ? C.green : 'rgba(31,31,31,.75)', col = isF ? C.greenOn : C.text, bd = isF ? '0 solid transparent' : '2px solid rgba(140,140,140,.4)';
+        const ring = onP ? `box-shadow:inset 0 0 0 3.5px ${WORLD};` : '';
+        o += box(x, y, CS, CS, `box-sizing:border-box;border-radius:8px;background:${fill};border:${bd};${ring}display:flex;align-items:center;justify-content:center;font:500 ${f1(CS * 0.52)}px Nunito;color:${col};transform:scale(${f1((onP ? 1.08 : pop) * 1000) / 1000});z-index:${onP ? 2 : 0}`, D.letters[c] + (onP ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;border-radius:8px;background:${WORLD};opacity:.3"></div>` : ''));
+      }
+      if (shown.length) { const [fx, fy] = pos(shown[shown.length - 1]); o += box(fx + CS / 2 - 15, fy + CS / 2 - 15, 30, 30, 'border-radius:50%;background:rgba(255,255,255,.4);border:2px solid rgba(255,255,255,.7);z-index:5'); }
+      if (t >= win) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Every word is found!', 'Bütün kelimeler bulundu!'), tr(`All ${N} words found in ${D.timeText}`, `${N} kelimenin hepsi ${D.timeText} içinde bulundu`), C.green);
+      else {
+        const spelled = shown.map((c) => D.letters[c]).join('');
+        o += spelled ? txt(16, 498, 328, 28, spelled, '700 22px Nunito', C.text) : txt(16, 500, 328, 24, tr('Drag across touching letters', 'Harflerin üzerinden sürükle'), '400 15px/20px Nunito', C.dim);
+        o += roundBtn(152, 540, ICON.restart(C.text), { enabled: found.length > 0 });
+      }
+      return o;
+    },
+  };
+}
+
+// =====================================================================================================================
+// 55. Angle Sense  (AngleSensePage.kt): "Angle k of 5 · n points" chip, the Target panel (the angle for 2 s, then a "?"), the Yours panel (an empty corner, the arm is turned with a finger), a message, "- OK +" and restart; after OK the message says
+//     how far off the guess was, the real angle shows as a dashed green line in the player's corner and "Next angle" brings the next one. The five angles are a dump of the app's own run (tools/reels/data/anglesense.json, ReelDumpTest);
+//     the guesses are the reel's (a hand turned an arm that far off), the points the app's formula.
+// =====================================================================================================================
+function angleScene(D) {
+  const WORLD = '#E6E36A', n = D.rounds.length, N = D.total || n, part = !!D.partial, win = D.win, PX = 16, PW = 328, PH = 176, PYT = 104, PYY = 288, OKW = tr(86, 120);
+  const pts = (i) => Math.round(100 * Math.max(0, 1 - D.rounds[i].err / D.forgive));
+  const pie = (cx, cy, r, a0, sw, fill) => { const p = (a) => `${f1(cx + r * Math.cos(a * Math.PI / 180))},${f1(cy + r * Math.sin(a * Math.PI / 180))}`; return `<path d="M${cx},${cy} L${p(a0)} A${r},${r} 0 ${sw > 180 ? 1 : 0} 1 ${p(a0 + sw)} Z" fill="${fill}"/>`; };
+  function angleSvg(py, turn, deg, mirrored, arm, fillCol, mark, handle, finger) {
+    const cx = PX + PW / 2, cy = py + 100, R = 63, st = R * 0.05, side = mirrored ? -1 : 1, end = (d) => [cx + R * Math.cos(d * Math.PI / 180), cy + R * Math.sin(d * Math.PI / 180)];
+    let s = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0">`;
+    if (deg > 0.2) s += pie(cx, cy, R * 0.55, mirrored ? turn - deg : turn, deg, fillCol);
+    if (mark != null) { const e = end(turn + side * mark); s += `<line x1="${cx}" y1="${cy}" x2="${f1(e[0])}" y2="${f1(e[1])}" stroke="${C.green}" stroke-width="${f1(st)}" stroke-linecap="round" stroke-dasharray="${f1(st * 3)} ${f1(st * 2)}"/>`; }
+    const fe = end(turn), ae = end(turn + side * deg);
+    s += `<line x1="${cx}" y1="${cy}" x2="${f1(fe[0])}" y2="${f1(fe[1])}" stroke="${C.dim}" stroke-width="${f1(st)}" stroke-linecap="round"/>`;
+    s += `<line x1="${cx}" y1="${cy}" x2="${f1(ae[0])}" y2="${f1(ae[1])}" stroke="${arm}" stroke-width="${f1(st * 1.4)}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${f1(st * 1.6)}" fill="${arm}"/>`;
+    if (handle) s += `<circle cx="${f1(ae[0])}" cy="${f1(ae[1])}" r="${f1(st * 4)}" fill="${arm}" fill-opacity=".35"/><circle cx="${f1(ae[0])}" cy="${f1(ae[1])}" r="${f1(st * 2.2)}" fill="${arm}"/>`;
+    if (finger) s += `<circle cx="${f1(ae[0])}" cy="${f1(ae[1])}" r="15" fill="rgba(255,255,255,.4)" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
+    return s + '</svg>';
+  }
+  const panel = (py, title, value, accent) => box(PX, py, PW, PH, `background:${C.surface};border-radius:16px`, '') + box(PX + 12, py + 8, 200, 24, `font:700 18px/24px Nunito;color:${accent};white-space:nowrap`, title) + (value ? box(PX + PW - 112, py + 8, 100, 24, `font:700 18px/24px Nunito;color:${accent};text-align:right`, value) : '');
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.rounds[k + 1].tShow) k++;
+      const r = D.rounds[k], ready = t < D.rounds[0].tShow, reveal = t >= r.tOk, over = t >= win && !part, showing = !ready && t >= r.tShow && t < r.tShow + D.showLen;
+      const done = D.rounds.reduce((s, q, i) => s + (t >= q.tOk ? pts(i) : 0), 0), doneN = D.rounds.filter((q) => t >= q.tOk).length;
+      // the arm: from the fixed ray out to the guess in one hand movement, a little past it first
+      let g = 0, moving = false; if (t >= r.tArm0) { const p = clamp01((t - r.tArm0) / (r.tArm1 - r.tArm0)); moving = p < 1 && !reveal; const o = r.guess + (r.guess >= 60 ? 9 : 6) * (r.err ? 1 : 1); g = p < 0.72 ? lerp(0, o, standard(p / 0.72)) : lerp(o, r.guess, standard((p - 0.72) / 0.28)); }
+      const moved = t >= r.tArm0 + 0.1, targetVisible = reveal || showing;
+      let o = hud(tr('Angle Sense', 'Açı Tahmini'), streak(t, part ? null : win, D.streakBefore));
+      const rnd = Math.min(doneN + (reveal ? 0 : 1), N);
+      o += chipsRow(chip(tr(`Angle ${Math.max(rnd, 1)} of ${N} · ${done} points`, `Açı ${Math.max(rnd, 1)} / ${N} · ${done} puan`), over ? C.green : C.dim));
+      // the target
+      o += panel(PYT, tr('Target', 'Hedef'), targetVisible ? r.degrees + '°' : '', WORLD);
+      if (targetVisible) o += angleSvg(PYT, r.targetTurn, r.degrees, r.mirrored, C.text, 'rgba(230,227,106,.28)', null, false, false);
+      else if (ready) o += box(PX, PYT + 32, PW, 136, '', '') + box(180 - 56, PYT + 88, 112, 48, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#1B1B10`, tr('Start', 'Başla'));
+      else o += txt(PX, PYT + 64, PW, 80, '?', '700 52px Nunito', C.dim);
+      // the player's corner
+      o += panel(PYY, tr('Yours', 'Senin açın'), reveal ? r.guess + '°' : '', C.text);
+      o += angleSvg(PYY, r.answerTurn, reveal ? r.guess : g, r.mirrored, WORLD, 'rgba(230,227,106,.28)', reveal ? r.degrees : null, !ready && (!reveal || true), moving);
+      // under the panels
+      if (over) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Run complete!', 'Seri tamam!'), tr(`${done} points out of ${N * 100}`, `${N * 100} üzerinden ${done} puan`), C.green);
+      else {
+        const sc = pts(k), col = sc >= 70 ? C.green : sc >= 30 ? C.text : C.red;
+        const msg = reveal ? (r.err === 0 ? tr('Exactly right! 100 points', 'Tam isabet! 100 puan') : tr(`${r.err}° off · ${sc} points`, `${r.err}° fark · ${sc} puan`)) : ready ? tr('Press start, then remember the angle', 'Başla düğmesine bas, sonra açıyı aklında tut') : showing ? tr('Look at the angle', 'Açıya iyi bak') : tr('Turn the arm to the same angle, then press OK', 'Kolu aynı açıya çevir, sonra Tamam düğmesine bas');
+        o += txt(28, 490, 304, 44, msg, '400 16px/22px Nunito', reveal ? col : C.dim, 'display:flex;align-items:center;justify-content:center');
+        if (reveal) {
+          if (k < n - 1 || part) o += box(180 - 78, 548, 156, 52, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#1B1B10`, tr('Next angle', 'Sonraki açı'));
+        } else {
+          const x0 = 180 - (48 + 12 + OKW + 12 + 48 + 12 + 56) / 2, en = !ready && !showing && moved;
+          const step = (x, s) => box(x, 548, 48, 52, `background:${C.raised};border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 24px Nunito;color:${C.text};opacity:${ready || showing ? 0.5 : 1}`, s);
+          o += step(x0, '−') + box(x0 + 60, 548, OKW, 52, `background:${en ? WORLD : C.raised};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:${en ? '#1B1B10' : C.dim}`, tr('OK', 'Tamam')) + step(x0 + 60 + OKW + 12, '+') + roundBtn(x0 + 60 + OKW + 12 + 60, 546, ICON.restart(C.text), { enabled: doneN > 0 });
+        }
+      }
+      const taps = [{ t: D.rounds[0].tShow, x: 180, y: PYT + 112 }]; D.rounds.forEach((q, i) => { taps.push({ t: q.tOk, x: 180, y: 574 }); if (i < n - 1) taps.push({ t: D.rounds[i + 1].tShow, x: 180, y: 574 }); });
+      return o + ripples(t, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 56. How Full? (FillRatioPage.kt): "Picture k of 5 · n points" chip, one picture that is part full (bar, glass or pie, always on screen: nothing is hidden, no start), a slider with the guess in big numbers beside it, a message, "- OK +" and
+//     restart; after OK the message says how far off the guess was and the real percent shows as a green line on the slider; "Next picture" brings the next. The five pictures are a dump of the app's own run (tools/reels/data/fillratio.json,
+//     ReelDumpTest); the guesses are the reel's (a thumb moved the slider that far off), the points the app's formula.
+// =====================================================================================================================
+function fillScene(D) {
+  const WORLD = '#4FC3C9', n = D.rounds.length, N = D.total || n, part = !!D.partial, win = D.win, PX = 16, PW = 328, PY = 104, PH = 290, SY = 402, SW = 264, OKW = tr(86, 120);
+  const pts = (i) => Math.round(100 * Math.max(0, 1 - D.rounds[i].err / D.forgive));
+  const EMP = 'rgba(140,140,140,.22)', LINE = '#8C8C8C';
+  function picture(kind, pct) {
+    const iw = PW - 24, ih = PH - 24, f = pct / 100, cx = PX + PW / 2, cy = PY + PH / 2, sw = Math.min(iw, ih) * 0.012;
+    let s = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0"><defs><clipPath id="fc"><rect x="0" y="0" width="0" height="0"/></clipPath></defs>`;
+    if (kind === 'bar') { const w = iw * 0.96, hh = Math.min(ih * 0.5, w * 0.32), x = cx - w / 2, y = cy - hh / 2, r = hh * 0.18; s += `<clipPath id="cb"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(r)}"/></clipPath><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(r)}" fill="${EMP}"/><rect clip-path="url(#cb)" x="${f1(x)}" y="${f1(y)}" width="${f1(w * f)}" height="${f1(hh)}" fill="${WORLD}"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(r)}" fill="none" stroke="${LINE}" stroke-width="${f1(sw)}"/>`; }
+    else if (kind === 'glass') { const hh = ih * 0.96, w = Math.min(iw * 0.9, hh * 0.5), x = cx - w / 2, y = cy - hh / 2, r = w * 0.12; s += `<clipPath id="cg"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(r)}"/></clipPath><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(r)}" fill="${EMP}"/><rect clip-path="url(#cg)" x="${f1(x)}" y="${f1(y + hh * (1 - f))}" width="${f1(w)}" height="${f1(hh * f)}" fill="${WORLD}"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(r)}" fill="none" stroke="${LINE}" stroke-width="${f1(sw)}"/>`; }
+    else { const R = Math.min(iw, ih) * 0.96 / 2, a = (-90 + 360 * f) * Math.PI / 180; s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="${EMP}"/>` + (f > 0 ? `<path d="M${f1(cx)},${f1(cy)} L${f1(cx)},${f1(cy - R)} A${f1(R)},${f1(R)} 0 ${f > 0.5 ? 1 : 0} 1 ${f1(cx + R * Math.cos(a))},${f1(cy + R * Math.sin(a))} Z" fill="${WORLD}"/>` : '') + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="none" stroke="${LINE}" stroke-width="${f1(sw)}"/>`; }
+    return s + '</svg>';
+  }
+  function slider(g, real, finger) {
+    const pad = 18, w = SW - 2 * pad, y = SY + 28, x = (p) => PX + pad + w * p / 100;
+    let s = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0"><line x1="${PX + pad}" y1="${y}" x2="${PX + pad + w}" y2="${y}" stroke="rgba(140,140,140,.3)" stroke-width="8" stroke-linecap="round"/><line x1="${PX + pad}" y1="${y}" x2="${f1(x(g))}" y2="${y}" stroke="${WORLD}" stroke-width="8" stroke-linecap="round"/>`;
+    [0, 25, 50, 75, 100].forEach((m) => { s += `<line x1="${f1(x(m))}" y1="${y + 12}" x2="${f1(x(m))}" y2="${y + 20}" stroke="${LINE}" stroke-width="2"/>`; });
+    if (real != null) s += `<line x1="${f1(x(real))}" y1="${y - 22}" x2="${f1(x(real))}" y2="${y + 22}" stroke="${C.green}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<circle cx="${f1(x(g))}" cy="${y}" r="17" fill="${WORLD}" fill-opacity=".35"/><circle cx="${f1(x(g))}" cy="${y}" r="11" fill="${WORLD}"/>`;
+    if (finger) s += `<circle cx="${f1(x(g))}" cy="${y}" r="15" fill="rgba(255,255,255,.4)" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
+    return s + '</svg>';
+  }
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.rounds[k + 1].tStart) k++;
+      const r = D.rounds[k], reveal = t >= r.tOk, over = t >= win && !part;
+      const done = D.rounds.reduce((s, q, i) => s + (t >= q.tOk ? pts(i) : 0), 0), doneN = D.rounds.filter((q) => t >= q.tOk).length;
+      let g = 0, moving = false; if (t >= r.tArm0) { const p = clamp01((t - r.tArm0) / (r.tArm1 - r.tArm0)); moving = p < 1 && !reveal; const o = Math.min(100, r.guess + (r.guess < 50 ? 9 : -9)); g = p < 0.72 ? lerp(0, o, standard(p / 0.72)) : lerp(o, r.guess, standard((p - 0.72) / 0.28)); }
+      const shown = reveal ? r.guess : Math.round(g), moved = t >= r.tArm0 + 0.1;
+      let o = hud(tr('How Full?', 'Doluluk'), streak(t, part ? null : win, D.streakBefore));
+      const rnd = Math.min(doneN + (reveal ? 0 : 1), N);
+      o += chipsRow(chip(tr(`Picture ${Math.max(rnd, 1)} of ${N} · ${done} points`, `Resim ${Math.max(rnd, 1)} / ${N} · ${done} puan`), over ? C.green : C.dim));
+      o += box(PX, PY, PW, PH, `background:${C.surface};border-radius:16px`, '') + picture(r.kind, r.percent);
+      o += slider(shown, reveal ? r.percent : null, moving);
+      o += box(PX + SW, SY + 8, PW - SW, 40, `font:700 20px/40px Nunito;color:${moved || reveal ? WORLD : C.dim};text-align:right`, shown + '%');
+      if (over) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Run complete!', 'Seri tamam!'), tr(`${done} points out of ${N * 100}`, `${N * 100} üzerinden ${done} puan`), C.green);
+      else {
+        const sc = pts(k), col = sc >= 70 ? C.green : sc >= 30 ? C.text : C.red;
+        const msg = reveal ? (r.err === 0 ? tr('Exactly right! 100 points', 'Tam isabet! 100 puan') : tr(`Off by ${r.err}% · ${sc} points`, `${r.err}% fark · ${sc} puan`)) : tr('How full is it? Set the slider, then press OK', 'Ne kadarı dolu? Kaydırıcıyı ayarla, sonra Tamam düğmesine bas');
+        o += txt(28, 484, 304, 44, msg, '400 16px/22px Nunito', reveal ? col : C.dim, 'display:flex;align-items:center;justify-content:center');
+        if (reveal) { if (k < n - 1 || part) o += box(180 - 78, 548, 156, 52, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#10242A`, tr('Next picture', 'Sonraki resim')); }
+        else {
+          const x0 = 180 - (48 + 12 + OKW + 12 + 48 + 12 + 56) / 2, en = moved;
+          const step = (x, s) => box(x, 548, 48, 52, `background:${C.raised};border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 24px Nunito;color:${C.text}`, s);
+          o += step(x0, '−') + box(x0 + 60, 548, OKW, 52, `background:${en ? WORLD : C.raised};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:${en ? '#10242A' : C.dim}`, tr('OK', 'Tamam')) + step(x0 + 60 + OKW + 12, '+') + roundBtn(x0 + 60 + OKW + 12 + 60, 546, ICON.restart(C.text), { enabled: doneN > 0 });
+        }
+      }
+      const taps = []; D.rounds.forEach((q, i) => { taps.push({ t: q.tOk, x: 180, y: 574 }); if (i < n - 1) taps.push({ t: D.rounds[i + 1].tStart, x: 180, y: 574 }); });
+      return o + ripples(t, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
+// 57. How Many?  (DotCountPage.kt): "Picture k of 5 · n points" chip, a square panel (Start, the dots for 1.5 s, then a "?"), under it the number being typed and a pad of 5 + 5 digit keys with delete, OK and restart; after OK the message
+//     and three big numbers (the guess, the real number, the points) and "Next picture". The five pictures are a dump of the app's own run (tools/reels/data/dotcount.json, ReelDumpTest); the guesses are the reel's (typed
+//     on the pad), the points the app's formula (100 * max(0, 1 - relative error / 40 percent)).
+// =====================================================================================================================
+function dotScene(D) {
+  const WORLD = '#E88A6A', n = D.rounds.length, N = D.total || n, part = !!D.partial, win = D.win, PX = 16, PW = 328, PY = 104, PH = 282, KW = (328 - 16) / 5, KH = 44;
+  const pts = (i) => { const q = D.rounds[i]; return Math.round(100 * Math.max(0, 1 - Math.abs(q.guess - q.count) * 100 / q.count / D.forgive)); };
+  const keyXY = (d) => { const i = d === 0 ? 9 : d - 1, row = Math.floor(i / 5), col = i % 5; return [PX + col * (KW + 4), 486 + row * 48]; };
+  const OKX = 100, OKW = 160;
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.rounds[k + 1].tStart) k++;
+      const r = D.rounds[k], ready = t < D.rounds[0].tStart, reveal = t >= r.tOk, over = t >= win && !part, showing = !ready && t >= r.tStart && t < r.tHide;
+      const done = D.rounds.reduce((s, q, i) => s + (t >= q.tOk ? pts(i) : 0), 0), doneN = D.rounds.filter((q) => t >= q.tOk).length;
+      const typed = String(r.guess).split('').filter((_, j) => t >= r.tDigits[j]).join(''), dotsVisible = reveal || showing, keysOn = !ready && !showing && !reveal;
+      let o = hud(tr('How Many?', 'Kaç Tane?'), streak(t, part ? null : win, D.streakBefore));
+      const rnd = Math.min(doneN + (reveal ? 0 : 1), N);
+      o += chipsRow(chip(tr(`Picture ${Math.max(rnd, 1)} of ${N} · ${done} points`, `Resim ${Math.max(rnd, 1)} / ${N} · ${done} puan`), over ? C.green : C.dim));
+      o += box(PX, PY, PW, PH, `background:${C.surface};border-radius:16px`, '');
+      if (dotsVisible) { const side = Math.min(PW - 24, PH - 16), ox = PX + 12 + (PW - 24 - side) / 2, oy = PY + 8 + (PH - 16 - side) / 2; o += `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0">` + r.dots.map(([x, y]) => `<circle cx="${f1(ox + x / 1000 * side)}" cy="${f1(oy + y / 1000 * side)}" r="${f1(side * 0.022)}" fill="${WORLD}"/>`).join('') + '</svg>'; }
+      else if (ready) o += box(180 - 56, PY + PH / 2 - 24, 112, 48, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#10141B`, tr('Start', 'Başla'));
+      else o += txt(PX, PY + PH / 2 - 40, PW, 80, '?', '700 52px Nunito', C.dim);
+      if (over) o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Run complete!', 'Seri tamam!'), tr(`${done} points out of ${N * 100}`, `${N * 100} üzerinden ${done} puan`), C.green);
+      else if (reveal) {
+        const sc = pts(k), col = sc >= 70 ? C.green : sc >= 30 ? C.text : C.red;
+        o += txt(16, 404, 328, 24, r.guess === r.count ? tr('Exactly right! 100 points', 'Tam isabet! 100 puan') : tr(`You said ${r.guess} · there were ${r.count} · ${sc} points`, `Sen ${r.guess} dedin · gerçek sayı ${r.count} · ${sc} puan`), '400 16px/24px Nunito', col);
+        [[r.guess, tr('Your guess', 'Tahminin'), C.dim], [r.count, tr('Real', 'Gerçek'), WORLD], ['+' + sc, tr('Points', 'Puan'), col]].forEach(([v, l, c], i) => { o += txt(16 + i * 110, 444, 108, 32, String(v), '700 28px Nunito', c) + txt(16 + i * 110, 478, 108, 18, l, '400 13px Nunito', C.dim); });
+        if (k < n - 1 || part) o += box(180 - 78, 548, 156, 52, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#10141B`, tr('Next picture', 'Sonraki resim'));
+      } else {
+        o += txt(16, 404, 328, 24, ready ? tr('Press start, then look at the dots', 'Başla düğmesine bas, sonra noktalara bak') : showing ? tr('Look at the dots', 'Noktalara iyi bak') : tr('How many were there?', 'Kaç nokta vardı?'), '400 16px/24px Nunito', C.dim);
+        o += box(16, 438, 328, 40, `background:${C.surface};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:${typed ? C.text : C.dim}`, typed || '–');
+        for (let d = 0; d <= 9; d++) { const [x, y] = keyXY(d); o += box(x, y, KW, KH, `background:${C.raised};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 18px Nunito;color:${keysOn ? C.text : C.dim}`, String(d)); }
+        const ok = keysOn && typed.length > 0;
+        o += box(16, 582, 80, KH, `background:${C.raised};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 18px Nunito;color:${keysOn && typed ? C.text : C.dim}`, '⌫') + box(OKX, 582, OKW, KH, `background:${ok ? WORLD : C.raised};border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 18px Nunito;color:${ok ? '#10141B' : C.dim}`, tr('OK', 'Tamam')) + box(264 + 20, 584, 40, 40, `border-radius:50%;background:${C.surface};border:1.5px solid rgba(140,140,140,.6);display:flex;align-items:center;justify-content:center;opacity:${doneN > 0 ? 1 : 0.35}`, ICON.restart(C.text));
+      }
+      const taps = [{ t: D.rounds[0].tStart, x: 180, y: PY + PH / 2 }];
+      D.rounds.forEach((q, i) => { String(q.guess).split('').forEach((dg, j) => { const [x, y] = keyXY(Number(dg)); taps.push({ t: q.tDigits[j], x: x + KW / 2, y: y + KH / 2 }); }); taps.push({ t: q.tOk, x: OKX + OKW / 2, y: 604 }); if (i < n - 1) taps.push({ t: D.rounds[i + 1].tStart, x: 180, y: 574 }); });
+      return o + ripples(t, taps);
+    },
+  };
+}
+
+// =====================================================================================================================
 // the page: caption, timer, phone, end card
 // =====================================================================================================================
 
 // =====================================================================================================================
 // The app's own ad: the real game scenes of the reels swiped through like the feed. Each clip is a slice of a game's own scene (its data and a start time inside it); the next page slides up over it.
 // =====================================================================================================================
-function sceneMap() { return Object.assign({ promo: promoScene }, { ballslide: ballScene, nonogram: nonogramScene, topics: topicScene, lasers: lasersScene, untangle: untangleScene, tubes: tubesScene, sudoku: sudokuScene, queens: queensScene, hanoi: hanoiScene, pipes: pipesScene, matchsticks: matchScene, line: lineScene, fruit: fruitScene, target: targetScene, arrows: arrowsScene, memory: memoryScene, tents: tentsScene, word: wordScene, colorflow: flowScene, fences: fenceScene, mirror: mirrorScene, codebreaker: codeScene, slide: slideScene, rectangles: rectScene, jigsaw: sudokuScene, blockout: blockScene, flashgrid: flashScene, mines: minesScene, minesrage: minesScene, wordrage: wordScene, zerosones: binScene, lamps: lampsScene, greaterless: glScene, oddone: oddScene, lonenumber: loneScene, crosssum: crossScene, colorseq: seqScene, cubefold: cubeScene, axissum: axisScene, lights: lightsScene }); }
+// =====================================================================================================================
+// 48. Which Exit?  (ExitPathPage.kt): a "Box k of 5 · points" chip, the box standing up (launch wall on top, x runs down the box, y across) with the ball, its arrow and the orange bars, five numbered holes under it, a message and "Next box".
+//     The board is a dump of the app's own ExitPuzzle (tools/reels/data/exitpath.json, made by ReelDumpTest): this only draws it. A pick draws the ball's path (350 ms + 750 ms per box length, 600..2000 ms), the right hole turns green.
+// =====================================================================================================================
+function exitScene(D) {
+  const n = D.boxes.length, N = D.total || n, H = D.holes, BW = 190, BH = BW * D.boxLength, BX = 16 + (328 - BW) / 2, BY = 122, HY = BY + BH, HH = 48, WORLD = '#8E8AF2', BUMP = '#FFB35C', INK = C.text, WALL = C.dim;
+  const at = (p) => [BX + p[1] * BW, BY + p[0] * BW];
+  const plen = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+  const partial = (pts, f) => {                                            // partialPath(): the path up to a fraction of its length
+    let left = plen(pts) * clamp01(f); const o = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (left >= l) { o.push(b); left -= l; } else { const u = l ? left / l : 0; o.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); break; }
+    }
+    return o;
+  };
+  const win = D.win, part = !!D.partial;   // partial: the short cut stops after box n (no result card, no streak)
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.nexts[k]) k++;
+      const q = D.boxes[k], picked = t >= D.picks[k], f = picked ? clamp01((t - D.picks[k]) / D.pathSecs[k]) : 0, drawn = f >= 1, over = t >= win;
+      const points = D.boxes.reduce((s, _, i) => s + (t >= D.picks[i] ? 100 : 0), 0);
+      let o = hud(tr('Which Exit?', 'Nereye Çıkacak'), streak(t, part ? null : win, D.streakBefore));
+      o += chipsRow(chip(tr(`Box ${k + 1} of ${N} · ${points} points`, `Kutu ${k + 1} / ${N} · ${points} puan`), over && !part ? C.green : C.dim));
+      let svg = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0">`;
+      svg += `<rect x="${f1(BX)}" y="${f1(BY)}" width="${f1(BW)}" height="${f1(BH)}" rx="${f1(BW * 0.03)}" fill="${WALL}" fill-opacity=".10"/><rect x="${f1(BX)}" y="${f1(BY)}" width="${f1(BW)}" height="${f1(BH)}" rx="${f1(BW * 0.03)}" fill="none" stroke="${WALL}" stroke-opacity=".7" stroke-width="${f1(BW * 0.012)}"/>`;
+      for (let i = 1; i < H; i++) { const x = BX + BW * i / H; svg += `<line x1="${f1(x)}" y1="${f1(HY - BW * 0.03)}" x2="${f1(x)}" y2="${f1(HY)}" stroke="${WALL}" stroke-opacity=".7" stroke-width="${f1(BW * 0.012)}"/>`; }
+      for (const b of q.bumpers) {
+        const r = b.degrees * Math.PI / 180, hl = D.bumperLength / 2, a = at([b.cx - Math.cos(r) * hl, b.cy - Math.sin(r) * hl]), c = at([b.cx + Math.cos(r) * hl, b.cy + Math.sin(r) * hl]);
+        svg += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(c[0])}" y2="${f1(c[1])}" stroke="${BUMP}" stroke-width="${f1(BW * 0.032)}" stroke-linecap="round"/>`;
+      }
+      const st = at([0, q.launchY]), dx = Math.sin(q.angle), dy = Math.cos(q.angle), tip = [st[0] + dx * BW * 0.2, st[1] + dy * BW * 0.2], hd = BW * 0.035, sd = [-dy, dx];
+      const arrow = (x, y) => `<line x1="${f1(tip[0])}" y1="${f1(tip[1])}" x2="${f1(x)}" y2="${f1(y)}" stroke="${WORLD}" stroke-width="${f1(BW * 0.018)}" stroke-linecap="round"/>`;
+      svg += arrow(st[0], st[1]) + arrow(tip[0] - dx * hd + sd[0] * hd * 0.7, tip[1] - dy * hd + sd[1] * hd * 0.7) + arrow(tip[0] - dx * hd - sd[0] * hd * 0.7, tip[1] - dy * hd - sd[1] * hd * 0.7);
+      svg += `<circle cx="${f1(st[0])}" cy="${f1(st[1])}" r="${f1(BW * 0.032)}" fill="${WORLD}"/>`;
+      if (f > 0) {
+        const pts = partial(q.path, f).map(at);
+        svg += `<polyline points="${pts.map((p) => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="none" stroke="${INK}" stroke-width="${f1(BW * 0.012)}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f1(pts[pts.length - 1][0])}" cy="${f1(pts[pts.length - 1][1])}" r="${f1(BW * 0.022)}" fill="${INK}"/>`;
+      }
+      svg += '</svg>';
+      o += svg;
+      for (let h = 0; h < H; h++) {                                         // the holes: raised tiles, the right one green once the answer is shown
+        const right = picked && h === q.answer, w = BW / H;
+        o += box(BX + h * w + 3, HY + 2, w - 6, HH - 4, `box-sizing:border-box;background:${right ? C.green : C.raised};border:1px solid rgba(140,140,140,.35);border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:${right ? '#14141C' : INK}`, String(h + 1));
+      }
+      if (!over || part) {
+        o += txt(16, 500, 328, 24, picked ? tr('Right! 100 points', 'Doğru! 100 puan') : tr('Tap the exit hole', 'Çıkacağı deliğe dokun'), '400 16px Nunito', picked ? C.green : C.dim);
+        if (picked && drawn && (k < n - 1 || part)) o += box(180 - 78, 534, 156, 48, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#14141C`, tr('Next box', 'Sonraki kutu'));
+      } else o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Run complete!', 'Seri tamam!'), tr(`${points} points out of ${n * 100} · ${D.timeText}`, `${n * 100} üzerinden ${points} puan · ${D.timeText}`), C.green);
+      const hx = (i) => BX + BW * (D.boxes[i].answer + 0.5) / H;
+      return o + ripples(t, [...D.picks.map((p, i) => ({ t: p, x: hx(i), y: HY + HH / 2 })), ...D.nexts.slice(0, n - 1).map((p) => ({ t: p, x: 180, y: 558 }))]);
+    },
+  };
+}
+
+// =====================================================================================================================
+// Find the Country  (FindCountryPage.kt): a name, a map without names, one tap. The shapes are the app's own (data/findcountry.json, ReelDumpTest).
+// =====================================================================================================================
+function findScene(D) {
+  const n = D.questions.length, N = D.total || n, MX = 16, MY = 146, MW = D.mapW, MH = D.mapH, win = D.win, part = !!D.partial;
+  const paths = D.questions.map((q) => q.shapes.map((s) => ({ id: s.id, d: s.rings.map((r) => 'M' + r.replace(/ /g, 'L') + 'Z').join('') })));
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.nexts[k]) k++;
+      const q = D.questions[k], picked = t >= D.picks[k], over = t >= win;
+      const points = D.questions.reduce((s, _, i) => s + (t >= D.picks[i] ? 100 : 0), 0);
+      const name = tr(q.en, q.tr);
+      let o = hud(tr('Find the Country', 'Ülkeyi Bul'), streak(t, part ? null : win, D.streakBefore));
+      o += chipsRow(chip(tr(`Country ${k + 1} of ${N} · ${points} points`, `Ülke ${k + 1} / ${N} · ${points} puan`), over && !part ? C.green : C.dim));
+      o += txt(16, 100, 328, 40, name, `700 ${f1(fitPx(name, 700, 320, 28))}px Nunito`, C.text);
+      let svg = `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0"><defs><clipPath id="fm"><rect x="0" y="0" width="${MW}" height="${MH}" rx="16"/></clipPath></defs><rect x="${MX}" y="${MY}" width="${MW}" height="${MH}" rx="16" fill="${C.surface}"/><g clip-path="url(#fm)" transform="translate(${MX},${MY})">`;
+      for (const p of paths[k]) svg += `<path d="${p.d}" fill-rule="evenodd" fill="${picked && p.id === q.id ? C.green : C.raised}" stroke="${C.page}" stroke-width="1"/>`;
+      if (picked) svg += `<circle cx="${q.tap[0]}" cy="${q.tap[1]}" r="22" fill="none" stroke="${C.green}" stroke-width="2"/>`;
+      o += svg + '</g></svg>';
+      if (!over || part) {
+        o += txt(16, 500, 328, 24, picked ? tr('Right! 100 points', 'Doğru! 100 puan') : tr('Tap the country on the map', 'Haritada ülkeye dokun'), '400 16px Nunito', picked ? C.green : C.dim);
+        if (picked && t >= D.nexts[k] - D.nextShow && (k < n - 1 || part)) o += box(180 - 78, 534, 156, 48, `background:#3FB6A8;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#14141C`, tr('Next country', 'Sonraki ülke'));
+      } else o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Run complete!', 'Seri tamam!'), tr(`${points} points out of ${n * 100}`, `${n * 100} üzerinden ${points} puan`), C.green);
+      return o + ripples(t, [...D.picks.map((p, i) => ({ t: p, x: MX + D.questions[i].tap[0], y: MY + D.questions[i].tap[1] })), ...D.nexts.slice(0, n - 1).map((p) => ({ t: p, x: 180, y: 558 }))]);
+    },
+  };
+}
+
+// =====================================================================================================================
+// Which Country  (WhichCountryPage.kt): one country alone, four names. The outlines are the app's own (data/whichcountry.json, ReelDumpTest).
+// The guide's hints (the bulb) strike out the first two wrong names of the question, in the order the four are shown (WhichState.eliminated).
+// =====================================================================================================================
+function whichScene(D) {
+  const n = D.questions.length, N = D.total || n, PX = 16, PY = 146, PW = D.panelW, PH = D.panelH, win = D.win, part = !!D.partial, cap = !!D.capital, WORLD = cap ? '#C77DDB' : '#E0A33C';
+  const OY = [PY + PH + 8, PY + PH + 68], OX = [16, 184], OW = 160, OH = 52;
+  const optPos = (k) => [OX[k % 2], OY[Math.floor(k / 2)]];
+  const dPath = D.questions.map((q) => q.rings.map((r) => 'M' + r.replace(/ /g, 'L') + 'Z').join(''));
+  return {
+    win,
+    html(t) {
+      let k = 0; while (k < n - 1 && t >= D.nexts[k]) k++;
+      const q = D.questions[k], picked = t >= D.picks[k], over = t >= win;
+      const points = D.questions.reduce((s, _, i) => s + (t >= D.picks[i] ? 100 : 0), 0);
+      const hints = picked ? 0 : (D.hints[k] || []).filter((x) => t >= x).length;
+      const named = cap && hints >= 1, wrong = q.options.filter((o) => o.id !== q.id).slice(0, Math.max(hints - (cap ? 1 : 0), 0)).map((o) => o.id);   // in a capital run the first hint names the country on the shape, the next ones strike names
+      let o = hud(cap ? tr('Find the Capital', 'Başkenti Bul') : tr('Which Country', 'Hangi Ülke'), streak(t, part ? null : win, D.streakBefore));
+      o += chipsRow(chip(tr(`Country ${k + 1} of ${N} · ${points} points`, `Ülke ${k + 1} / ${N} · ${points} puan`), over && !part ? C.green : C.dim));
+      if (!picked) o += txt(16, 100, 328, 40, cap ? tr('Pick the capital of this country', 'Bu ülkenin başkentini seç') : tr('Pick the name of this country', 'Bu ülkenin adını seç'), '700 24px Nunito', WORLD);
+      o += `<svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;left:0;top:0"><rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="16" fill="${C.surface}"/><g transform="translate(${PX},${PY})"><path d="${dPath[k]}" fill-rule="evenodd" fill="${picked ? C.green : WORLD}" stroke="${C.page}" stroke-width="1"/></g></svg>`;
+      if (named) o += txt(PX + PW / 2 - 90, PY + PH / 2 - 20, 180, 40, tr(q.en_country || q.en, q.tr_country || q.tr), '700 22px Nunito', C.text, 'background:rgba(18,18,18,.78);border-radius:10px');
+      q.options.forEach((op, i) => {
+        const [x, y] = optPos(i), right = picked && op.id === q.id, dim = (picked && !right) || wrong.includes(op.id);
+        o += box(x, y, OW, OH, `box-sizing:border-box;background:${right ? C.green : C.surface};border-radius:16px;display:flex;align-items:center;justify-content:center;padding:0 8px;text-align:center;font:400 16px/20px Nunito;color:${right ? '#fff' : `rgba(245,245,245,${dim ? 0.45 : 1})`}`, tr(op.en, op.tr));
+      });
+      if (!over || part) {
+        if (picked) o += txt(16, OY[1] + OH + 12, 328, 24, tr('Right! 100 points', 'Doğru! 100 puan'), '400 16px Nunito', C.green);
+        if (picked && t >= D.nexts[k] - D.nextShow && (k < n - 1 || part)) o += box(180 - 78, OY[1] + OH + 44, 156, 48, `background:${WORLD};border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 20px Nunito;color:#14141C`, tr('Next country', 'Sonraki ülke'));
+      } else o += resultCardC(standard(clamp01((t - win) / 0.4)), tr('Run complete!', 'Seri tamam!'), tr(`${points} points out of ${n * 100}`, `${n * 100} üzerinden ${points} puan`), C.green);
+      const taps = [];
+      D.questions.forEach((qq, i) => { const [x, y] = optPos(qq.options.findIndex((op) => op.id === qq.id)); taps.push({ t: D.picks[i], x: x + OW / 2, y: y + OH / 2 }); (D.hints[i] || []).forEach((ht) => taps.push({ t: ht, x: 280, y: 24 })); });
+      return o + ripples(t, [...taps, ...D.nexts.slice(0, n - 1).map((p) => ({ t: p, x: 180, y: OY[1] + OH + 68 }))]);
+    },
+  };
+}
+
+function sceneMap() { return Object.assign({ promo: promoScene, promo2: promoScene }, { ballslide: ballScene, nonogram: nonogramScene, topics: topicScene, lasers: lasersScene, untangle: untangleScene, tubes: tubesScene, sudoku: sudokuScene, queens: queensScene, hanoi: hanoiScene, pipes: pipesScene, matchsticks: matchScene, line: lineScene, fruit: fruitScene, target: targetScene, arrows: arrowsScene, memory: memoryScene, tents: tentsScene, word: wordScene, colorflow: flowScene, fences: fenceScene, mirror: mirrorScene, codebreaker: codeScene, slide: slideScene, rectangles: rectScene, jigsaw: sudokuScene, blockout: blockScene, flashgrid: flashScene, mines: minesScene, minesrage: minesScene, wordrage: wordScene, zerosones: binScene, lamps: lampsScene, greaterless: glScene, oddone: oddScene, lonenumber: loneScene, crosssum: crossScene, colorseq: seqScene, cubefold: cubeScene, axissum: axisScene, lights: lightsScene, exitpath: exitScene, findcountry: findScene, whichcountry: whichScene, findcapital: whichScene, letterswap: swapScene, wordladder: ladderScene, wordhunt: huntScene, anglesense: angleScene, fillratio: fillScene, dotcount: dotScene }); }
 function promoScene(D) {
   const SW = 0.42, M = sceneMap(), subs = D.clips.map((c) => M[c.kind](c.data)), starts = []; let a = 0; D.clips.forEach((c) => { starts.push(a); a += c.len; });
   return {
@@ -2167,6 +2613,7 @@ window.initPlay = function (timeline, mascotSvg) {
   SC = sceneMap()[TL.kind](TL.data);
   if (TL.data && TL.data.wall) buildWall();
   $('endPill').textContent = TL.endText || tr('Download on the App Store', "App Store'dan indir");
+  $('endPill2').textContent = TL.endText2 || tr('Get it on Google Play', "Google Play'den indir");
   // the glow behind the finished picture (nonogram only)
   if (TL.kind === 'nonogram') $('glow').style.background = `radial-gradient(circle at 540px 957px, ${TL.data.accent}55 0%, ${TL.data.accent}00 46%)`;
   render(0);

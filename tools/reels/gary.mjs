@@ -42,12 +42,12 @@ T.total = T.endStart + 3.0;
 const TEXT = {
   en: {
     hook: 'STUCK IN AN ELEVATOR.<br><span class="y">12%</span> BATTERY.', min: 'Minute <span class="y">4</span>.', nosig: '<span class="r">No signal.</span>', off: 'Good thing it<br><span class="g">works offline</span>.',
-    free: 'Sir, you\'re free.', more: '<span class="y">10 more seconds.</span>', tag: 'Brain games of every kind. One feed.', pill: 'Download on the App Store',
+    free: 'Sir, you\'re free.', more: '<span class="y">10 more seconds.</span>', tag: 'Brain games of every kind. One feed.', pill: 'Download on the App Store', pill2: 'Get it on Google Play',
     lines: { n1: 'Minute four.', n2: 'No signal.', n3: 'Good thing it works offline.', n4: 'He\'s still in there.' },
   },
   tr: {
     hook: 'ASANSÖRDE MAHSUR.<br>PİL <span class="y">%12</span>.', min: '<span class="y">4.</span> dakika.', nosig: '<span class="r">Sinyal yok.</span>', off: 'İyi ki<br><span class="g">çevrimdışı</span> çalışıyor.',
-    free: 'Efendim, serbestsiniz.', more: '<span class="y">10 saniye daha.</span>', tag: 'Her türden zeka oyunu. Tek akış.', pill: 'App Store\'dan indir',
+    free: 'Efendim, serbestsiniz.', more: '<span class="y">10 saniye daha.</span>', tag: 'Her türden zeka oyunu. Tek akış.', pill: 'App Store\'dan indir', pill2: 'Google Play\'den indir',
     lines: { n1: 'Dördüncü dakika.', n2: 'Sinyal yok.', n3: 'İyi ki çevrimdışı çalışıyor.', n4: 'Hâlâ içeride.' },
   },
 }[lang];
@@ -79,7 +79,7 @@ const timeline = {
     { from: 0.3, to: 2.0, html: TEXT.hook }, { from: 2.0, to: 5.0, html: TEXT.min }, { from: 5.0, to: 7.6, html: TEXT.nosig }, { from: 7.7, to: 9.9, html: TEXT.off },
     { from: T.doorsOpen + 0.9, to: T.doorsOpen + 2.1, html: TEXT.free }, { from: T.doorsOpen + 2.1, to: T.endStart - 0.2, html: TEXT.more },
   ],
-  endTag: TEXT.tag, endPill: TEXT.pill,
+  endTag: TEXT.tag, endPill: TEXT.pill, endPill2: TEXT.pill2,
 };
 fs.writeFileSync(path.join(out, 'timeline.json'), JSON.stringify(timeline, null, 1));
 const stills = [0.2, 0.9, 1.8, 3.2, 6.0, 7.5, 8.6, 10.3, 11.5, 16, EUREKA + 0.3, T.ding + 0.1, T.doorsOpen + 1.4, T.doorsOpen + 3.0, T.endStart + 1.2];

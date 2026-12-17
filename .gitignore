@@ -67,3 +67,7 @@ tools/reels-tracker/
 docs/design-demo/
 
 tools/site-ads
+
+# Site hero prototype (the live copy is site/hero) and generated reels scan data
+tools/site-proto/
+tools/reels/data/

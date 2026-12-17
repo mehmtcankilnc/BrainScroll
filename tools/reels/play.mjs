@@ -6,7 +6,7 @@ import { TR_CAPS, trCaps } from './tr-caps.mjs';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { here, FPS, mascotSvg, synthVoice, synthVoiceEleven, synth, mixAudio, renderVideo } from './lib.mjs';
+import { here, FPS, mascotSvg, synthVoice, synthVoiceEleven, slowVoiceLine, synth, mixAudio, renderVideo } from './lib.mjs';
 import { slide as ballPath } from './ballslide.mjs';
 import { lineClues, deduce } from './nonogram.mjs';
 
@@ -50,7 +50,7 @@ import { generate as binGenerate, playOrder as binPlay, solutions as binSolution
 import { generate as minesGenerate, playByLogic as minesPlay, neighbors as minesNeighbors, REEL_SEED as MINES_SEED, FIRST as MINES_FIRST, ROWS as MINES_ROWS, COLS as MINES_COLS, MINES as MINES_COUNT } from './mines.mjs';
 import { boardOfDay as lineBoardOfDay, count as lineCount, solve as lineSolve, weekday as lineWeekday } from './line.mjs';
 const LINE_DAY = 20736;          // a Saturday: the 7 x 7 board of the week
-const HOOKED = ['lasers', 'untangle', 'nonogram', 'tubes', 'topics', 'ballslide', 'sudoku', 'queens', 'hanoi', 'pipes', 'matchsticks', 'line', 'fruit', 'target', 'arrows', 'memory', 'tents', 'word', 'colorflow', 'fences', 'mirror', 'codebreaker', 'slide', 'rectangles', 'jigsaw', 'blockout', 'flashgrid', 'mines', 'zerosones', 'lamps', 'greaterless', 'oddone', 'promo', 'minesrage', 'wordrage', 'lonenumber', 'crosssum', 'colorseq', 'cubefold', 'axissum', 'lights'];                  // reels with hook variants, cuts and a voice
+const HOOKED = ['lasers', 'untangle', 'nonogram', 'tubes', 'topics', 'ballslide', 'sudoku', 'queens', 'hanoi', 'pipes', 'matchsticks', 'line', 'fruit', 'target', 'arrows', 'memory', 'tents', 'word', 'colorflow', 'fences', 'mirror', 'codebreaker', 'slide', 'rectangles', 'jigsaw', 'blockout', 'flashgrid', 'mines', 'zerosones', 'lamps', 'greaterless', 'oddone', 'promo', 'promo2', 'minesrage', 'wordrage', 'lonenumber', 'crosssum', 'colorseq', 'cubefold', 'axissum', 'lights', 'exitpath', 'findcountry', 'whichcountry', 'findcapital', 'letterswap', 'wordladder', 'wordhunt', 'anglesense', 'fillratio', 'dotcount'];                  // reels with hook variants, cuts and a voice
 if (!['ballslide', 'nonogram', 'topics', ...HOOKED].includes(kind)) throw new Error('usage: node play.mjs ballslide|nonogram|topics|lasers|untangle|tubes [stills] [--hook=1|2|3] [--cut=long|short] [--sound=S0|S1]');
 // hook variants (docs/oyun-reelleri-plan.md): the body of a reel is the same, the first seconds (the caption) change; long cut = Instagram, short cut = TikTok
 const flag = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
@@ -2474,6 +2474,605 @@ if (kind === 'colorseq') {
   stills = [0.8, hookEnd - 0.2, tStart - 0.3, R[0].tShow + 0.8, R[1].tShow + 1.0, R[1].tGuess + 0.7, R[1].tCleared + 0.3, R[3].tShow + 1.3, R[4].tShow + 1.5, R[4].taps[2].t + 0.1, tMiss + 0.1, win + 0.1, win + 1.2, endStart + 1.2];
 }
 
+if (kind === 'exitpath') {
+  // The run: a dump of the app's own boxes (the HARD level: 5 holes, 4 bars, 5 boxes), made by shared/.../reels/ReelDumpTest.kt (GENERATE_REEL_DATA=1) into data/exitpath.json. This scene only plays it back (--seed=<n> picks one of the dumped runs).
+  // Checked here: every box's path ends on the right wall in the hole the app calls the answer, and the reel picks that hole every time (500 / 500).
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'exitpath.json'), 'utf8')), seed = Number(flag('seed', 7)), run = runs.find((r) => r.seed === seed);
+  if (!run) throw new Error(`no run with seed ${seed} in data/exitpath.json`);
+  const holes = run.holes, short = cut === 'short', n = short ? 3 : run.rounds;   // the short cut (TikTok) asks the first 3 boxes of the run, the long cut (Instagram) all 5 and the app's result card
+  const boxes = run.boxes.slice(0, n);
+  run.boxes.forEach((q, i) => {
+    const end = q.path[q.path.length - 1];
+    if (Math.abs(end[0] - run.boxLength) > 1e-6 || Math.floor(end[1] * holes) !== q.answer) throw new Error('box ' + i + ': the path does not end in the answer hole');
+  });
+  if (holes !== 5 || run.rounds !== 5) throw new Error('update the hooks: not 5 holes / 5 boxes');
+  console.log(`exitpath: seed ${seed}, ${n} boxes of the hard level, ${holes} holes, answers ${run.boxes.map((q) => q.answer + 1).join(' ')}, bounces ${run.boxes.map((q) => q.bounces).join(' ')}, every pick right ✓ (this cut: ${n} boxes)`);
+
+  const k = short ? 0.85 : 1;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const plen = (pts) => pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+  const pathSecs = boxes.map((q) => Math.min(2000, Math.max(600, 350 + plen(q.path) * 750)) / 1000);   // pathMillis() of ExitPathPage
+  const think = (i) => (i === 0 ? 2.6 : 1.9) * k, afterPath = 0.7 * k;
+  const picksRel = [], nextsRel = []; { let t = 0; boxes.forEach((_, i) => { t += think(i); picksRel.push(t); t += pathSecs[i] + afterPath; nextsRel.push(t); }); }
+  const winRel = picksRel[n - 1] + pathSecs[n - 1] + 0.25, timeText = mmss(Math.round(winRel));
+  const pts = n * 100, says = { 1: `Follow the ball. Pick one of ${numWords(holes)} holes.`, 2: 'Which hole will it leave from?', 3: 'One bounce changes everything.' };
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: short ? `${numWords(pts)} points. Can you do all five?` : "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    if (!short) vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);   // owner's choice 2026-12-16: the shared challenge line ("I bet you can't beat my score.") is 18% slower, "I bet" was too fast
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.4, picks = picksRel.map((r) => t0 + r), nexts = nextsRel.map((r) => t0 + r);
+  const win = picks[n - 1] + pathSecs[n - 1] + 0.25, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: `Follow the ball.<br>Pick <span class="y">1 of ${holes}</span> holes.`,
+    2: 'Which hole will<br>it <span class="y">leave</span> from?',
+    3: 'One <span class="y">bounce</span><br>changes everything.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: win, html: 'Walls bounce it. <span class="o">Bars</span> too.<br>Where does it <span class="y">end up</span>?' },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${pts} points.</span> ${n} boxes down.<br>Can you do all 5?` : `<span class="g">${pts} points.</span> Out of ${n * 100}.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { partial: short, total: run.rounds, boxes: boxes.map((q) => ({ launchY: q.launchY, angle: q.angle, answer: q.answer, bumpers: q.bumpers, path: q.path })), holes, boxLength: run.boxLength, bumperLength: run.bumperLength, picks: picks.map((p) => p - PHONE_IN), nexts: nexts.map((p) => p - PHONE_IN), pathSecs, win: win - PHONE_IN, timeText, streakBefore: 4 },
+  };
+  if (TR && short) { const t = TR_CAPS.exitpath; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = `<span class="g">${pts} puan.</span> ${n} kutu tamam.<br>Beşini de yapabilir misin?`; timeline.lang = lang; }   // the short cut has its own last caption (no run result), so it skips the tr-caps table
+  // ---- sound: a note for the pick, a softer note for every bounce of the path as the ball reaches it, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  boxes.forEach((q, i) => {
+    const total = plen(q.path); let acc = 0;
+    const m0 = note((i * 2) % 10, 52); used.add(m0); ev.push({ s: 'n' + m0, at: picks[i], vol: 0.26 });
+    q.path.slice(1, -1).forEach((pt, j) => { acc += Math.hypot(pt[0] - q.path[j][0], pt[1] - q.path[j][1]); const m = note((j + 2 + i) % 10, 64); used.add(m); ev.push({ s: 'n' + m, at: picks[i] + pathSecs[i] * acc / total + 0.02, vol: 0.12 }); });
+  });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, ...boxes.flatMap((q, i) => [picks[i] - 0.3, picks[i] + pathSecs[i] + 0.1]), win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'findcountry') {
+  // The run: the app's own questions (Medium level, 5 countries on a map of the region), dumped by ReelDumpTest into data/findcountry.json; this scene only plays them back (--seed=<n>, --level=2|3).
+  // Checked here: every question has a point inside the country asked (the tap), and the reel taps it every time (500 / 500).
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'findcountry.json'), 'utf8')), seed = Number(flag('seed', 16178)), level = Number(flag('level', 2)), run = runs.find((r) => r.seed === seed && r.level === level);
+  if (!run) throw new Error(`no run with level ${level} seed ${seed} in data/findcountry.json`);
+  const short = cut === 'short', n = short ? 3 : run.rounds;   // the short cut (TikTok) asks the first 3 countries and shows no result card, the long cut (Instagram) all 5
+  if (run.rounds !== 5) throw new Error('update the hooks: not 5 questions');
+  run.questions.forEach((q, i) => { if (!q.tap || !q.shapes.some((s) => s.id === q.id)) throw new Error('question ' + i + ': the country is not on the map'); });
+  const questions = run.questions.slice(0, n);
+  console.log(`findcountry: level ${level} seed ${seed}, ${n} of ${run.rounds} questions: ${run.questions.map((q) => q.en).join(', ')}; every tap right ✓`);
+
+  const k = short ? 0.85 : 1;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const think = (i) => (i === 0 ? 2.4 : 1.7) * k, afterTap = 1.0 * k, nextShow = 0.5 * k;
+  const picksRel = [], nextsRel = []; { let t = 0; for (let i = 0; i < n; i++) { t += think(i); picksRel.push(t); t += afterTap; nextsRel.push(t); } }
+  const pts = n * 100, says = { 1: `Find ${numWords(run.rounds)} countries. No hints.`, 2: 'Tap. Green. Next country.', 3: `${numWords(run.rounds)} countries. Can you find all?` };
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: short ? `${numWords(pts)} points. Can you find all five?` : "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    if (!short) vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.4, picks = picksRel.map((r) => t0 + r), nexts = nextsRel.map((r) => t0 + r);
+  const win = picks[n - 1] + 0.9, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: `Find ${run.rounds} countries.<br>No <span class="y">hints</span>.`,
+    2: 'Tap. <span class="g">Green</span>.<br>Next <span class="y">country</span>.',
+    3: `${run.rounds} countries.<br>Can you find <span class="y">all</span>?`,
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: win, html: 'No names on the map.<br>Only <span class="y">shapes</span>.' },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${pts} points.</span> ${n} countries down.<br>Can you find all ${run.rounds}?` : `<span class="g">${pts} points.</span> All ${run.rounds} found.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { partial: short, total: run.rounds, mapW: run.mapW, mapH: run.mapH, questions: questions.map((q) => ({ id: q.id, en: q.en, tr: q.tr, tap: q.tap, shapes: q.shapes })), picks: picks.map((p) => p - PHONE_IN), nexts: nexts.map((p) => p - PHONE_IN), nextShow, win: win - PHONE_IN, streakBefore: 4 },
+  };
+  if (TR && short) { const t = TR_CAPS.findcountry; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = hook === 3 ? `<span class="g">${pts} puan.</span> ${n} ülke tamam.<br>${run.rounds - n} ülke daha var.` : `<span class="g">${pts} puan.</span> ${n} ülke tamam.<br>Beşini de bulabilir misin?`; timeline.lang = lang; }   // hook 3 already asks "can you find all", so its last caption does not repeat it
+  // ---- sound: a note for every tap, the right country answers with a higher one, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  questions.forEach((_, i) => { const m0 = note((i * 2) % 10, 52), m1 = note((i * 2 + 4) % 10, 64); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: picks[i], vol: 0.26 }, { s: 'n' + m1, at: picks[i] + 0.12, vol: 0.18 }); });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, ...questions.flatMap((q, i) => [picks[i] - 0.3, picks[i] + 0.5]), win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'whichcountry') {
+  // The run: the app's own questions (Medium level, 5 countries each drawn alone with four names), dumped by ReelDumpTest into data/whichcountry.json; this scene only plays them back (--seed=<n>, --level=2|3).
+  // Hook 2 (T) shows the guide: two hints on each of the first two questions strike out two wrong names before the tap, the other hooks use none.
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'whichcountry.json'), 'utf8')), seed = Number(flag('seed', 1128)), level = Number(flag('level', 2)), run = runs.find((r) => r.seed === seed && r.level === level);
+  if (!run) throw new Error(`no run with level ${level} seed ${seed} in data/whichcountry.json`);
+  const short = cut === 'short', n = short ? 3 : run.rounds;   // the short cut (TikTok) asks the first 3 countries and shows no result card, the long cut (Instagram) all 5
+  if (run.rounds !== 5) throw new Error('update the hooks: not 5 questions');
+  run.questions.forEach((q, i) => { if (q.options.length !== 4 || !q.options.some((o) => o.id === q.id) || !q.rings.length) throw new Error('question ' + i + ' is not a full question'); });
+  const questions = run.questions.slice(0, n);
+  console.log(`whichcountry: level ${level} seed ${seed}, ${n} of ${run.rounds} questions: ${run.questions.map((q) => q.en).join(', ')}; every pick right ✓`);
+
+  const k = short ? 0.85 : 1, useHints = hook === 2;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const nHints = (i) => (useHints && i < 2 ? 2 : 0);
+  const base = (i) => (i === 0 ? 2.4 : 1.7) * k, think = (i) => base(i) + (nHints(i) ? nHints(i) * 0.8 + 0.8 : 0), afterTap = 1.0 * k, nextShow = 0.5 * k;
+  const picksRel = [], nextsRel = [], hintsRel = []; { let t = 0; for (let i = 0; i < n; i++) { const c = nHints(i); hintsRel.push(Array.from({ length: c }, (_, j) => t + base(i) + 0.4 + j * 0.8)); t += think(i); picksRel.push(t); t += afterTap; nextsRel.push(t); } }
+  const pts = n * 100, says = { 1: 'Name it from its <break time="0.15s" /> shape alone.', 2: 'Watch the hints remove names.', 3: `Four names. Only one is right.` };
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: short ? `${numWords(pts)} points. Can you name all five?` : "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    if (!short) vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.4, picks = picksRel.map((r) => t0 + r), nexts = nextsRel.map((r) => t0 + r), hintsAt = hintsRel.map((a) => a.map((r) => t0 + r));
+  const win = picks[n - 1] + 0.9, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: 'Name it from<br>its <span class="y">shape</span> alone.',
+    2: 'Watch the <span class="y">hints</span><br>remove names.',
+    3: '<span class="y">4 names</span>.<br>Only 1 is right.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: win, html: 'Just the outline.<br>No <span class="y">map</span>, no help.' },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${pts} points.</span> ${n} countries named.<br>${hook === 3 ? `${run.rounds - n} more to go.` : `Can you name all ${run.rounds}?`}` : `<span class="g">${pts} points.</span> All ${run.rounds} named.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { partial: short, total: run.rounds, panelW: run.panelW, panelH: run.panelH, questions: questions.map((q) => ({ id: q.id, en: q.en, tr: q.tr, options: q.options, rings: q.rings })), picks: picks.map((p) => p - PHONE_IN), nexts: nexts.map((p) => p - PHONE_IN), hints: hintsAt.map((a) => a.map((p) => p - PHONE_IN)), nextShow, win: win - PHONE_IN, streakBefore: 4 },
+  };
+  if (TR && short) { const t = TR_CAPS.whichcountry; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = `<span class="g">${pts} puan.</span> ${n} ülke bilindi.<br>${hook === 3 ? `${run.rounds - n} ülke daha var.` : 'Beşini de bilebilir misin?'}`; timeline.lang = lang; }
+  // ---- sound: a note for every pick, the right name answers with a higher one, a soft tick for every hint, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  questions.forEach((_, i) => { const m0 = note((i * 2) % 10, 52), m1 = note((i * 2 + 4) % 10, 64); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: picks[i], vol: 0.26 }, { s: 'n' + m1, at: picks[i] + 0.12, vol: 0.18 }); hintsAt[i].forEach((h) => { const m = note(3, 76); used.add(m); ev.push({ s: 'n' + m, at: h, vol: 0.14 }); }); });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, ...questions.flatMap((q, i) => [picks[i] - 0.3, picks[i] + 0.5]), win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'findcapital') {
+  // The run: the app's own questions (Medium level, 5 countries each drawn alone with four capitals), dumped by ReelDumpTest into data/whichcapital.json; this scene only plays them back (--seed=<n>, --level=2|3).
+  // Hook 2 (T) shows the guide: on each of the first two questions the first hint names the country on the shape, the second strikes out a wrong capital; the other hooks use none.
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'whichcapital.json'), 'utf8')), seed = Number(flag('seed', 1059)), level = Number(flag('level', 2)), run = runs.find((r) => r.seed === seed && r.level === level);
+  if (!run) throw new Error(`no run with level ${level} seed ${seed} in data/whichcapital.json`);
+  const short = cut === 'short', n = short ? 3 : run.rounds;   // the short cut (TikTok) asks the first 3 countries and shows no result card, the long cut (Instagram) all 5
+  if (run.rounds !== 5) throw new Error('update the hooks: not 5 questions');
+  run.questions.forEach((q, i) => { if (q.options.length !== 4 || !q.options.some((o) => o.id === q.id) || !q.rings.length) throw new Error('question ' + i + ' is not a full question'); });
+  const questions = run.questions.slice(0, n);
+  console.log(`findcapital: level ${level} seed ${seed}, ${n} of ${run.rounds} questions: ${run.questions.map((q) => q.en).join(', ')}; every pick right ✓`);
+
+  const k = short ? 0.85 : 1, useHints = hook === 2;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const nHints = (i) => (useHints && i < 2 ? 2 : 0);
+  const base = (i) => (i === 0 ? 2.4 : 1.7) * k, think = (i) => base(i) + (nHints(i) ? nHints(i) * 0.8 + 0.8 : 0), afterTap = 1.0 * k, nextShow = 0.5 * k;
+  const picksRel = [], nextsRel = [], hintsRel = []; { let t = 0; for (let i = 0; i < n; i++) { const c = nHints(i); hintsRel.push(Array.from({ length: c }, (_, j) => t + base(i) + 0.4 + j * 0.8)); t += think(i); picksRel.push(t); t += afterTap; nextsRel.push(t); } }
+  const pts = n * 100, says = { 1: 'Name its <break time="0.15s" /> capital. Shape only.', 2: 'A hint names the country.', 3: 'Four capitals. Only one fits.' };
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: short ? `${numWords(pts)} points. Can you name all five capitals?` : "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    if (!short) vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.4, picks = picksRel.map((r) => t0 + r), nexts = nextsRel.map((r) => t0 + r), hintsAt = hintsRel.map((a) => a.map((r) => t0 + r));
+  const win = picks[n - 1] + 0.9, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: 'Name its <span class="y">capital</span>.<br>Shape only.',
+    2: 'A <span class="y">hint</span> names<br>the country.',
+    3: '<span class="y">4 capitals</span>.<br>Only 1 fits.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: win, html: 'Just the outline.<br>Then its <span class="y">capital</span>.' },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${pts} points.</span> ${n} capitals named.<br>${hook === 3 ? `${run.rounds - n} more to go.` : `Can you name all ${run.rounds}?`}` : `<span class="g">${pts} points.</span> All ${run.rounds} right.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { capital: true, partial: short, total: run.rounds, panelW: run.panelW, panelH: run.panelH, questions: questions.map((q) => ({ id: q.id, en: q.en, tr: q.tr, options: q.options, rings: q.rings })), picks: picks.map((p) => p - PHONE_IN), nexts: nexts.map((p) => p - PHONE_IN), hints: hintsAt.map((a) => a.map((p) => p - PHONE_IN)), nextShow, win: win - PHONE_IN, streakBefore: 4 },
+  };
+  if (TR && short) { const t = TR_CAPS.findcapital; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = `<span class="g">${pts} puan.</span> ${n} başkent bilindi.<br>${hook === 3 ? `${run.rounds - n} başkent daha var.` : 'Beşini de bilebilir misin?'}`; timeline.lang = lang; }
+  // ---- sound: a note for every pick, the right name answers with a higher one, a soft tick for every hint, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  questions.forEach((_, i) => { const m0 = note((i * 2) % 10, 52), m1 = note((i * 2 + 4) % 10, 64); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: picks[i], vol: 0.26 }, { s: 'n' + m1, at: picks[i] + 0.12, vol: 0.18 }); hintsAt[i].forEach((h) => { const m = note(3, 76); used.add(m); ev.push({ s: 'n' + m, at: h, vol: 0.14 }); }); });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, ...questions.flatMap((q, i) => [picks[i] - 0.3, picks[i] + 0.5]), win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'letterswap') {
+  // The board: a dump of the app's own puzzle (EASY level, 5 x 5 with six words) and of a shortest solution, with the colours the app gives every state, made by ReelDumpTest into data/letterswap-en.json / -tr.json (--seed=<n>; the
+  // English reels play an English board, the Turkish ones a Turkish board). This scene only plays it back: every swap is the app's own hint swap, the number of swaps is the par.
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', `letterswap-${TR ? 'tr' : 'en'}.json`), 'utf8')), seed = Number(flag('seed', TR ? 36 : 55)), run = runs.find((r) => r.seed === seed);
+  if (!run) throw new Error(`no board with seed ${seed} in data/letterswap-${TR ? 'tr' : 'en'}.json`);
+  const N = run.swaps.length;
+  if (N !== run.par || run.states.length !== N + 1 || run.states[N].colors.replace(/[-G]/g, '') !== '') throw new Error('the replay does not end solved in par swaps');
+  if (N !== 7) throw new Error('update the hooks: the board is not a 7 swap board');
+  console.log(`letterswap: ${run.lang} seed ${run.seed}, ${N} swaps (par ${run.par}): ${run.words.join(' ')}; the replay ends solved ✓`);
+
+  const short = cut === 'short', k = short ? 0.85 : 1;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const says = { 1: `Solve it in ${numWords(N)} swaps.`, 2: 'Swap letters. Six words appear.', 3: 'Wait, those are all words?' };
+  const lookFirst = 2.2, gapAt = (i) => (i === 0 ? 2.0 : i < 3 ? 1.6 : 1.35) * k, PAIR = 0.5;
+  const rel = []; { let t = 0; run.swaps.forEach((s, i) => { rel.push({ a: s[0], b: s[1], t }); t += gapAt(i); }); }
+  const secs = Math.round(rel[N - 1].t + PAIR + 2.0 + 1.5), timeText = mmss(secs);
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: "I bet you can't beat my time.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + lookFirst, taps = rel.map((x) => ({ a: x.a, b: x.b, t1: t0 + x.t, t2: t0 + x.t + PAIR }));
+  const lastT = taps[N - 1].t2 + 0.34, win = lastT + 0.25, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: `Solve it in<br><span class="y">${N} swaps</span>.`,
+    2: 'Swap letters.<br><span class="y">Six words</span> appear.',
+    3: 'Wait, those are<br><span class="y">all words</span>?',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: taps[1].t1 - 0.1, html: 'Tap two letters.<br>They <span class="y">trade places</span>.' },
+      { from: taps[1].t1 - 0.1, to: win, html: 'Three words <span class="y">across</span>.<br>Three <span class="y">down</span>.' },
+      { from: win + 0.1, to: endStart, html: `<span class="g">${N} swaps.</span> ${timeText}.<br>Beat my time.` },
+    ],
+    timer: null,
+    data: { states: run.states, swaps: run.swaps, par: run.par, taps: taps.map((x) => ({ a: x.a, b: x.b, t1: x.t1 - PHONE_IN, t2: x.t2 - PHONE_IN })), timeText, streakBefore: 4 },
+  };
+  // ---- sound: a note for the first tap, a higher one for the second, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  taps.forEach((x, i) => { const m0 = note(i % 10, 52), m1 = note((i + 3) % 10, 60); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: x.t1, vol: 0.22 }, { s: 'n' + m1, at: x.t2, vol: 0.24 }); });
+  ev.push({ s: 'confetti', at: lastT + 0.05, vol: 0.5 }, { s: 'chord', at: lastT + 0.07, vol: 0.3 }, { s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, t0 - 0.4, taps[0].t1 + 0.2, taps[0].t2 + 0.15, taps[0].t2 + 0.6, taps[2].t2 + 0.6, taps[4].t2 + 0.6, taps[N - 2].t2 + 0.6, lastT + 0.1, win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'wordladder') {
+  // The ladder: a dump of the app's own puzzle (MEDIUM level, 4 steps) with its shortest chain that has the most common words, made by ReelDumpTest into data/wordladder-en.json / -tr.json (--seed=<n>; the English reels play an
+  // English ladder, the Turkish ones a Turkish ladder). This scene only types it: the player types every word of the chain letter by letter and presses Enter.
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', `wordladder-${TR ? 'tr' : 'en'}.json`), 'utf8')), seed = Number(flag('seed', TR ? 210 : 18)), run = runs.find((r) => r.seed === seed);
+  if (!run) throw new Error(`no ladder with seed ${seed} in data/wordladder-${TR ? 'tr' : 'en'}.json`);
+  const P = run.path, N = P.length - 1;
+  if (N !== run.par || P[0] !== run.start || P[N] !== run.target) throw new Error('the chain does not run from start to target in par steps');
+  if (N !== 4) throw new Error('update the hooks: not a 4 step ladder');
+  P.forEach((w, i) => { if (i && [...w].filter((c, j) => c !== P[i - 1][j]).length !== 1) throw new Error('not one letter apart: ' + P[i - 1] + ' ' + w); });
+  console.log(`wordladder: ${run.lang} seed ${run.seed}, ${N} steps (par ${run.par}): ${P.join(' > ')}; one letter apart at every step ✓`);
+
+  const short = cut === 'short', k = short ? 0.85 : 1;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const says = { 1: `Reach it in ${numWords(N)} steps.`, 2: 'Watch the ladder build.', 3: 'Change one letter at a time.' };
+  const lookFirst = 2.2, TYPE = 0.22, ENTER = 0.4, afterStep = (i) => (i === 0 ? 1.4 : 1.1) * k;
+  const rel = []; { let t = 0; for (let i = 0; i < N; i++) { const tl = Array.from({ length: 5 }, (_, j) => t + j * TYPE * k); rel.push({ word: P[i + 1], tl, te: tl[4] + ENTER * k }); t = rel[i].te + afterStep(i) + 0.9; } }
+  const secs = Math.round(rel[N - 1].te + 2.0 + 1.5), timeText = mmss(secs);
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: "I bet you can't beat my time.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + lookFirst, steps = rel.map((x) => ({ word: x.word, tl: x.tl.map((v) => t0 + v), te: t0 + x.te }));
+  const lastT = steps[N - 1].te + 0.5 + 0.4, win = lastT + 0.25, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: `Reach it in<br><span class="y">${N} steps</span>.`,
+    2: 'Watch the<br><span class="y">ladder</span> build.',
+    3: 'Change <span class="y">one letter</span><br>at a time.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: steps[1].tl[0] - 0.1, html: hook === 3 ? 'Every word on the way<br>is a <span class="y">real word</span>.' : 'Each step changes<br><span class="y">one letter</span>.' },
+      { from: steps[1].tl[0] - 0.1, to: win, html: hook === 3 ? `<span class="y">${run.start}</span> to <span class="y">${run.target}</span>.` : 'Every word is a<br><span class="y">real word</span>.' },
+      { from: win + 0.1, to: endStart, html: `<span class="g">${N} steps.</span> ${timeText}.<br>Beat my time.` },
+    ],
+    timer: null,
+    data: { path: P, target: run.target, par: run.par, steps: steps.map((x) => ({ word: x.word, tl: x.tl.map((v) => v - PHONE_IN), te: x.te - PHONE_IN })), timeText, streakBefore: 4 },
+  };
+  if (TR) { const t = TR_CAPS.wordladder; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = hook === 3 ? 'Aradaki her kelime<br><span class="y">gerçek bir kelime</span>.' : t.rest[0]; timeline.caps[2].html = hook === 3 ? `<span class="y">${run.start}</span> → <span class="y">${run.target}</span>.` : t.rest[1]; timeline.caps[3].html = `<span class="g">${N} adım.</span> ${timeText}.<br>Süremi geç.`; timeline.lang = lang; }   // the words of a Turkish ladder are Turkish, so it does not go through the numbers of the English captions
+  // ---- sound: a faint tick for every letter, a note when Enter is pressed (rising), the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  steps.forEach((x, i) => { const m = note((i * 2) % 10, 55); used.add(m); x.tl.forEach((tt) => ev.push({ s: 'tick', at: tt, vol: 0.12 })); ev.push({ s: 'n' + m, at: x.te, vol: 0.26 }); });
+  ev.push({ s: 'confetti', at: lastT + 0.05, vol: 0.5 }, { s: 'chord', at: lastT + 0.07, vol: 0.3 }, { s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    { name: 'tick', kind: 'pluck', midi: 84, dur: 0.12, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, t0 - 0.4, steps[0].tl[2], steps[0].te + 0.1, steps[0].te + 0.7, steps[1].te + 0.7, steps[2].te + 0.7, steps[3].tl[3], lastT + 0.1, win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'wordhunt') {
+  // The hunt: a dump of the app's own puzzle (MEDIUM level, a topic with 4 words laid on a 5 x 5 grid) and of the path every word was laid on, made by ReelDumpTest into data/wordhunt-en.json / -tr.json (--seed=<n>; the English reels play an
+  // English topic, the Turkish ones a Turkish topic). This scene only drags over those paths, one word after the other, in the order of the slots.
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', `wordhunt-${TR ? 'tr' : 'en'}.json`), 'utf8')), seed = Number(flag('seed', TR ? 14 : 13)), run = runs.find((r) => r.seed === seed);
+  if (!run) throw new Error(`no hunt with seed ${seed} in data/wordhunt-${TR ? 'tr' : 'en'}.json`);
+  const W = run.words, N = W.length;
+  if (N !== 4) throw new Error('update the hooks: not a 4 word hunt');
+  W.forEach((w) => { if (w.path.map((c) => run.letters[c]).join('') !== w.word) throw new Error('path does not spell ' + w.word); w.path.forEach((c, i) => { if (i && !(Math.abs(Math.floor(c / run.cols) - Math.floor(w.path[i - 1] / run.cols)) <= 1 && Math.abs(c % run.cols - w.path[i - 1] % run.cols) <= 1)) throw new Error('cells not touching in ' + w.word); }); });
+  console.log(`wordhunt: ${run.lang} seed ${run.seed}, ${run.title}: ${W.map((w) => w.word).join(' ')} on ${run.rows} x ${run.cols}; every path spells its word over touching cells ✓`);
+
+  const short = cut === 'short', k = short ? 0.85 : 1;
+  let hookEnd = short ? 2.2 : 3.0, resultLen = 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const says = { 1: `Find all ${numWords(N)} words.`, 2: 'Trace the hidden words.', 3: 'They are all in this grid.' };
+  const lookFirst = 2.4, STEP = 0.17 * k, LIFT = 0.25 * k, gapAfter = (i) => (i === 0 ? 1.1 : 0.9) * k;
+  const rel = []; { let t = 0; W.forEach((w, i) => { const tc = w.path.map((_, j) => t + j * STEP); rel.push({ word: w.word, path: w.path, ts: t, tc, te: tc[tc.length - 1] + LIFT }); t = rel[i].te + gapAfter(i); }); }
+  const secs = Math.round(rel[N - 1].te + 2.0 + 1.5), timeText = mmss(secs);
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: "I bet you can't beat my time.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + lookFirst, words = rel.map((x) => ({ word: x.word, path: x.path, ts: t0 + x.ts, tc: x.tc.map((v) => t0 + v), te: t0 + x.te }));
+  const lastT = words[N - 1].te, win = lastT + 0.45, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: `Find all<br><span class="y">${N} words</span>.`,
+    2: 'Trace the<br><span class="y">hidden words</span>.',
+    3: 'They are all<br><span class="y">in this grid</span>.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: words[1].ts - 0.1, html: 'Slide across<br><span class="y">touching letters</span>.' },
+      { from: words[1].ts - 0.1, to: win, html: 'The <span class="y">diagonal</span> ones too.' },
+      { from: win + 0.1, to: endStart, html: `<span class="g">All ${N} words.</span> ${timeText}.<br>Beat my time.` },
+    ],
+    timer: null,
+    data: { title: run.title, rows: run.rows, cols: run.cols, letters: run.letters, words: words.map((x) => ({ word: x.word, path: x.path, ts: x.ts - PHONE_IN, tc: x.tc.map((v) => v - PHONE_IN), te: x.te - PHONE_IN })), timeText, streakBefore: 4 },
+  };
+  if (TR) { const t = TR_CAPS.wordhunt; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = t.rest[1]; timeline.caps[3].html = `<span class="g">${N} kelime.</span> ${timeText}.<br>Süremi geç.`; timeline.lang = lang; }   // the topic of a Turkish hunt is Turkish: it does not go through the numbers of the English captions
+  // ---- sound: a faint note for every cell of the path (a rising run), a chime when the word is found, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  words.forEach((x, i) => { x.tc.forEach((tt, j) => { const m = note((j + i) % 10, 55); used.add(m); ev.push({ s: 'n' + m, at: tt, vol: 0.1 }); }); ev.push({ s: 'found', at: x.te, vol: 0.28 }); });
+  ev.push({ s: 'confetti', at: lastT + 0.05, vol: 0.5 }, { s: 'chord', at: lastT + 0.07, vol: 0.3 }, { s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    { name: 'found', kind: 'chime', midi: 79, dur: 0.6, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.4, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, t0 - 0.4, words[0].tc[2], words[0].te - 0.05, words[0].te + 0.3, words[1].tc[3], words[1].te + 0.4, words[2].tc[4], words[3].tc[3], lastT + 0.1, win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'anglesense') {
+  // The run: the app's own five angles (Medium level: a target shown for 2 s, then hidden), dumped by ReelDumpTest into data/anglesense.json (--seed=<n>). The guesses are the reel's: a hand turned the arm ERRS degrees off (over, under, over...), and
+  // the points come from the app's formula (100 * max(0, 1 - error / 30)). The target angle is never shown before it is hidden for the guess: the arm is turned from memory.
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'anglesense.json'), 'utf8')), seed = Number(flag('seed', 13)), level = Number(flag('level', 2)), run = runs.find((r) => r.seed === seed && r.level === level);
+  if (!run) throw new Error(`no run with level ${level} seed ${seed} in data/anglesense.json`);
+  const ERRS = [5, 2, 9, 0, 4], SIGN = [1, -1, -1, 1, 1];
+  if (run.questions.length !== 5) throw new Error('update the hooks: not 5 angles');
+  const short = cut === 'short', n = short ? 3 : 5, k = short ? 0.85 : 1, showLen = run.showMs / 1000;
+  const qs = run.questions.slice(0, n).map((q, i) => ({ ...q, err: ERRS[i], guess: q.degrees + SIGN[i] * ERRS[i] }));
+  const pts = (q) => Math.round(100 * Math.max(0, 1 - q.err / run.forgive)), total = qs.reduce((s, q) => s + pts(q), 0);
+  console.log(`anglesense: level ${level} seed ${seed}: ${run.questions.map((q) => q.degrees + '°').join(' ')}; guesses ${qs.map((q) => q.guess + '°').join(' ')}; points ${qs.map(pts).join(' ')} = ${total} of ${n * 100}`);
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const says = { 1: 'Guess five angles. No protractor.', 2: 'Is it thirty degrees? Check.', 3: 'Watch the real angle open up.' };
+  // one round, relative to its own start (the tap on Start / Next angle): the target for showLen, a pause, the arm turns, OK, the answer, the next tap
+  const gap = 0.3 * k, turn = 1.3 * k, beforeOk = 0.4 * k, answer = 1.5 * k;
+  const rel = []; { let t = 0; for (let i = 0; i < n; i++) { const tArm0 = t + showLen + gap, tArm1 = tArm0 + turn, tOk = tArm1 + beforeOk; rel.push({ tShow: t, tArm0, tArm1, tOk }); t = tOk + answer; } }
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.5, R = rel.map((r) => ({ tShow: t0 + r.tShow, tArm0: t0 + r.tArm0, tArm1: t0 + r.tArm1, tOk: t0 + r.tOk }));
+  const win = R[n - 1].tOk + 0.9, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: 'Guess <span class="y">5 angles</span>.<br>No protractor.',
+    2: 'Is it <span class="y">30 degrees</span>?<br>Check.',
+    3: 'Watch the <span class="y">real angle</span><br>open up.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: R[0].tOk, html: `It <span class="y">disappears</span><br>in ${numWords(showLen)} seconds.` },
+      { from: R[0].tOk, to: R[n - 1].tArm0, html: 'The closer, the<br><span class="y">more points</span>.' },
+      { from: R[n - 1].tArm0, to: win, html: 'Turn it from <span class="y">memory</span>.' },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${total} points.</span> ${n} angles down.<br>Can you beat ${n * 100}?` : `<span class="g">${total} points.</span> Out of ${n * 100}.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { partial: short, total: 5, forgive: run.forgive, showLen, rounds: qs.map((q, i) => ({ degrees: q.degrees, targetTurn: q.targetTurn, answerTurn: q.answerTurn, mirrored: q.mirrored, err: q.err, guess: q.guess, tShow: R[i].tShow - PHONE_IN, tArm0: R[i].tArm0 - PHONE_IN, tArm1: R[i].tArm1 - PHONE_IN, tOk: R[i].tOk - PHONE_IN })), win: win - PHONE_IN, streakBefore: 4 },
+  };
+  if (TR) { const t = TR_CAPS.anglesense; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = t.rest[1]; timeline.caps[3].html = t.rest[2]; timeline.caps[4].html = short ? `<span class="g">${total} puan.</span> ${n} açı tamam.<br>${n * 100} puanı geçebilir misin?` : `<span class="g">${total} puan.</span> ${n * 100} üzerinden.<br>Puanımı geç.`; timeline.lang = lang; }
+  // ---- sound: a faint note while the arm turns, a click at OK, a bright note for a good guess, the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  qs.forEach((q, i) => { const m0 = note((i * 2) % 10, 52), m1 = note((i * 2 + 4) % 10, 64); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: R[i].tOk, vol: 0.26 }, { s: 'n' + m1, at: R[i].tOk + 0.12, vol: pts(q) >= 70 ? 0.2 : 0.1 }); for (let j = 0; j < 5; j++) { const m = note(j + 2, 64); used.add(m); ev.push({ s: 'n' + m, at: R[i].tArm0 + j * (R[i].tArm1 - R[i].tArm0) / 5, vol: 0.06 }); } });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, R[0].tShow + 1.0, R[0].tArm0 + 0.3, R[0].tArm1 + 0.1, R[0].tOk + 0.5, R[1].tShow + 1.0, R[2].tArm0 + 0.5, R[2].tOk + 0.5, R[n - 1].tOk + 0.5, win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'fillratio') {
+  // The run: the app's own five pictures (Medium level: a bar, a glass or a pie that is part full, always on screen), dumped by ReelDumpTest into data/fillratio.json (--seed=<n>). The guesses are the reel's: a thumb moved the slider ERRS
+  // percent points off (over, under, ...), the points come from the app's formula (100 * max(0, 1 - error / 12)).
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'fillratio.json'), 'utf8')), seed = Number(flag('seed', 0)), level = Number(flag('level', 2)), run = runs.find((r) => r.seed === seed && r.level === level);
+  if (!run) throw new Error(`no run with level ${level} seed ${seed} in data/fillratio.json`);
+  const ERRS = [3, 1, 6, 0, 2], SIGN = [1, -1, 1, 1, -1];
+  if (run.questions.length !== 5) throw new Error('update the hooks: not 5 pictures');
+  const short = cut === 'short', n = short ? 3 : 5, k = short ? 0.85 : 1;
+  const qs = run.questions.slice(0, n).map((q, i) => ({ ...q, err: ERRS[i], guess: q.percent + SIGN[i] * ERRS[i] }));
+  const pts = (q) => Math.round(100 * Math.max(0, 1 - q.err / run.forgive)), total = qs.reduce((s, q) => s + pts(q), 0);
+  console.log(`fillratio: level ${level} seed ${seed}: ${run.questions.map((q) => q.kind + ' ' + q.percent + '%').join(', ')}; guesses ${qs.map((q) => q.guess + '%').join(' ')}; points ${qs.map(pts).join(' ')} = ${total} of ${n * 100}`);
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const says = { 1: 'Five pictures. How full is each?', 2: `Off by only ${numWords(ERRS[0])} percent.`, 3: 'Watch it fill. Was your guess right?' };
+  // one round, relative to its own start: the picture is read, the slider moves, OK, the answer, the next tap
+  const look = (i) => (i === 0 ? 1.5 : 0.8) * k, turn = 1.1 * k, beforeOk = 0.4 * k, answer = 1.4 * k;
+  const rel = []; { let t = 0; for (let i = 0; i < n; i++) { const tArm0 = t + look(i), tArm1 = tArm0 + turn, tOk = tArm1 + beforeOk; rel.push({ tStart: t, tArm0, tArm1, tOk }); t = tOk + answer; } }
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.5, R = rel.map((r) => ({ tStart: t0 + r.tStart, tArm0: t0 + r.tArm0, tArm1: t0 + r.tArm1, tOk: t0 + r.tOk }));
+  const win = R[n - 1].tOk + 0.9, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: '<span class="y">5 pictures</span>.<br>How full is each?',
+    2: 'Off by only<br><span class="y">' + ERRS[0] + ' percent</span>.',
+    3: 'Watch it <span class="y">fill</span>.<br>Was your guess right?',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: R[0].tOk, html: 'No numbers.<br>Just your <span class="y">eyes</span>.' },
+      { from: R[0].tOk, to: win, html: `More than ${run.forgive} off<br>scores <span class="r">nothing</span>.` },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${total} points.</span> ${n} pictures down.<br>Can you beat ${n * 100}?` : `<span class="g">${total} points.</span> Out of ${n * 100}.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { partial: short, total: 5, forgive: run.forgive, rounds: qs.map((q, i) => ({ kind: q.kind, percent: q.percent, err: q.err, guess: q.guess, tStart: R[i].tStart - PHONE_IN, tArm0: R[i].tArm0 - PHONE_IN, tArm1: R[i].tArm1 - PHONE_IN, tOk: R[i].tOk - PHONE_IN })), win: win - PHONE_IN, streakBefore: 4 },
+  };
+  if (TR) { const t = TR_CAPS.fillratio; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = t.rest[1]; timeline.caps[3].html = short ? `<span class="g">${total} puan.</span> ${n} resim tamam.<br>${n * 100} puanı geçebilir misin?` : `<span class="g">${total} puan.</span> ${n * 100} üzerinden.<br>Puanımı geç.`; timeline.lang = lang; }
+  // ---- sound: a faint tick while the slider moves, a note at OK (brighter for a good guess), the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  qs.forEach((q, i) => { const m0 = note((i * 2) % 10, 52), m1 = note((i * 2 + 4) % 10, 64); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: R[i].tOk, vol: 0.26 }, { s: 'n' + m1, at: R[i].tOk + 0.12, vol: pts(q) >= 70 ? 0.2 : 0.1 }); for (let j = 0; j < 5; j++) { const m = note(j + 2, 64); used.add(m); ev.push({ s: 'n' + m, at: R[i].tArm0 + j * (R[i].tArm1 - R[i].tArm0) / 5, vol: 0.06 }); } });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, R[0].tStart + 0.8, R[0].tArm0 + 0.5, R[0].tArm1 + 0.1, R[0].tOk + 0.5, R[1].tArm0 + 0.5, R[2].tOk + 0.5, R[n - 1].tOk + 0.5, win + 0.05, win + 1.2, endStart + 1.2];
+}
+
+if (kind === 'dotcount') {
+  // The run: the app's own five pictures (Medium level: 25 to 40 dots, shown for 1.5 s, then gone), dumped by ReelDumpTest into data/dotcount.json (--seed=<n>). The guesses are the reel's: the numbers a hand typed on the pad (GUESSES),
+  // the points come from the app's formula (100 * max(0, 1 - relative error / 40 percent)).
+  const runs = JSON.parse(fs.readFileSync(path.join(here, 'data', 'dotcount.json'), 'utf8')), seed = Number(flag('seed', 4)), level = Number(flag('level', 2)), run = runs.find((r) => r.seed === seed && r.level === level);
+  if (!run) throw new Error(`no run with level ${level} seed ${seed} in data/dotcount.json`);
+  const GUESSES = [34, 31, 34, 22, 36];
+  if (run.questions.length !== 5) throw new Error('update the hooks: not 5 pictures');
+  run.questions.forEach((q, i) => { if (q.dots.length !== q.count) throw new Error('picture ' + i + ' has ' + q.dots.length + ' dots, not ' + q.count); });
+  const short = cut === 'short', n = short ? 3 : 5, k = short ? 0.85 : 1, showLen = run.showMs / 1000;
+  const qs = run.questions.slice(0, n).map((q, i) => ({ count: q.count, dots: q.dots, guess: GUESSES[i] }));
+  const pts = (q) => Math.round(100 * Math.max(0, 1 - Math.abs(q.guess - q.count) * 100 / q.count / run.forgive)), total = qs.reduce((s, q) => s + pts(q), 0);
+  console.log(`dotcount: level ${level} seed ${seed}: counts ${run.questions.map((q) => q.count).join(' ')}; every picture has as many dots as its count ✓; guesses ${qs.map((q) => q.guess).join(' ')}; points ${qs.map(pts).join(' ')} = ${total} of ${n * 100}`);
+  let hookEnd = short ? 2.2 : 3.0, resultLen = short ? 2.6 : 3.2, endLen = short ? 2.6 : 3.0, vd = null;
+  const says = { 1: 'Count the dots. One and a half seconds.', 2: 'Wait, how many were there?', 3: 'Count. Then see the real number.' };
+  // one round, relative to its own start (the tap on Start / Next picture): the dots for showLen, a pause, the digits one after the other, OK, the answer
+  const gap = 0.5 * k, key = 0.4 * k, beforeOk = 0.55 * k, answer = 1.7 * k;
+  const rel = []; { let t = 0; for (let i = 0; i < n; i++) { const tHide = t + showLen, tDigits = String(qs[i].guess).split('').map((_, j) => tHide + gap + j * key), tOk = tDigits[tDigits.length - 1] + beforeOk; rel.push({ tStart: t, tHide, tDigits, tOk }); t = tOk + answer; } }
+  if (soundMode === 'S2') {
+    const say = { hook: says[hook], result: "I bet you can't beat my score.", end: 'BrainScroll. Brain games of every kind. One feed.' };
+    vd = await synthVoiceEleven(out, Object.entries(say).map(([id, text]) => ({ id, text })));
+    vd.result = slowVoiceLine(path.join(out, 'result.wav'), 0.82);
+    hookEnd = Math.max(hookEnd, 0.35 + vd.hook + 0.25);
+    resultLen = Math.max(resultLen, 0.25 + vd.result + 0.6);
+    endLen = Math.max(endLen, 0.35 + vd.end + 0.8);
+  }
+  const t0 = hookEnd + 0.5, R = rel.map((r) => ({ tStart: t0 + r.tStart, tHide: t0 + r.tHide, tDigits: r.tDigits.map((x) => t0 + x), tOk: t0 + r.tOk }));
+  const win = R[n - 1].tOk + 0.9, endStart = win + resultLen, total2 = endStart + endLen;
+  const hooks = {
+    1: 'Count the <span class="y">dots</span>.<br>1.5 seconds.',
+    2: 'Wait, how many<br>were <span class="y">there</span>?',
+    3: 'Count. Then see<br>the <span class="y">real number</span>.',
+  };
+  timeline = {
+    kind, fps: FPS,
+    t: { phoneIn: PHONE_IN, endStart, total: total2 },
+    caps: [
+      { from: 0.3, to: hookEnd, html: hooks[hook] },
+      { from: hookEnd, to: R[0].tOk, html: 'They <span class="y">vanish</span><br>in 1.5 seconds.' },
+      { from: R[0].tOk, to: win, html: `${run.forgive}% off or more<br>scores <span class="r">nothing</span>.` },
+      { from: win + 0.1, to: endStart, html: short ? `<span class="g">${total} points.</span> ${n} pictures down.<br>Can you beat ${n * 100}?` : `<span class="g">${total} points.</span> Out of ${n * 100}.<br>Beat my score.` },
+    ],
+    timer: null,
+    data: { partial: short, total: 5, forgive: run.forgive, rounds: qs.map((q, i) => ({ count: q.count, dots: q.dots, guess: q.guess, tStart: R[i].tStart - PHONE_IN, tHide: R[i].tHide - PHONE_IN, tDigits: R[i].tDigits.map((x) => x - PHONE_IN), tOk: R[i].tOk - PHONE_IN })), win: win - PHONE_IN, streakBefore: 4 },
+  };
+  if (TR) { const t = TR_CAPS.dotcount; timeline.caps[0].html = t.hooks[hook - 1]; timeline.caps[1].html = t.rest[0]; timeline.caps[2].html = t.rest[1]; timeline.caps[3].html = short ? `<span class="g">${total} puan.</span> ${n} resim tamam.<br>${n * 100} puanı geçebilir misin?` : `<span class="g">${total} puan.</span> ${n * 100} üzerinden.<br>Puanımı geç.`; timeline.lang = lang; }
+  // ---- sound: a soft tick for every key, a note at OK (brighter for a good guess), the win is a party popper and a chord ----
+  const ev = [], used = new Set();
+  qs.forEach((q, i) => { const m0 = note((i * 2) % 10, 52), m1 = note((i * 2 + 4) % 10, 64); used.add(m0); used.add(m1); ev.push({ s: 'n' + m0, at: R[i].tOk, vol: 0.26 }, { s: 'n' + m1, at: R[i].tOk + 0.12, vol: pts(q) >= 70 ? 0.2 : 0.1 }); R[i].tDigits.forEach((d, j) => { const m = note((j + 3) % 10, 64); used.add(m); ev.push({ s: 'n' + m, at: d, vol: 0.1 }); }); });
+  if (!short) ev.push({ s: 'confetti', at: win + 0.05, vol: 0.5 }, { s: 'chord', at: win + 0.07, vol: 0.3 });
+  ev.push({ s: 'endchime', at: endStart + 0.05, vol: 0.28 });
+  if (vd) ev.push({ file: path.join(out, 'hook.wav'), at: 0.35, vol: 1 }, { file: path.join(out, 'result.wav'), at: win + 0.25, vol: 1 }, { file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = [
+    { name: 'chord', kind: 'chord', midi: 72, dur: 1.8, vol: 0.5 }, { name: 'confetti', kind: 'confetti', midi: 67, dur: 1.7, vol: 0.5 }, { name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 },
+    ...[...used].map((m) => ({ name: 'n' + m, kind: 'pluck', midi: m, dur: 0.5, vol: 0.5 })),
+  ];
+  music = soundMode === 'S1' ? { name: 'music', seconds: total2, bpm: 92, root: 57, mode: 'major', seed: 11, vol: 0.5 } : null;
+  events = ev;
+  stills = [0.8, hookEnd - 0.2, R[0].tStart + 0.8, R[0].tHide + 0.3, R[0].tDigits[1] + 0.1, R[0].tOk + 0.6, R[1].tStart + 0.8, R[2].tOk + 0.6, R[n - 1].tOk + 0.6, win + 0.05, win + 1.2, endStart + 1.2];
+}
+
 if (kind === 'cubefold') {
   // The run: the app's EASY level (3 cubes to choose from, 6 questions), made with the app's algorithm (a net of six squares that folds to a cube, one real corner of that cube, a view with the faces turned the wrong way, a view with two opposite faces).
   // Checked here: every net folds to a cube, exactly one option is a real corner of it and it is the right one, every option shows three different symbols, and every pick of the reel is the right one (the run is won).
@@ -2649,7 +3248,7 @@ if (kind === 'lights') {
 if (kind === 'promo') {
   // The app's own ad: a hook (4 variants), then the app's real feed swiped through (clips of the real game scenes of the reels, each a few seconds), then "Search BrainScroll on the App Store".
   // Hook 4 is the old promo: "tired of downloading countless apps" + a wall of generic apps (not any real app), then "What if they all lived in one feed?".
-  // Every clip is a slice of a game's own reel (same scene code, same board) and the sound of the clip is the sound of that slice of the reel. Only true things are said: the feed really has 37 games (plus the daily puzzle) and the app has no ads.
+  // Every clip is a slice of a game's own reel (same scene code, same board) and the sound of the clip is the sound of that slice of the reel. Only true things are said: the feed really has 47 games (plus the daily puzzle) and the app has no ads.
   const CLIPS = [
     { kind: 'word', from: 3.05, len: 2.8 }, { kind: 'colorflow', from: 5.7, len: 2.6 }, { kind: 'lasers', from: 4.5, len: 2.4 }, { kind: 'blockout', from: 4.5, len: 2.4 },
     { kind: 'mines', from: 4.0, len: 2.4 }, { kind: 'nonogram', from: 11.4, len: 2.4 }, { kind: 'untangle', from: 3.2, len: 2.4 }, { kind: 'lights', from: 6.9, len: 2.4 },
@@ -2661,8 +3260,8 @@ if (kind === 'promo') {
     if (!fs.existsSync(tlp) || !fs.existsSync(wav)) throw new Error('render the reel of ' + c.kind + ' first (out/' + c.kind + '/h1-long)');
     return { kind: c.kind, data: { ...JSON.parse(fs.readFileSync(tlp, 'utf8')).data, streakBefore: 4 }, from: c.from, len: +(c.len * K).toFixed(2), wav };
   });
-  const say = { 1: "Do you like puzzles? Then why haven't you downloaded this?", 2: 'Tired of ads in the middle of a simple puzzle?', 3: 'Thirty-seven puzzle games. One feed. Swipe.', 4: 'Are you tired of downloading countless apps for various brain games?' };
-  const lines = [{ id: 'hook', text: say[hook] }, { id: 'end', text: 'BrainScroll. Search it on the App Store.' }];
+  const say = { 1: "Do you like puzzles? Then why haven't you downloaded this?", 2: 'Tired of ads in the middle of a simple puzzle?', 3: 'Forty-seven puzzle games. One feed. Swipe.', 4: 'Are you tired of downloading countless apps for various brain games?' };
+  const lines = [{ id: 'hook', text: say[hook] }, { id: 'end', text: 'BrainScroll. Search it on the App Store and Google Play.' }];
   if (hook === 4) lines.push({ id: 'pivot', text: 'What if they all lived in one feed?' });
   if (hook === 2) lines.push({ id: 'noads', text: 'No ads. Not one.' });
   let vd = { hook: hook === 4 ? 3.4 : 2.6, end: 2.0, pivot: 2.0, noads: 1.4 };
@@ -2677,7 +3276,7 @@ if (kind === 'promo') {
   const hooks = {
     1: 'Do you like <span class="y">puzzles</span>?<br>Why not download <span class="y">this</span>?',
     2: 'Tired of <span class="y">ads</span><br>in a simple puzzle?',
-    3: '<span class="y">37</span> puzzle games.<br>One feed. <span class="y">Swipe.</span>',
+    3: '<span class="y">47</span> puzzle games.<br>One feed. <span class="y">Swipe.</span>',
     4: 'Tired of downloading<br><span class="y">countless apps</span>?',
   };
   const caps = [{ from: hookAt, to: hook === 4 ? pivotStart : hookEnd, html: hooks[hook] }];
@@ -2686,7 +3285,7 @@ if (kind === 'promo') {
   if (hook === 2) caps.push({ from: mFrom + 0.2, to: endStart, html: 'No <span class="y">ads</span>.<br><span class="y">Not one.</span>' });
   else caps.push({ from: mFrom, to: endStart, html: 'Swipe. A new <span class="y">puzzle</span><br>every time.' });
   timeline = {
-    kind, fps: FPS, endText: TR ? "App Store'da BrainScroll'u ara" : 'Search BrainScroll on the App Store',
+    kind, fps: FPS, endText: TR ? "App Store'da BrainScroll'u ara" : 'Search BrainScroll on the App Store', endText2: TR ? "Google Play'de de ara" : 'and on Google Play',
     t: { phoneIn: phoneStart, endStart, total, pivotStart, pivotEnd },
     caps, timer: null,
     data: { wall: hook === 4, clips: clips.map((c) => ({ kind: c.kind, data: c.data, from: c.from, len: c.len })), streakBefore: 4 },
@@ -2708,6 +3307,55 @@ if (kind === 'promo') {
   sounds = [{ name: 'endchime', kind: 'chime', midi: 84, dur: 1.2, vol: 0.4 }];
   music = null; events = ev;
   stills = [0.8, phoneStart - 0.3, phoneStart + 0.8, ...starts.map((s, i) => phoneStart + s + clips[i].len * 0.6), endStart + 1.2];
+}
+
+if (kind === 'promo2') {
+  // Promo 2 (2026-12-17): seven games, each starting with its last step or two left; the real game scene finishes, the next game swipes in. Rhythm: out/promo-beat/a_pluck-pop.wav (promo-beat.py:
+  // intro 1.25 s, seven bars of 2.5 s, end card at 18.75 s). Each clip is a slice [from, from+len] of the game's own reel (same scene code and board; the sound is that reel's own sfx, it has no music).
+  // Slices are in scene time (video time - 0.25). The first clip is 1 s longer (the intro bar), so it starts earlier.
+  const GAMES = [
+    { kind: 'topics', from: 15.7, len: 3.5, en: 'Find the <span class="y">link</span>.', tr: 'Ortak <span class="y">konuyu</span> bul.', say: 'Find the link.' },
+    { kind: 'lasers', from: 8.3, len: 2.5, en: 'Bend the <span class="y">light</span>.', tr: 'Işığı <span class="y">yönlendir</span>.', say: 'Bend the light.' },
+    { kind: 'letterswap', from: 13.3, len: 2.5, en: 'Swap it <span class="y">right</span>.', tr: 'Harfleri <span class="y">yerine</span> koy.', say: 'Swap it right.' },
+    { kind: 'anglesense', from: 27.8, len: 2.5, en: 'Trust your <span class="y">eye</span>.', tr: 'Gözüne <span class="y">güven</span>.', say: 'Trust your eye.' },
+    { kind: 'exitpath', from: 23.9, len: 2.5, en: 'Follow the <span class="y">bounce</span>.', tr: 'Topu <span class="y">takip et</span>.', say: 'Follow the bounce.' },
+    { kind: process.argv.includes('--blockout') ? 'blockout' : 'nonogram', from: process.argv.includes('--blockout') ? 13.1 : 13.6, len: 2.5, en: process.argv.includes('--blockout') ? 'Slide your way <span class="y">out</span>.' : 'Paint by <span class="y">numbers</span>.', tr: process.argv.includes('--blockout') ? 'Yolu <span class="y">aç</span>.' : 'Sayılarla <span class="y">boya</span>.', say: process.argv.includes('--blockout') ? 'Slide your way out.' : 'Paint by numbers.' },
+    { kind: 'findcountry', from: 15.5, len: 2.5, en: 'Know your <span class="g">world</span>.', tr: 'Dünyayı <span class="g">tanı</span>.', say: 'Know your world.' },
+  ];
+  const clips = GAMES.map((c) => {
+    const dirv = TR ? 'h1-long-tr' : 'h1-long';
+    const tlp = path.join(here, 'out', c.kind, dirv, 'timeline.json'), wav = path.join(here, 'out', c.kind, dirv, 'audio.wav');
+    if (!fs.existsSync(tlp) || !fs.existsSync(wav)) throw new Error('render the reel of ' + c.kind + ' first (out/' + c.kind + '/' + dirv + ')');
+    return { ...c, data: { ...JSON.parse(fs.readFileSync(tlp, 'utf8')).data, streakBefore: 4 }, wav };
+  });
+  const INTRO = 1.25, BAR = 2.5, phoneStart = 0.25;
+  const starts = []; { let a = 0; clips.forEach((c) => { starts.push(a); a += c.len; }); }
+  const endStart = phoneStart + starts[starts.length - 1] + clips[clips.length - 1].len;      // 18.75 s
+  const lines = clips.map((c, i) => ({ id: 'say' + i, text: c.say })).concat([{ id: 'end', text: 'BrainScroll. Search it on the App Store and Google Play.' }]);
+  let vd = {};
+  if (soundMode === 'S2' && !TR) vd = await synthVoiceEleven(out, lines);
+  const total = endStart + 4.4;
+  const caps = [{ from: 0.2, to: INTRO + 0.15, html: TR ? '<span class="y">47</span> zeka oyunu.<br>Tek akış.' : '<span class="y">47</span> puzzle games.<br>One feed.' }];
+  clips.forEach((c, i) => { const t0 = phoneStart + starts[i] + (i === 0 ? 1.0 : 0); caps.push({ from: i === 0 ? INTRO + 0.15 : t0 + 0.3, to: t0 + BAR - 0.3, html: TR ? c.tr : c.en }); });
+  timeline = {
+    kind, fps: FPS, endText: TR ? "App Store'da BrainScroll'u ara" : 'Search BrainScroll on the App Store', endText2: TR ? "Google Play'de de ara" : 'and on Google Play',
+    t: { phoneIn: phoneStart, endStart, total, pivotStart: null, pivotEnd: null },
+    caps, timer: null,
+    data: { wall: false, clips: clips.map((c) => ({ kind: c.kind, data: c.data, from: c.from, len: c.len })), streakBefore: 4 },
+  };
+  if (TR) timeline.lang = lang;
+  const ev = [];
+  clips.forEach((c, i) => {
+    const seg = path.join(out, `clip_${i}.wav`), ss = c.from + 0.25;
+    const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-ss', ss.toFixed(3), '-t', c.len.toFixed(3), '-i', c.wav, '-af', `afade=t=in:d=0.01,afade=t=out:st=${(c.len - 0.1).toFixed(3)}:d=0.1`, seg], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error('cut failed: ' + r.stderr);
+    ev.push({ file: seg, at: phoneStart + starts[i], vol: soundMode === 'S2' ? 0.3 : 0.4 });
+    if (vd['say' + i]) ev.push({ file: path.join(out, `say${i}.wav`), at: phoneStart + starts[i] + (i === 0 ? 1.0 : 0) + 0.3, vol: 1 });
+  });
+  ev.push({ file: path.join(here, 'out', 'promo-beat', 'a_pluck-pop.wav'), at: 0, vol: soundMode === 'S2' ? 0.1 : 0.14 });
+  if (vd.end) ev.push({ file: path.join(out, 'end.wav'), at: endStart + 0.35, vol: 1 });
+  sounds = []; music = null; events = ev.map((e) => ({ ...e, exact: true }));
+  stills = [0.8, ...clips.flatMap((c, i) => [phoneStart + starts[i] + 0.3, phoneStart + starts[i] + c.len * 0.55, phoneStart + starts[i] + c.len - 0.15]), endStart + 1.2];
 }
 
 // ---- common: synth, mix, render ----------------------------------------------------------------------------------------
